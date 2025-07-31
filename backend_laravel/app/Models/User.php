@@ -6,6 +6,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Models\Area;
+use App\Models\StoreLocation;
 
 class User extends Authenticatable
 {
@@ -18,10 +20,31 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
+        'full_name',
+        'employee_id',
         'email',
         'password',
+        'phone',
+        'photo_profile',
+        'created_at',
+        'approved_id',
+        'approved_at',
+        'updated_at',
+        'position_id',
+        'store_location_id',
+        'area_id',
+        'isActive',
     ];
+
+    public function area()
+    {
+        return $this->belongsTo(Area::class);
+    }
+
+    public function storeLocation()
+    {
+        return $this->belongsTo(StoreLocation::class);
+    }
 
     /**
      * The attributes that should be hidden for serialization.
