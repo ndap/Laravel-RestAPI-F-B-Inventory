@@ -20,4 +20,9 @@ class Position extends Model
     {
         return $this->hasOne(positionRoleTrans::class, 'position_id');
     }
+
+    public function user(): HasOne
+    {
+        return $this->hasOne(User::class, 'position_id');
+    }
 }

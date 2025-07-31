@@ -23,13 +23,15 @@ return new class extends Migration
             $table->string('approved_id')->nullable();
             $table->timestamp('approved_at')->nullable();
             $table->timestamp('updated_at')->nullable();
-            $table->string('position_id');
+            $table->unsignedBigInteger('position_id');
             $table->unsignedBigInteger('store_location_id')->nullable();
             $table->unsignedBigInteger('area_id')->nullable();
             $table->boolean('isActive')->default(false);
 
             $table->foreign('area_id')->references('id')->on('area');
             $table->foreign('store_location_id')->references('id')->on('store_location');
+            $table->foreign('position_id')->references('id')->on('positions');
+            $table->foreign('approved_id')->references('id')->on('users');
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
