@@ -24,8 +24,8 @@ return new class extends Migration
             $table->timestamp('approved_at')->nullable();
             $table->timestamp('updated_at')->nullable();
             $table->string('position_id');
-            $table->string('store_location_id')->nullable();
-            $table->string('area_id')->nullable();
+            $table->unsignedBigInteger('store_location_id')->nullable();
+            $table->unsignedBigInteger('area_id')->nullable();
             $table->boolean('isActive')->default(false);
 
             $table->foreign('area_id')->references('id')->on('area');
