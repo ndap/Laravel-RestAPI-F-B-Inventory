@@ -13,6 +13,6 @@ class Role extends Model
 
     public function positionRoleTrans(): HasOne
     {
-        return $this->hasOne(PositionRoleTrans::class, 'role_id', 'id');
+        return $this->hasOne(PositionRoleTrans::class, 'role_id');
     }
 }
