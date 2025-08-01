@@ -7,6 +7,4 @@ use App\Http\Controllers\api\UserController;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
-    
-    
-
+Route::post('/login', [AuthController::class, 'login']);

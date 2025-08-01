@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id()->primary();
+            $table->id();
             $table->string('full_name');
             $table->string('employee_id')->unique();
             $table->string('email')->unique();
@@ -20,10 +20,10 @@ return new class extends Migration
             $table->string('phone')->nullable();
             $table->string('photo_profile')->nullable();
             $table->timestamp('created_at')->nullable();
-            $table->string('approved_id')->nullable();
+            $table->unsignedBigInteger('approved_id')->nullable();
             $table->timestamp('approved_at')->nullable();
             $table->timestamp('updated_at')->nullable();
-            $table->string('position_id')->nullable();
+            $table->unsignedBigInteger('position_id')->nullable();
             $table->unsignedBigInteger('store_location_id')->nullable();
             $table->unsignedBigInteger('area_id')->nullable();
             $table->boolean('isActive')->default(false);
