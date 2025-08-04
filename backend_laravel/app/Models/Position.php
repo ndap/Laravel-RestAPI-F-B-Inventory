@@ -14,7 +14,7 @@ class Position extends Model
         'created_at',
         'updated_by_user',
         'updated_at'
-];
+    ];
 
     public function positionRoleTrans(): HasOne
     {
@@ -23,6 +23,6 @@ class Position extends Model
 
     public function user(): HasOne
     {
-        return $this->hasOne(User::class, 'position_id');
+        return $this->hasOne(User::class, 'position_id', 'position_id');
     }
 }

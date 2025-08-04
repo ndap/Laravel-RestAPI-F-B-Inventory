@@ -14,11 +14,11 @@ class PositionRoleTrans extends Model
 
     public function position(): BelongsTo
     {
-        return $this->belongsTo(Position::class, 'position_id');
+        return $this->belongsTo(Position::class, 'position_id', 'position_id');
     }
 
     public function role(): BelongsTo
     {
-        return $this->belongsTo(Role::class, 'role_id');
+        return $this->belongsTo(Role::class, 'role_id', 'position_id');
     }
 }

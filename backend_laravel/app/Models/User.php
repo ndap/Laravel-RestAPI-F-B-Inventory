@@ -40,17 +40,17 @@ class User extends Authenticatable
 
     public function area()
     {
-        return $this->belongsTo(Area::class);
+        return $this->belongsTo(Area::class, 'area_id', 'area_id');
     }
 
     public function storeLocation()
     {
-        return $this->belongsTo(StoreLocation::class);
+        return $this->belongsTo(StoreLocation::class, 'store_location_id', 'store_location_id');
     }
 
     public function position(): BelongsTo
     {
-        return $this->belongsTo(Position::class, 'position_id');
+        return $this->belongsTo(Position::class, 'position_id', 'position_id');
     }
 
     /**

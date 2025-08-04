@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('roles', function (Blueprint $table) {
-            $table->id();
+            $table->string('role_id')->primary()->unique();
             $table->string('role_name');
             $table->timestamps();
         });

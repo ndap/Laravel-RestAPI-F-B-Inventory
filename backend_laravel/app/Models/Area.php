@@ -14,12 +14,11 @@ class Area extends Model
 
     public function users()
     {
-        return $this->hasOne(User::class);
+        return $this->hasOne(User::class, 'area_id', 'area_id');
     }
 
     public function storeLocation()
     {
-        return $this->hasMany(StoreLocation::class);
+        return $this->hasMany(StoreLocation::class, 'area_id', 'area_id');
     }
-
 }
