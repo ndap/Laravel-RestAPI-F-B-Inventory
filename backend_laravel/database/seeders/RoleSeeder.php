@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
+use App\Models\Role;
 
 class RoleSeeder extends Seeder
 {
@@ -13,10 +13,12 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::table('roles')->insert([
-            ['role_name' => 'Super Admin'],
-            ['role_name' => 'Administrator'],
-            ['role_name' => 'User Outlet'],
-        ]);
+        $roles = ['Super Admin', 'Administrator', 'User Outlet'];
+        foreach ($roles as $name) {
+            Role::create([
+                'role_id' => Role::generateRoleId(),
+                'role_name' => $name,
+            ]);
+        }
     }
 }

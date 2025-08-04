@@ -13,11 +13,11 @@ return new class extends Migration
     {
         Schema::create('position_role_trans', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('position_id');
-            $table->unsignedBigInteger('role_id');
+            $table->string('position_id');
+            $table->string('role_id');
 
-            $table->foreign('position_id')->references('id')->on('positions');
-            $table->foreign('role_id')->references('id')->on('roles');
+            $table->foreign('position_id')->references('position_id')->on('positions');
+            $table->foreign('role_id')->references('role_id')->on('roles');
             $table->timestamps();
         });
     }

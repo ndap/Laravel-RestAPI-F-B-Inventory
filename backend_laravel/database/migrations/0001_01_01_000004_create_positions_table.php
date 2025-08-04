@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('positions', function (Blueprint $table) {
-            $table->id();
+            $table->string('position_id')->primary()->unique();
             $table->string('position_name');
             $table->boolean('isActive');
             $table->unsignedBigInteger('created_by_user');

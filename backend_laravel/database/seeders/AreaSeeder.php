@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Area;
 
 class AreaSeeder extends Seeder
 {
@@ -13,10 +14,12 @@ class AreaSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::table('area')->insert([
-            ['area_name' => 'Jakarta'],
-            ['area_name' => 'Bandung'],
-            ['area_name' => 'Surabaya'],
-        ]);
+        $areas = ['Jakarta', 'Bandung', 'Surabaya'];
+        foreach ($areas as $name) {
+            Area::create([
+                'area_id' => Area::generateAreaId(),
+                'area_name' => $name,
+            ]);
+        }
     }
 }

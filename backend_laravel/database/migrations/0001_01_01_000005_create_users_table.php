@@ -12,26 +12,25 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
+            $table->string('employee_id')->primary()->unique();
             $table->string('full_name');
-            $table->string('employee_id')->unique();
             $table->string('email')->unique();
             $table->string('password');
             $table->string('phone')->nullable();
             $table->string('photo_profile')->nullable();
             $table->timestamp('created_at')->nullable();
-            $table->unsignedBigInteger('approved_id')->nullable();
+            $table->string('approved_id')->nullable();
             $table->timestamp('approved_at')->nullable();
             $table->timestamp('updated_at')->nullable();
-            $table->unsignedBigInteger('position_id')->nullable();
-            $table->unsignedBigInteger('store_location_id')->nullable();
-            $table->unsignedBigInteger('area_id')->nullable();
+            $table->string('position_id')->nullable();
+            $table->string('store_location_id')->nullable();
+            $table->string('area_id')->nullable();
             $table->boolean('isActive')->default(false);
 
-            $table->foreign('area_id')->references('id')->on('area');
-            $table->foreign('store_location_id')->references('id')->on('store_location');
-            $table->foreign('position_id')->references('id')->on('positions');
-            $table->foreign('approved_id')->references('id')->on('users');
+            $table->foreign('area_id')->references('area_id')->on('area');
+            $table->foreign('store_location_id')->references('store_location_id')->on('store_location');
+            $table->foreign('position_id')->references('position_id')->on('positions');
+            // $table->foreign('approved_id')->references('employee_id')->on('users');
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

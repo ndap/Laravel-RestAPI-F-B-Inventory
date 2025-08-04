@@ -40,17 +40,17 @@ class User extends Authenticatable
 
     public function area()
     {
-        return $this->belongsTo(Area::class);
+        return $this->belongsTo(Area::class, 'area_id', 'area_id');
     }
 
     public function storeLocation()
     {
-        return $this->belongsTo(StoreLocation::class);
+        return $this->belongsTo(StoreLocation::class, 'store_location_id', 'store_location_id');
     }
 
     public function position(): BelongsTo
     {
-        return $this->belongsTo(Position::class, 'position_id');
+        return $this->belongsTo(Position::class, 'position_id', 'position_id');
     }
 
     /**
@@ -74,5 +74,16 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public static function generateEmployeeId()
+    {
+        $last = self::orderBy('employee_id', 'desc')->first();
+        if ($last && preg_match('/EMP-(\d+)/', $last->employee_id, $matches)) {
+            $number = intval($matches[1]) + 1;
+        } else {
+            $number = 1;
+        }
+        return 'EMP-' . str_pad($number, 4, '0', STR_PAD_LEFT);
     }
 }
