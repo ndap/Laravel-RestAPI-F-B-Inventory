@@ -15,10 +15,13 @@ return new class extends Migration
             $table->id();
             $table->string('position_name');
             $table->boolean('isActive');
-            $table->string('created_by_user');
+            $table->unsignedBigInteger('created_by_user');
             $table->timestamp('created_at');
-            $table->string('updated_by_user')->nullable();
+            $table->unsignedBigInteger('updated_by_user')->nullable();
             $table->timestamp('updated_at')->nullable();
+
+            // $table->foreign('created_by_user')->references('id')->on('users');
+            // $table->foreign('updated_by_user')->references('id')->on('users');
         });
     }
 
