@@ -14,7 +14,7 @@ class Position extends Model
         'created_at',
         'updated_by_user',
         'updated_at'
-    ];
+];
 
     public function positionRoleTrans(): HasOne
     {

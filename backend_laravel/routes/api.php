@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\api\AuthController;
 use App\Http\Controllers\api\RoleController;
 use App\Http\Controllers\api\UserController;
+use App\Http\Controllers\api\PositionController;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -19,4 +20,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/role/{id}/update', [RoleController::class, 'update']);
         Route::delete('/role/{id}/delete', [RoleController::class, 'delete']);
     });
+    
+    // Position
+    Route::get('/positions', [PositionController::class, 'index']);
+    Route::post('/positions', [PositionController::class, 'store']);
+    Route::get('/positions/{id}', [PositionController::class, 'show']);
+    Route::put('/positions/{id}', [PositionController::class, 'update']);
+    Route::delete('/positions/{id}', [PositionController::class, 'destroy']);
+    
 });
+
+
+    
