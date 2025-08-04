@@ -8,11 +8,23 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Role extends Model
 {
     protected $fillable = [
+        'role_id',
         'role_name'
     ];
 
     public function positionRoleTrans(): HasOne
     {
         return $this->hasOne(PositionRoleTrans::class, 'role_id', 'role_id');
+    }
+
+    public static function generateRoleId()
+    {
+        $last = self::orderBy('role_id', 'desc')->first();
+        if ($last && preg_match('/ROL-(\d+)/', $last->role_id, $matches)) {
+            $number = intval($matches[1]) + 1;
+        } else {
+            $number = 1;
+        }
+        return 'ROL-' . str_pad($number, 4, '0', STR_PAD_LEFT);
     }
 }

@@ -75,4 +75,15 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public static function generateEmployeeId()
+    {
+        $last = self::orderBy('employee_id', 'desc')->first();
+        if ($last && preg_match('/EMP-(\d+)/', $last->employee_id, $matches)) {
+            $number = intval($matches[1]) + 1;
+        } else {
+            $number = 1;
+        }
+        return 'EMP-' . str_pad($number, 4, '0', STR_PAD_LEFT);
+    }
 }

@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('phone')->nullable();
             $table->string('photo_profile')->nullable();
             $table->timestamp('created_at')->nullable();
-            $table->unsignedBigInteger('approved_id')->nullable();
+            $table->string('approved_id')->nullable();
             $table->timestamp('approved_at')->nullable();
             $table->timestamp('updated_at')->nullable();
             $table->string('position_id')->nullable();
@@ -30,7 +30,7 @@ return new class extends Migration
             $table->foreign('area_id')->references('area_id')->on('area');
             $table->foreign('store_location_id')->references('store_location_id')->on('store_location');
             $table->foreign('position_id')->references('position_id')->on('positions');
-            $table->foreign('approved_id')->references('employee_id')->on('users');
+            // $table->foreign('approved_id')->references('employee_id')->on('users');
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
