@@ -17,7 +17,6 @@ class AreaSeeder extends Seeder
         $areas = ['Jakarta', 'Bandung', 'Surabaya'];
         foreach ($areas as $name) {
             Area::create([
-                'area_id' => Area::generateAreaId(),
                 'area_name' => $name,
             ]);
         }
