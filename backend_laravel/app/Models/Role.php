@@ -3,18 +3,20 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Role extends Model
 {
+    protected $table = 'roles';
     protected $fillable = [
         'role_id',
         'role_name'
     ];
 
-    public function positionRoleTrans(): HasOne
+    public function positionRoleTrans(): HasMany
     {
-        return $this->hasOne(PositionRoleTrans::class, 'role_id', 'role_id');
+        return $this->hasMany(PositionRoleTrans::class, 'role_id', 'role_id');
     }
 
     public static function generateRoleId()

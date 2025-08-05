@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers\api;
 
-use App\Http\Controllers\Controller;
 use App\Models\Position;
 use Illuminate\Http\Request;
+use App\Models\PositionRoleTrans;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\PositionResource;
 
 class PositionController extends Controller
 {
     // Get all positions
     public function index()
     {
-        return response()->json(Position::all());
+        return response()->json(PositionResource::collection(Position::all()));
     }
 
     // Create new position
@@ -19,6 +21,8 @@ class PositionController extends Controller
     {
         $request->validate([
             'position_name' => 'required|string|max:255',
+            'roles' => 'required|array',
+            'roles.*' => 'exists:roles,role_id'
         ]);
 
         $user = $request->user();
@@ -26,20 +30,31 @@ class PositionController extends Controller
         $position = Position::create([
             'position_name' => $request->position_name,
             'isActive' => true,
-            'created_by_user' => $user->id,
+            'created_by_user' => $user->employee_id,
             'created_at' => now(),
-            'updated_by_user' => $user->id,
+            'updated_by_user' => $user->employee_id,
             'updated_at' => now(),
         ]);
 
-        return response()->json($position, 201);
+        // Buat relasi ke role
+        foreach ($request->roles as $roleId) {
+            PositionRoleTrans::create([
+                'position_id' => $position->position_id,
+                'role_id' => $roleId
+            ]);
+        }
+
+        return response()->json([
+            'message' => 'Position successfully created.',
+            'data' => new PositionResource($position)
+        ]);
     }
 
     // Show single position
     public function show($id)
     {
         $position = Position::findOrFail($id);
-        return response()->json($position);
+        return response()->json(new PositionResource($position));
     }
 
     // Update position

@@ -15,9 +15,9 @@ return new class extends Migration
             $table->string('position_id')->primary()->unique();
             $table->string('position_name');
             $table->boolean('isActive');
-            $table->unsignedBigInteger('created_by_user');
+            $table->string('created_by_user');
             $table->timestamp('created_at');
-            $table->unsignedBigInteger('updated_by_user')->nullable();
+            $table->string('updated_by_user')->nullable();
             $table->timestamp('updated_at')->nullable();
 
             // $table->foreign('created_by_user')->references('id')->on('users');

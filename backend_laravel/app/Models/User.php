@@ -37,6 +37,9 @@ class User extends Authenticatable
         'area_id',
         'isActive',
     ];
+    protected $primaryKey = 'employee_id';
+    public $incrementing = false;
+    protected $keyType = 'string';
 
     public function area()
     {
