@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Position extends Model
@@ -19,9 +20,9 @@ class Position extends Model
         'updated_at'
     ];
 
-    public function positionRoleTrans(): HasOne
+    public function positionRoleTrans(): HasMany
     {
-        return $this->hasOne(positionRoleTrans::class, 'position_id');
+        return $this->hasMany(positionRoleTrans::class, 'position_id');
     }
 
     public function user(): HasOne
@@ -29,14 +30,26 @@ class Position extends Model
         return $this->hasOne(User::class, 'position_id', 'position_id');
     }
 
-    public static function generatePositionId()
+    protected static function boot()
     {
-        $last = self::orderBy('position_id', 'desc')->first();
-        if ($last && preg_match('/POS-(\d+)/', $last->position_id, $matches)) {
-            $number = intval($matches[1]) + 1;
-        } else {
-            $number = 1;
-        }
-        return 'POS-' . str_pad($number, 4, '0', STR_PAD_LEFT);
+        parent::boot();
+
+        static::creating(function ($model) {
+            $prefix = 'PST-';
+            $date = now()->format('Ymd');
+
+            $latestPosition = static::where('position_id', 'like', $prefix . '%')
+                ->orderBy('position_id', 'desc')
+                ->first();
+
+            if ($latestPosition) {
+                $lastNumber = (int) substr($latestPosition->position_id, -3);
+                $nextNumber = $lastNumber + 1;
+            } else {
+                $nextNumber = 1;
+            }
+
+            $model->position_id = $prefix . sprintf('%03d', $nextNumber);
+        });
     }
 }

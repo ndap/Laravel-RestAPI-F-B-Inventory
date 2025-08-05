@@ -47,12 +47,6 @@ class AuthController extends Controller
             ], 401);
         }
 
-        // if ($user->isActive == false) {
-        //     return response()->json([
-        //         'message' => 'Maaf, akun anda belum memiliki approval, tolong hubungi IT Head Office.'
-        //     ], 403);
-        // }
-
         // Generate token (Laravel Sanctum)
         $tokenName = $remember ? 'auth_token_remember' : 'auth_token';
         $token = $user->createToken($tokenName)->plainTextToken;

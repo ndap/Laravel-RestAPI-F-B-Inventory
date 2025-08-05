@@ -14,21 +14,17 @@ Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('role')->group(function () {
-        Route::get('/role', [RoleController::class, 'index']);
-        Route::post('/role/add', [RoleController::class, 'create']);
-        Route::get('/role/{id}', [RoleController::class, 'show']);
-        Route::put('/role/{id}/update', [RoleController::class, 'update']);
-        Route::delete('/role/{id}/delete', [RoleController::class, 'delete']);
+        Route::get('/', [RoleController::class, 'index']);
+        Route::post('/add', [RoleController::class, 'create']);
+        Route::get('/{id}', [RoleController::class, 'show']);
+        Route::put('/{id}/update', [RoleController::class, 'update']);
+        Route::delete('/{id}/delete', [RoleController::class, 'delete']);
     });
-    
+
     // Position
     Route::get('/positions', [PositionController::class, 'index']);
     Route::post('/positions', [PositionController::class, 'store']);
     Route::get('/positions/{id}', [PositionController::class, 'show']);
     Route::put('/positions/{id}', [PositionController::class, 'update']);
     Route::delete('/positions/{id}', [PositionController::class, 'destroy']);
-    
 });
-
-
-    

@@ -15,7 +15,6 @@ class UserResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
             'full_name' => $this->full_name,
             'employee_id' => $this->employee_id,
             'email' => $this->email,
@@ -25,7 +24,7 @@ class UserResource extends JsonResource
             'approved_id' => $this->approved_id,
             'approved_at' => $this->approved_at,
             'updated_at' => $this->updated_at,
-            'position_id' => $this->position_id,
+            'position_id' => new PositionResource($this->posisition_id),
             'store_location_id' => $this->store_location_id,
             'area_id' => $this->area_id,
             'isActive' => $this->isActive,
