@@ -19,14 +19,26 @@ class Role extends Model
         return $this->hasMany(PositionRoleTrans::class, 'role_id', 'role_id');
     }
 
-    public static function generateRoleId()
+    protected static function boot()
     {
-        $last = self::orderBy('role_id', 'desc')->first();
-        if ($last && preg_match('/ROL-(\d+)/', $last->role_id, $matches)) {
-            $number = intval($matches[1]) + 1;
-        } else {
-            $number = 1;
-        }
-        return 'ROL-' . str_pad($number, 4, '0', STR_PAD_LEFT);
+        parent::boot();
+
+        static::creating(function ($model) {
+            $prefix = 'ROLE-';
+            $date = now()->format('Ymd');
+
+            $latestRole = static::where('role_id', 'like', $prefix . '%')
+                ->orderBy('role_id', 'desc')
+                ->first();
+
+            if ($latestRole) {
+                $lastNumber = (int) substr($latestRole->role_id, -3);
+                $nextNumber = $lastNumber + 1;
+            } else {
+                $nextNumber = 1;
+            }
+
+            $model->role_id = $prefix . sprintf('%03d', $nextNumber);
+        });
     }
 }
