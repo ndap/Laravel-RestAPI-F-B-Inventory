@@ -22,7 +22,7 @@ class Position extends Model
 
     public function positionRoleTrans(): HasMany
     {
-        return $this->hasMany(positionRoleTrans::class, 'position_id');
+        return $this->hasMany(positionRoleTrans::class, 'position_id', 'position_id');
     }
 
     public function user(): HasOne

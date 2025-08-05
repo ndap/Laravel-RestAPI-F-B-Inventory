@@ -32,8 +32,6 @@ class PositionController extends Controller
             'isActive' => true,
             'created_by_user' => $user->employee_id,
             'created_at' => now(),
-            'updated_by_user' => $user->employee_id,
-            'updated_at' => now(),
         ]);
 
         // Buat relasi ke role
@@ -74,7 +72,7 @@ class PositionController extends Controller
         if ($request->has('isActive')) {
             $position->isActive = $request->isActive;
         }
-        $position->updated_by_user = $user->id;
+        $position->updated_by_user = $user->employee_id;
         $position->updated_at = now();
         $position->save();
 
