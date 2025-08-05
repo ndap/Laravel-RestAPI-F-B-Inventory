@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Role extends Model
 {
+    protected $table = 'roles';
     protected $fillable = [
         'role_id',
         'role_name'
