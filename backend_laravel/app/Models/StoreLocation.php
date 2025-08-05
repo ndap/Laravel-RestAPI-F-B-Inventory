@@ -8,8 +8,10 @@ use App\Models\Area;
 
 class StoreLocation extends Model
 {
-
     protected $table = 'store_location';
+    protected $primaryKey = 'store_location_id';
+    public $incrementing = false;
+    protected $keyType = 'string';
     protected $fillable = [
         'store_location_id',
         'area_id',

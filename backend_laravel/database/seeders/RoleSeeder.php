@@ -16,7 +16,6 @@ class RoleSeeder extends Seeder
         $roles = ['Super Admin', 'Administrator', 'User Outlet'];
         foreach ($roles as $name) {
             Role::create([
-                'role_id' => Role::generateRoleId(),
                 'role_name' => $name,
             ]);
         }

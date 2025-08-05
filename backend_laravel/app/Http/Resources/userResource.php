@@ -15,18 +15,17 @@ class UserResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
             'full_name' => $this->full_name,
             'employee_id' => $this->employee_id,
             'email' => $this->email,
             'phone' => $this->phone,
             'photo_profile' => $this->photo_profile,
-            'created_at' => $this->created_at,
+            'created_at' => $this->created_at = now(),
             'approved_id' => $this->approved_id,
             'approved_at' => $this->approved_at,
-            'updated_at' => $this->updated_at,
+            'updated_at' => $this->created_at = null,
             'position' => new PositionResource($this->position),
-            'store_location_id' => $this->store_location_id,
+            'store_location' => new StoreLocationResource($this->storeLocation),
             'area_id' => $this->area_id,
             'isActive' => $this->isActive,
         ];

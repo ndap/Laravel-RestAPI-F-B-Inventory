@@ -14,7 +14,7 @@ class RoleResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'role_id' => $this->role_id,
+            'role' => $this->role_id,
             'role_name' => $this->role_name,
         ];
     }
