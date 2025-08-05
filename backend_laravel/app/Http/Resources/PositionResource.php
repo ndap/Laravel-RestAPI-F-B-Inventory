@@ -21,7 +21,7 @@ class PositionResource extends JsonResource
             'created_at' => $this->created_at,
             'updated_by_user' => $this->updated_by_user,
             'updated_at' => $this->updated_at,
-            'position_role_trans' => new PositionRoleTransResource($this->whenLoaded('positionRoleTrans')),
+            'position_role_trans' => PositionRoleTransResource::collection($this->positionRoleTrans),
         ];
     }
 }
