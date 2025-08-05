@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Position extends Model
 {
-
+    public $timestamps = false;
+    
     protected $table = 'positions';
     protected $fillable = [
         'position_id',
@@ -36,8 +37,7 @@ class Position extends Model
 
         static::creating(function ($model) {
             $prefix = 'PST-';
-            $date = now()->format('Ymd');
-
+            
             $latestPosition = static::where('position_id', 'like', $prefix . '%')
                 ->orderBy('position_id', 'desc')
                 ->first();
@@ -50,6 +50,8 @@ class Position extends Model
             }
 
             $model->position_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->created_at = now();
+            $model->updated_at = null;
         });
     }
 }

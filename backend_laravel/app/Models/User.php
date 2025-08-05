@@ -21,6 +21,8 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
+
+    public $timestamps = false;
     protected $fillable = [
         'full_name',
         'employee_id',
@@ -79,14 +81,13 @@ class User extends Authenticatable
         ];
     }
 
-    public static function generateEmployeeId()
+    protected static function boot()
     {
-        $last = self::orderBy('employee_id', 'desc')->first();
-        if ($last && preg_match('/EMP-(\d+)/', $last->employee_id, $matches)) {
-            $number = intval($matches[1]) + 1;
-        } else {
-            $number = 1;
-        }
-        return 'EMP-' . str_pad($number, 4, '0', STR_PAD_LEFT);
+        parent::boot();
+
+        static::creating(function ($model) {
+            $model->created_at = now();
+            $model->updated_at = null;
+        });
     }
 }

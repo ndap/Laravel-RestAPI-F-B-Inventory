@@ -8,8 +8,10 @@ use App\Models\Area;
 
 class StoreLocation extends Model
 {
-
     protected $table = 'store_location';
+    protected $primaryKey = 'store_location_id';
+    public $incrementing = false;
+    protected $keyType = 'string';
     protected $fillable = [
         'store_location_id',
         'area_id',
@@ -27,14 +29,26 @@ class StoreLocation extends Model
         return $this->belongsTo(Area::class, 'area_id', 'area_id');
     }
 
-    public static function generateStoreLocationId()
+    protected static function boot()
     {
-        $last = self::orderBy('store_location_id', 'desc')->first();
-        if ($last && preg_match('/STL-(\d+)/', $last->store_location_id, $matches)) {
-            $number = intval($matches[1]) + 1;
-        } else {
-            $number = 1;
-        }
-        return 'STL-' . str_pad($number, 4, '0', STR_PAD_LEFT);
+        parent::boot();
+
+        static::creating(function ($model) {
+            $prefix = 'STL-';
+            $date = now()->format('Ymd');
+
+            $latestLocation = static::where('store_location_id', 'like', $prefix . '%')
+                ->orderBy('store_location_id', 'desc')
+                ->first();
+
+            if ($latestLocation) {
+                $lastNumber = (int) substr($latestLocation->store_location_id, -3);
+                $nextNumber = $lastNumber + 1;
+            } else {
+                $nextNumber = 1;
+            }
+
+            $model->store_location_id = $prefix . sprintf('%03d', $nextNumber);
+        });
     }
 }
