@@ -72,7 +72,7 @@ class PositionController extends Controller
         if ($request->has('isActive')) {
             $position->isActive = $request->isActive;
         }
-        $position->updated_by_user = $user->id;
+        $position->updated_by_user = $user->employee_id;
         $position->updated_at = now();
         $position->save();
 
@@ -83,6 +83,7 @@ class PositionController extends Controller
     public function destroy($position_id)
     {
         $position = Position::findOrFail($position_id);
+        $position->positionRoleTrans()->delete();
         $position->delete();
 
         return response()->json(['message' => 'Position deleted']);
