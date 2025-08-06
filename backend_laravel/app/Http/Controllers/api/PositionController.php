@@ -83,6 +83,7 @@ class PositionController extends Controller
     public function destroy($position_id)
     {
         $position = Position::findOrFail($position_id);
+        $position->positionRoleTrans()->delete();
         $position->delete();
 
         return response()->json(['message' => 'Position deleted']);
