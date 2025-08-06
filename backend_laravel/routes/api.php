@@ -7,11 +7,14 @@ use App\Http\Controllers\api\AuthController;
 use App\Http\Controllers\api\RoleController;
 use App\Http\Controllers\api\UserController;
 use App\Http\Controllers\api\PositionController;
+use App\Http\Controllers\api\PasswordResetController;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::get('/seeder', [SeederController::class, 'index']);
+Route::post('/forgot-password', [PasswordResetController::class, 'forgotPassword']);
+Route::post('/reset-password', [PasswordResetController::class, 'resetPassword']);
 
 
 Route::middleware('auth:sanctum')->group(function () {
