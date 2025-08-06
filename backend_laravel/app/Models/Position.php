@@ -11,6 +11,9 @@ class Position extends Model
     public $timestamps = false;
 
     protected $table = 'positions';
+    protected $primaryKey = 'position_id';
+    public $incrementing = false;
+    protected $keyType = 'string';
     protected $fillable = [
         'position_id',
         'position_name',
@@ -19,6 +22,12 @@ class Position extends Model
         'created_at',
         'updated_by_user',
         'updated_at'
+    ];
+
+    protected $casts = [
+        'isActive' => 'boolean',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     public function positionRoleTrans(): HasMany

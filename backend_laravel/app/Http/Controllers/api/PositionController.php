@@ -13,7 +13,8 @@ class PositionController extends Controller
     // Get all positions
     public function index()
     {
-        return response()->json(PositionResource::collection(Position::all()));
+        $positions = Position::all();
+        return PositionResource::collection($positions);
     }
 
     // Create new position
@@ -48,21 +49,21 @@ class PositionController extends Controller
     }
 
     // Show single position
-    public function show($id)
+    public function show($position_id)
     {
-        $position = Position::findOrFail($id);
+        $position = Position::findOrFail($position_id);
         return response()->json(new PositionResource($position));
     }
 
     // Update position
-    public function update(Request $request, $id)
+    public function update(Request $request, $position_id)
     {
         $request->validate([
             'position_name' => 'sometimes|required|string|max:255',
             'isActive' => 'sometimes|boolean',
         ]);
 
-        $position = Position::findOrFail($id);
+        $position = Position::findOrFail($position_id);
         $user = $request->user();
 
         if ($request->has('position_name')) {
@@ -79,9 +80,9 @@ class PositionController extends Controller
     }
 
     // Delete position
-    public function destroy($id)
+    public function destroy($position_id)
     {
-        $position = Position::findOrFail($id);
+        $position = Position::findOrFail($position_id);
         $position->delete();
 
         return response()->json(['message' => 'Position deleted']);

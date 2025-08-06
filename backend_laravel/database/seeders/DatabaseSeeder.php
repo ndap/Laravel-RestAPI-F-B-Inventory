@@ -22,7 +22,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             AreaSeeder::class,
             StoreLocationSeeder::class,
-            RoleSeeder::class
+            RoleSeeder::class,
+            PositionSeeder::class,
         ]);
     }
 }
