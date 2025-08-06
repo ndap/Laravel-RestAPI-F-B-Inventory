@@ -15,9 +15,9 @@ class AreaSeeder extends Seeder
     public function run(): void
     {
         $areas = [
-            ['area_id' => 'AREA-001', 'area_name' => 'Jakarta'],
-            ['area_id' => 'AREA-002', 'area_name' => 'Bandung'],
-            ['area_id' => 'AREA-003', 'area_name' => 'Surabaya'],
+            ['area_name' => 'Jakarta'],
+            ['area_name' => 'Bandung'],
+            ['area_name' => 'Surabaya'],
         ];
 
         foreach ($areas as $area) {
