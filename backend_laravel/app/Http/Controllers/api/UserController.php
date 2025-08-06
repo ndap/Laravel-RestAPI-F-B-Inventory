@@ -37,4 +37,6 @@ class UserController extends Controller
             'data' => new UserResource($user)
         ]);
     }
+
+    public function show($employee_id) {}
 }

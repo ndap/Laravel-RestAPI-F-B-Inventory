@@ -14,7 +14,7 @@ class AreaSeeder extends Seeder
      */
     public function run(): void
     {
-        $areas = ['Jakarta', 'Bandung', 'Surabaya'];
+        $areas = ['Jakarta', 'Bandung', 'Surabaya', 'All'];
         foreach ($areas as $name) {
             Area::create([
                 'area_name' => $name,
