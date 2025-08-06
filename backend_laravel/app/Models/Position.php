@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Position extends Model
 {
     public $timestamps = false;
-    
+
     protected $table = 'positions';
     protected $fillable = [
         'position_id',
@@ -31,13 +31,23 @@ class Position extends Model
         return $this->hasOne(User::class, 'position_id', 'position_id');
     }
 
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by_user', 'employee_id');
+    }
+
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by_user', 'employee_id');
+    }
+
     protected static function boot()
     {
         parent::boot();
 
         static::creating(function ($model) {
             $prefix = 'PST-';
-            
+
             $latestPosition = static::where('position_id', 'like', $prefix . '%')
                 ->orderBy('position_id', 'desc')
                 ->first();

@@ -20,8 +20,8 @@ return new class extends Migration
             $table->string('updated_by_user')->nullable();
             $table->timestamp('updated_at')->nullable();
 
-            // $table->foreign('created_by_user')->references('id')->on('users');
-            // $table->foreign('updated_by_user')->references('id')->on('users');
+            // $table->foreign('created_by_user')->references('employee_id')->on('users');
+            // $table->foreign('updated_by_user')->references('employee_id')->on('users');
         });
     }
 

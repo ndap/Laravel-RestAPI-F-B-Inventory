@@ -23,6 +23,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{role_id}/delete', [RoleController::class, 'delete']);
     });
 
+    Route::put('users/{employee_id}/approve-user', [UserController::class, 'approveUser']);
+
     // Position
     Route::get('/positions', [PositionController::class, 'index']);
     Route::post('/positions', [PositionController::class, 'store']);

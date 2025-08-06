@@ -13,4 +13,28 @@ class UserController extends Controller
     {
         return UserResource::collection(User::all());
     }
+
+    public function approveUser(Request $request, $employee_id)
+    {
+        $user = User::where('employee_id', $employee_id)->firstOrFail();
+
+        $userApprover = $request->user();
+
+        if ($userApprover->position_id != "PST-001") {
+            return response()->json([
+                'message' => 'Unauthorized'
+            ], 401);
+        }
+
+        $user->update([
+            'approved_id' => $userApprover->employee_id,
+            'approved_at' => now(),
+            'isActive' => true
+        ]);
+
+        return response()->json([
+            'message' => "You've been approved this user.",
+            'data' => new UserResource($user)
+        ]);
+    }
 }
