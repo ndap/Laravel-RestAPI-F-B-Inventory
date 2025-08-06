@@ -30,7 +30,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Profile management
     Route::prefix('profile')->group(function () {
-        Route::put('/update', [UserController::class, 'updateProfile']);
+        Route::post('/update', [UserController::class, 'updateProfile']);
         Route::put('/change-password', [UserController::class, 'changePassword']);
     });
 
