@@ -15,12 +15,50 @@ class AuthController extends Controller
     public function register(RegisterUserRequest $request)
     {
         $data = $request->validated();
+
+        // Map position string to position_id
+        if (isset($data['position'])) {
+            $position = \App\Models\Position::where('position_name', $data['position'])->first();
+            if ($position) {
+                $data['position_id'] = $position->position_id;
+            }
+            unset($data['position']); // Remove position string from data
+        }
+
+        // Map store location string to store_location_id
+        if (isset($data['store_location']) && !empty($data['store_location'])) {
+            $storeLocation = \App\Models\StoreLocation::where('store_name', $data['store_location'])->first();
+            if ($storeLocation) {
+                $data['store_location_id'] = $storeLocation->store_location_id;
+            }
+            unset($data['store_location']); // Remove store_location string from data
+        }
+
+        // Map area string to area_id
+        if (isset($data['area']) && !empty($data['area'])) {
+            $area = \App\Models\Area::where('area_name', $data['area'])->first();
+            if ($area) {
+                $data['area_id'] = $area->area_id;
+            }
+            unset($data['area']); // Remove area string from data
+        }
+
         $data['password'] = Hash::make($data['password']);
         $data['isActive'] = false;
-        $user = User::create($data);
 
-
-        return response()->json(new UserResource($user));
+        try {
+            $user = User::create($data);
+            return response()->json([
+                'success' => true,
+                'message' => 'Registration successful',
+                'data' => new UserResource($user)
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Registration failed: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     public function login(Request $request)
@@ -43,8 +81,18 @@ class AuthController extends Controller
 
         if (!$user || !Hash::check($password, $user->password)) {
             return response()->json([
+                'success' => false,
                 'message' => 'Login gagal. Data tidak cocok.'
             ], 401);
+        }
+
+        // Check if user is active
+        if (!$user->isActive) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun Anda masih menunggu persetujuan admin.',
+                'user_status' => 'pending'
+            ], 403);
         }
 
         // Generate token (Laravel Sanctum)
@@ -52,9 +100,12 @@ class AuthController extends Controller
         $token = $user->createToken($tokenName)->plainTextToken;
 
         return response()->json([
+            'success' => true,
+            'message' => 'Login berhasil',
             'user' => new UserResource($user),
             'token' => $token,
-            'remember' => $remember
+            'remember' => $remember,
+            'user_status' => 'approved'
         ]);
     }
 }

@@ -23,10 +23,10 @@ class UserResource extends JsonResource
             'created_at' => $this->created_at,
             'approved_id' => $this->approved_id,
             'approved_at' => $this->approved_at,
-            'updated_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
             'position' => new PositionResource($this->position),
             'store_location' => new StoreLocationResource($this->storeLocation),
-            'area_id' => $this->area_id,
+            'area' => new AreaResource($this->area),
             'isActive' => $this->isActive,
         ];
     }

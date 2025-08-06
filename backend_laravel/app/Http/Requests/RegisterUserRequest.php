@@ -28,9 +28,9 @@ class RegisterUserRequest extends FormRequest
             'password' => 'required|string|min:6',
             'phone' => 'nullable|string|max:20',
             'photo_profile' => 'nullable|string|max:255',
-            'position_id' => 'nullable|string',
-            'store_location_id' => 'nullable|exists:store_location,store_location_id',
-            'area_id' => 'nullable|exists:area,id',
+            'position' => 'required|string',
+            'store_location' => 'nullable|string',
+            'area' => 'nullable|string',
         ];
     }
 }

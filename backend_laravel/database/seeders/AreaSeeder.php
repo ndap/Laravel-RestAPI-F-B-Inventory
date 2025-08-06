@@ -14,11 +14,14 @@ class AreaSeeder extends Seeder
      */
     public function run(): void
     {
-        $areas = ['Jakarta', 'Bandung', 'Surabaya'];
-        foreach ($areas as $name) {
-            Area::create([
-                'area_name' => $name,
-            ]);
+        $areas = [
+            ['area_id' => 'AREA-001', 'area_name' => 'Jakarta'],
+            ['area_id' => 'AREA-002', 'area_name' => 'Bandung'],
+            ['area_id' => 'AREA-003', 'area_name' => 'Surabaya'],
+        ];
+
+        foreach ($areas as $area) {
+            Area::create($area);
         }
     }
 }
