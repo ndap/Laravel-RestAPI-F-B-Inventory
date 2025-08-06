@@ -17,10 +17,10 @@ class PositionResource extends JsonResource
             'position_id' => $this->position_id,
             'position_name' => $this->position_name,
             'isActive' => $this->isActive,
-            'created_by_user' => $this->created_by_user,
-            'created_at' => $this->created_at = now(),
-            'updated_by_user' => $this->updated_by_user,
-            'updated_at' => $this->updated_at = null,
+            'created_by_user' => new UserResource($this->createdBy),
+            'created_at' => $this->created_at,
+            'updated_by_user' => new UserResource($this->updatedBy),
+            'updated_at' => $this->updated_at,
             'position_role_trans' => PositionRoleTransResource::collection($this->positionRoleTrans),
         ];
     }

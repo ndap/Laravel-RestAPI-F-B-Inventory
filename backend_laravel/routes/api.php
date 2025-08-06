@@ -27,12 +27,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('role')->group(function () {
         Route::get('/', [RoleController::class, 'index']);
         Route::post('/add', [RoleController::class, 'create']);
-        Route::get('/{id}', [RoleController::class, 'show']);
-        Route::put('/{id}/update', [RoleController::class, 'update']);
-        Route::delete('/{id}/delete', [RoleController::class, 'delete']);
+        Route::get('/{role_id}', [RoleController::class, 'show']);
+        Route::put('/{role_id}/update', [RoleController::class, 'update']);
+        Route::delete('/{role_id}/delete', [RoleController::class, 'delete']);
     });
 
-    // Position management (protected routes)
+    Route::put('users/{employee_id}/approve-user', [UserController::class, 'approveUser']);
+    Route::get('/positions', [PositionController::class, 'index']);
     Route::post('/positions', [PositionController::class, 'store']);
     Route::get('/positions/{id}', [PositionController::class, 'show']);
     Route::put('/positions/{id}', [PositionController::class, 'update']);

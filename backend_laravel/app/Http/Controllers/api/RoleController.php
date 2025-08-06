@@ -45,22 +45,22 @@ class RoleController extends Controller
         }
     }
 
-    public function show($id)
+    public function show($role_id)
     {
-        $role = Role::all()->findOrFail($id);
+        $role = Role::where('role_id', $role_id)->firstOrFail();
 
         return response()->json([
             'data' => $role
         ]);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, $role_id)
     {
         $request->validate([
             'role_name' => 'required|string'
         ]);
 
-        $role = Role::all()->findOrFail($id);
+        $role = Role::where('role_id', $role_id)->firstOrFail();
 
         $role->update([
             'role_name' => $request->role_name
@@ -72,9 +72,9 @@ class RoleController extends Controller
         ]);
     }
 
-    public function delete($id)
+    public function delete($role_id)
     {
-        $role = Role::all()->findOrFail($id);
+        $role = Role::where('role_id', $role_id)->firstOrFail();
 
         $role->delete();
 
