@@ -13,7 +13,8 @@ class PositionController extends Controller
     // Get all positions
     public function index()
     {
-        return response()->json(PositionResource::collection(Position::all()));
+        $positions = Position::all();
+        return PositionResource::collection($positions);
     }
 
     // Create new position

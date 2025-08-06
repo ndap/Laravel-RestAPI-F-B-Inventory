@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Position extends Model
 {
     public $timestamps = false;
-    
+
     protected $table = 'positions';
     protected $fillable = [
         'position_id',
@@ -19,6 +19,12 @@ class Position extends Model
         'created_at',
         'updated_by_user',
         'updated_at'
+    ];
+
+    protected $casts = [
+        'isActive' => 'boolean',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     public function positionRoleTrans(): HasMany
@@ -37,7 +43,7 @@ class Position extends Model
 
         static::creating(function ($model) {
             $prefix = 'PST-';
-            
+
             $latestPosition = static::where('position_id', 'like', $prefix . '%')
                 ->orderBy('position_id', 'desc')
                 ->first();

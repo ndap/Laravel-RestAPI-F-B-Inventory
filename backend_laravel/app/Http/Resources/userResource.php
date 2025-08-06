@@ -20,13 +20,13 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'phone' => $this->phone,
             'photo_profile' => $this->photo_profile,
-            'created_at' => $this->created_at = now(),
+            'created_at' => $this->created_at,
             'approved_id' => $this->approved_id,
             'approved_at' => $this->approved_at,
-            'updated_at' => $this->created_at = null,
-            'position' => new PositionResource($this->position),
-            'store_location' => new StoreLocationResource($this->storeLocation),
-            'area_id' => $this->area_id,
+            'updated_at' => $this->updated_at,
+            'position' => $this->position ? new PositionResource($this->position) : null,
+            'store_location' => $this->storeLocation ? new StoreLocationResource($this->storeLocation) : null,
+            'area' => $this->area ? new AreaResource($this->area) : null,
             'isActive' => $this->isActive,
         ];
     }

@@ -7,14 +7,23 @@ use App\Http\Controllers\api\AuthController;
 use App\Http\Controllers\api\RoleController;
 use App\Http\Controllers\api\UserController;
 use App\Http\Controllers\api\PositionController;
+use App\Http\Controllers\api\AreaController;
+use App\Http\Controllers\api\StoreLocationController;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::get('/seeder', [SeederController::class, 'index']);
 
+// Public endpoints for dropdown data
+Route::get('/areas', [AreaController::class, 'index']);
+Route::get('/store-locations', [StoreLocationController::class, 'index']);
+Route::get('/positions', [PositionController::class, 'index']);
 
 Route::middleware('auth:sanctum')->group(function () {
+    // User data endpoint
+    Route::get('/user', [UserController::class, 'getCurrentUser']);
+
     Route::prefix('role')->group(function () {
         Route::get('/', [RoleController::class, 'index']);
         Route::post('/add', [RoleController::class, 'create']);
@@ -23,8 +32,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{id}/delete', [RoleController::class, 'delete']);
     });
 
-    // Position
-    Route::get('/positions', [PositionController::class, 'index']);
+    // Position management (protected routes)
     Route::post('/positions', [PositionController::class, 'store']);
     Route::get('/positions/{id}', [PositionController::class, 'show']);
     Route::put('/positions/{id}', [PositionController::class, 'update']);
