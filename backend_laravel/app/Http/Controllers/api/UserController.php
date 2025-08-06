@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
@@ -73,23 +74,27 @@ class UserController extends Controller
             $user = $request->user();
             $data = $request->validated();
 
-            // Only update fields that are provided
-            $updateData = [];
-            foreach ($data as $key => $value) {
-                if ($request->has($key)) {
-                    $updateData[$key] = $value;
+            // Handle photo_profile upload (jika ada file)
+            if ($request->hasFile('photo_profile')) {
+                // Hapus file lama jika ada dan bukan null
+                if ($user->photo_profile) {
+                    Storage::disk('public')->delete($user->photo_profile);
                 }
+                $file = $request->file('photo_profile');
+                $filename = 'profile_' . $user->employee_id . '_' . time() . '.' . $file->getClientOriginalExtension();
+                $path = $file->storeAs('profile-photos', $filename, 'public');
+                $data['photo_profile'] = $path;
             }
 
-            // Add updated_at timestamp
-            $updateData['updated_at'] = now();
+            // Tambahkan updated_at
+            $data['updated_at'] = now();
 
-            $user->update($updateData);
+            $user->update($data);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Profile updated successfully',
-                'data' => new UserResource($user)
+                'data' => new UserResource($user->fresh())
             ]);
         } catch (\Exception $e) {
             return response()->json([
