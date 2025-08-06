@@ -24,18 +24,22 @@ Route::middleware('auth:sanctum')->group(function () {
     // User data endpoint
     Route::get('/user', [UserController::class, 'getCurrentUser']);
 
+    Route::put('users/{employee_id}/approve-user', [UserController::class, 'approveUser']);
+
     Route::prefix('role')->group(function () {
         Route::get('/', [RoleController::class, 'index']);
-        Route::post('/add', [RoleController::class, 'create']);
-        Route::get('/{role_id}', [RoleController::class, 'show']);
-        Route::put('/{role_id}/update', [RoleController::class, 'update']);
-        Route::delete('/{role_id}/delete', [RoleController::class, 'delete']);
+        Route::post('/add', [RoleController::class, 'store']);
+        Route::get('/{id}', [RoleController::class, 'show']);
+        Route::put('/{id}/update', [RoleController::class, 'update']);
+        Route::delete('/{id}/delete', [RoleController::class, 'destroy']);
     });
 
-    Route::put('users/{employee_id}/approve-user', [UserController::class, 'approveUser']);
-    Route::get('/positions', [PositionController::class, 'index']);
-    Route::post('/positions', [PositionController::class, 'store']);
-    Route::get('/positions/{id}', [PositionController::class, 'show']);
-    Route::put('/positions/{id}', [PositionController::class, 'update']);
-    Route::delete('/positions/{id}', [PositionController::class, 'destroy']);
+    // Position
+    Route::prefix('positions')->group(function () {
+        Route::get('/', [PositionController::class, 'index']);
+        Route::post('/add', [PositionController::class, 'store']);
+        Route::get('/{id}', [PositionController::class, 'show']);
+        Route::put('/{id}/update', [PositionController::class, 'update']);
+        Route::delete('/{id}/delete', [PositionController::class, 'destroy']);
+    });
 });

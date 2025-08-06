@@ -18,7 +18,7 @@ class RoleController extends Controller
         ]);
     }
 
-    public function create(Request $request)
+    public function store(Request $request)
     {
         $request->validate([
             'role_name' => 'required|string'
@@ -72,7 +72,7 @@ class RoleController extends Controller
         ]);
     }
 
-    public function delete($role_id)
+    public function destroy($role_id)
     {
         $role = Role::where('role_id', $role_id)->firstOrFail();
 
