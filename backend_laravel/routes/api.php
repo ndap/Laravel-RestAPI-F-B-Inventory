@@ -27,8 +27,20 @@ Route::middleware('auth:sanctum')->group(function () {
     // User data endpoint
     Route::get('/user', [UserController::class, 'getCurrentUser']);
 
-    Route::put('/users/{employee_id}/approve-user', [UserController::class, 'approveUser']);
 
+    // Profile management
+    Route::prefix('profile')->group(function () {
+        Route::put('/update', [UserController::class, 'updateProfile']);
+        Route::put('/change-password', [UserController::class, 'changePassword']);
+    });
+
+    // User management (admin)
+    Route::prefix('users')->group(function () {
+        Route::get('/{employee_id}', [UserController::class, 'show']);
+        Route::put('/{employee_id}/approve-user', [UserController::class, 'approveUser']);
+    });
+
+    // Role
     Route::prefix('role')->group(function () {
         Route::get('/', [RoleController::class, 'index']);
         Route::post('/add', [RoleController::class, 'store']);
