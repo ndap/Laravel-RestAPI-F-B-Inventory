@@ -24,6 +24,12 @@ class Position extends Model
         'updated_at'
     ];
 
+    protected $casts = [
+        'isActive' => 'boolean',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+    ];
+
     public function positionRoleTrans(): HasMany
     {
         return $this->hasMany(positionRoleTrans::class, 'position_id', 'position_id');
