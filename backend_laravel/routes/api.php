@@ -27,7 +27,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // User data endpoint
     Route::get('/user', [UserController::class, 'getCurrentUser']);
 
-    Route::put('users/{employee_id}/approve-user', [UserController::class, 'approveUser']);
+    Route::put('/users/{employee_id}/approve-user', [UserController::class, 'approveUser']);
 
     Route::prefix('role')->group(function () {
         Route::get('/', [RoleController::class, 'index']);

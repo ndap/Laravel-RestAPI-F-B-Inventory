@@ -5,6 +5,9 @@ namespace App\Http\Controllers\api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterUserRequest;
 use App\Http\Resources\UserResource;
+use App\Models\Area;
+use App\Models\Position;
+use App\Models\StoreLocation;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
@@ -18,7 +21,7 @@ class AuthController extends Controller
 
         // Map position string to position_id
         if (isset($data['position'])) {
-            $position = \App\Models\Position::where('position_name', $data['position'])->first();
+            $position = Position::where('position_name', $data['position'])->first();
             if ($position) {
                 $data['position_id'] = $position->position_id;
             }
@@ -27,7 +30,7 @@ class AuthController extends Controller
 
         // Map store location string to store_location_id
         if (isset($data['store_location']) && !empty($data['store_location'])) {
-            $storeLocation = \App\Models\StoreLocation::where('store_name', $data['store_location'])->first();
+            $storeLocation = StoreLocation::where('store_name', $data['store_location'])->first();
             if ($storeLocation) {
                 $data['store_location_id'] = $storeLocation->store_location_id;
             }
@@ -36,7 +39,7 @@ class AuthController extends Controller
 
         // Map area string to area_id
         if (isset($data['area']) && !empty($data['area'])) {
-            $area = \App\Models\Area::where('area_name', $data['area'])->first();
+            $area = Area::where('area_name', $data['area'])->first();
             if ($area) {
                 $data['area_id'] = $area->area_id;
             }
@@ -90,7 +93,7 @@ class AuthController extends Controller
         if (!$user->isActive) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akun Anda masih menunggu persetujuan admin.',
+                'message' => 'Akun Anda masih menunggu persetujuan.',
                 'user_status' => 'pending'
             ], 403);
         }
