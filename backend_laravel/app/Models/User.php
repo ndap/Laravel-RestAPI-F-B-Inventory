@@ -58,6 +58,11 @@ class User extends Authenticatable
         return $this->belongsTo(Position::class, 'position_id', 'position_id');
     }
 
+    public function userApprover()
+    {
+        return $this->belongsTo(User::class, 'approved_id', 'employee_id');
+    }
+
     /**
      * The attributes that should be hidden for serialization.
      *
