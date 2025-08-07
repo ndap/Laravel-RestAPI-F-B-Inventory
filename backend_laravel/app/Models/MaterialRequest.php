@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class MaterialReequest extends Model
+class MaterialRequest extends Model
 {
     protected $fillable = [
         'material_request_id',
