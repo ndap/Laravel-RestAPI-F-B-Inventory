@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Expense extends Model
 {
@@ -14,4 +15,9 @@ class Expense extends Model
         'expense_id',
         'expense_name',
     ];
+
+    public function directPurchase(): HasOne
+    {
+        return $this->hasOne(DirectPurchase::class, 'expense_id', 'expense_id');
+    }
 }
