@@ -19,7 +19,6 @@ return new class extends Migration
             $table->boolean('isActive');
             $table->timestamp('created_at');
             $table->timestamp('updated_at')->nullable();
-            $table->timestamps();
 
             $table->foreign('uom_id')->references('uom_id')->on('uom_s');
             $table->foreign('item_id')->references('item_id')->on('items');
