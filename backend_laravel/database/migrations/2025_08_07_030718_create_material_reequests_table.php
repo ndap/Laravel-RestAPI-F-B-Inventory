@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('material_reequests', function (Blueprint $table) {
             $table->string('material_request_id')->primary()->unique();
-            $table->timestamp('requested_date');
-            $table->timestamp('due_date');
+            $table->date('requested_date');
+            $table->date('due_date');
             $table->text('reason');
             $table->string('status');
             $table->string('created_by_id');
