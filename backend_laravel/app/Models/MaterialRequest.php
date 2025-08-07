@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class MaterialRequest extends Model
 {
@@ -22,4 +24,24 @@ class MaterialRequest extends Model
         'rejected_reason',
         'isSubmission'
     ];
+
+    public function materialRequestDetail(): HasMany
+    {
+        return $this->hasMany(MaterialRequestDetail::class, 'material_request_id', 'material_request_id');
+    }
+
+    public function createdBy(): HasOne
+    {
+        return $this->hasOne(User::class, 'created_by_id', 'employee_id');
+    }
+
+    public function approvedAreaManagerBy(): HasOne
+    {
+        return $this->hasOne(User::class, 'approved_am_by_id', 'employee_id');
+    }
+
+    public function rejectedBy(): HasOne
+    {
+        return $this->hasOne(User::class, 'rejected_by_id', 'employee_id');
+    }
 }
