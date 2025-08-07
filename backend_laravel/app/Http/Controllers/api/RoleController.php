@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
+use App\Models\PositionRoleTrans;
 use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -75,7 +76,7 @@ class RoleController extends Controller
     public function destroy($role_id)
     {
         $role = Role::where('role_id', $role_id)->firstOrFail();
-
+        $role-> PositionRoleTrans()->delete();
         $role->delete();
 
         return response()->json([

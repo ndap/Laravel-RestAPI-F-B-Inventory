@@ -27,6 +27,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // User data endpoint
     Route::get('/user', [UserController::class, 'getCurrentUser']);
 
+
     // Profile management
     Route::prefix('profile')->group(function () {
         Route::post('/update', [UserController::class, 'updateProfile']);
