@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 class ItemUoMTypeTrans extends Model
 {
     protected $table = 'item_uom_type_trans';
-    protected $primaryKey = 'id';
     public $incrementing = false;
     protected $keyType = 'string';
 
