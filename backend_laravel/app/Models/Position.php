@@ -14,6 +14,7 @@ class Position extends Model
     protected $primaryKey = 'position_id';
     public $incrementing = false;
     protected $keyType = 'string';
+
     protected $fillable = [
         'position_id',
         'position_name',

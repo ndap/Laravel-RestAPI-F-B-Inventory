@@ -12,6 +12,7 @@ class StoreLocation extends Model
     protected $primaryKey = 'store_location_id';
     public $incrementing = false;
     protected $keyType = 'string';
+
     protected $fillable = [
         'store_location_id',
         'area_id',
