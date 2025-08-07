@@ -7,10 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 class ItemUoMTypeTrans extends Model
 {
     protected $table = 'item_uom_type_trans';
+    protected $primaryKey = 'iut_trans_id';
     public $incrementing = false;
     protected $keyType = 'string';
 
     protected $fillable = [
+        'iut_trans_id',
         'uom_id',
         'item_id',
         'transaction_type_id',
