@@ -10,6 +10,10 @@ class Area extends Model
 {
 
     protected $table = 'area';
+    protected $primaryKey = 'area_id';
+    public $incrementing = false;
+    protected $keyType = 'string';
+
     protected $fillable = [
         'area_id',
         'area_name',
