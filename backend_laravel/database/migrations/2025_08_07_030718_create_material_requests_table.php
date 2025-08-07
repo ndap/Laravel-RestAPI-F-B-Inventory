@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('material_reequests', function (Blueprint $table) {
+        Schema::create('material_requests', function (Blueprint $table) {
             $table->string('material_request_id')->primary()->unique();
             $table->date('requested_date');
             $table->date('due_date');
