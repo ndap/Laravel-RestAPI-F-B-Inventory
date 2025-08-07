@@ -7,7 +7,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DirectPurchaseDetail extends Model
 {
+    protected $primaryKey = 'direct_purchase_detail_id';
+    public $incrementing = false;
+    protected $keyType = 'string';
+
     protected $fillable = [
+        'direct_purchase_detail_id',
         'direct_purchase_id',
         'item_id',
         'quantity',

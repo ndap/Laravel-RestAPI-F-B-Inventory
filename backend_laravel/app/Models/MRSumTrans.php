@@ -7,7 +7,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MRSumTrans extends Model
 {
+    protected $primaryKey = 'mr_sum_trans_id';
+    public $incrementing = false;
+    protected $keyType = 'string';
+
     protected $fillable = [
+        'mr_sum_trans_id',
         'material_request_id',
         'material_request_sum_id'
     ];

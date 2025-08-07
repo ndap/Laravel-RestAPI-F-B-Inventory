@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('attachments', function (Blueprint $table) {
-            $table->string('attachment_id');
+            $table->string('attachment_id')->primary()->unique();
             $table->string('attachment_name');
             $table->string('attachment_path');
             $table->string('attachment_url');

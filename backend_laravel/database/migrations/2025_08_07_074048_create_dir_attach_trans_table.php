@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('dir_attach_trans', function (Blueprint $table) {
-            $table->id();
+            $table->string('dir_attach_trans_id')->primary()->unique();
             $table->string('direct_purchase_id');
             $table->string('attachment_id');
             $table->timestamps();

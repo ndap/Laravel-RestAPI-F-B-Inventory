@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('position_role_trans', function (Blueprint $table) {
-            $table->id();
+            $table->string('pr_trans_id')->primary()->unique();
             $table->string('position_id');
             $table->string('role_id');
 
