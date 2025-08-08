@@ -29,4 +29,27 @@ class DirectPurchaseDetail extends Model
     {
         return $this->belongsTo(Item::class, 'item_id', 'item_id');
     }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $prefix = 'DPD-';
+            $date = now()->format('Ymd');
+
+            $latestDirectPurchase = static::where('direct_purchase_detail_id', 'like', $prefix . '%')
+                ->orderBy('direct_purchase_detail_id', 'desc')
+                ->first();
+
+            if ($latestDirectPurchase) {
+                $lastNumber = (int) substr($latestDirectPurchase->direct_purchase_detail_id, -3);
+                $nextNumber = $lastNumber + 1;
+            } else {
+                $nextNumber = 1;
+            }
+
+            $model->direct_purchase_detail_id = $prefix . sprintf('%03d', $nextNumber);
+        });
+    }
 }

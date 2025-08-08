@@ -33,18 +33,17 @@ class UpdateProfileRequest extends FormRequest
             'position_id' => 'sometimes|nullable|string|exists:positions,position_id',
             'store_location_id' => 'sometimes|nullable|string|exists:store_location,store_location_id',
             'area_id' => 'sometimes|nullable|string|exists:area,area_id',
-            // photo_profile bisa berupa file (image) atau string (url/path)
             'photo_profile' => [
                 'sometimes',
                 function ($attribute, $value, $fail) {
                     if (request()->hasFile('photo_profile')) {
-                        // Validasi file gambar max 2MB
+                        // Validasi file gambar max 5MB
                         $file = request()->file('photo_profile');
                         if (!$file->isValid() || !in_array($file->extension(), ['jpg', 'jpeg', 'png', 'webp', 'gif'])) {
                             $fail('Photo profile harus berupa file gambar (jpg, jpeg, png, webp, gif).');
                         }
-                        if ($file->getSize() > 2 * 1024 * 1024) {
-                            $fail('Photo profile maksimal 2MB.');
+                        if ($file->getSize() > 5 * 1024 * 1024) {
+                            $fail('Photo profile maksimal 5MB.');
                         }
                     } else if (!is_null($value) && !is_string($value)) {
                         $fail('Photo profile harus berupa file gambar.');

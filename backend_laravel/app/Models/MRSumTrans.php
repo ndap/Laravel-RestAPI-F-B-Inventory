@@ -26,4 +26,27 @@ class MRSumTrans extends Model
     {
         return $this->belongsTo(MaterialRequestSummarize::class, 'material_request_sum_id', 'material_request_sum_id');
     }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $prefix = 'DP-';
+            $date = now()->format('Ymd');
+
+            $latestMaterialSumTrans = static::where('mr_sum_trans_id', 'like', $prefix . '%')
+                ->orderBy('mr_sum_trans_id', 'desc')
+                ->first();
+
+            if ($latestMaterialSumTrans) {
+                $lastNumber = (int) substr($latestMaterialSumTrans->mr_sum_trans_id, -3);
+                $nextNumber = $lastNumber + 1;
+            } else {
+                $nextNumber = 1;
+            }
+
+            $model->mr_sum_trans_id = $prefix . sprintf('%03d', $nextNumber);
+        });
+    }
 }
