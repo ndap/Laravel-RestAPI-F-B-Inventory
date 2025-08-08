@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('material_request_details', function (Blueprint $table) {
-            $table->id();
+            $table->string('material_request_detail_id')->primary()->unique();
             $table->string('material_request_id');
             $table->string('item_id');
             $table->integer('quantity');

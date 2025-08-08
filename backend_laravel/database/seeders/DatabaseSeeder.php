@@ -25,6 +25,9 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             PositionSeeder::class,
             ApproverUserSeeder::class,
+            UoMSeeder::class,             // First
+            TransactionTypeSeeder::class,  // Second
+            ItemSeeder::class,
         ]);
     }
 }

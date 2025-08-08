@@ -40,18 +40,43 @@ class MaterialRequest extends Model
         return $this->hasOne(MRSumTrans::class, 'material_request_id', 'material_request_id');
     }
 
-    public function createdBy(): BelongsTo
+    public function createdBy()
     {
         return $this->belongsTo(User::class, 'created_by_id', 'employee_id');
     }
 
-    public function approvedAreaManagerBy(): BelongsTo
+    public function approvedAreaManagerBy()
+
     {
         return $this->belongsTo(User::class, 'approved_am_by_id', 'employee_id');
     }
 
-    public function rejectedBy(): BelongsTo
+    public function rejectedBy()
     {
         return $this->belongsTo(User::class, 'rejected_by_id', 'employee_id');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $prefix = 'MTR-';
+
+            $latestMaterial = static::where('material_request_id', 'like', $prefix . '%')
+                ->orderBy('material_request_id', 'desc')
+                ->first();
+
+            if ($latestMaterial) {
+                $lastNumber = (int) substr($latestMaterial->material_request_id, -3);
+                $nextNumber = $lastNumber + 1;
+            } else {
+                $nextNumber = 1;
+            }
+
+            $model->material_request_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->created_at = now();
+            $model->updated_at = null;
+        });
     }
 }
