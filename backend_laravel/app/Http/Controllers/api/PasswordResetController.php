@@ -52,6 +52,40 @@ class PasswordResetController extends Controller
         ]);
     }
 
+    // TAMBAHKAN METHOD INI
+    public function verifyToken(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email|exists:users,email',
+            'token' => 'required|string|size:6'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first()
+            ], 422);
+        }
+
+        $passwordReset = PasswordReset::where('email', $request->email)
+            ->where('token', $request->token)
+            ->where('is_used', false)
+            ->where('expires_at', '>', Carbon::now())
+            ->first();
+
+        if (!$passwordReset) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid or expired token'
+            ], 400);
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Token is valid'
+        ]);
+    }
+
     public function resetPassword(Request $request)
     {
         $validator = Validator::make($request->all(), [
