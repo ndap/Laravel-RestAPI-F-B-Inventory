@@ -43,4 +43,27 @@ class MaterialRequestSummarize extends Model
     {
         return $this->belongsTo(User::class, 'created_by_id', 'employee_id');
     }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $prefix = 'DP-';
+            $date = now()->format('Ymd');
+
+            $latestMaterialRequestSum = static::where('material_request_sum_id', 'like', $prefix . '%')
+                ->orderBy('material_request_sum_id', 'desc')
+                ->first();
+
+            if ($latestMaterialRequestSum) {
+                $lastNumber = (int) substr($latestMaterialRequestSum->material_request_sum_id, -3);
+                $nextNumber = $lastNumber + 1;
+            } else {
+                $nextNumber = 1;
+            }
+
+            $model->material_request_sum_id = $prefix . sprintf('%03d', $nextNumber);
+        });
+    }
 }

@@ -80,4 +80,27 @@ class DirectPurchase extends Model
     {
         return $this->belongsTo(StoreLocation::class, 'store_id', 'store_location_id');
     }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $prefix = 'DP-';
+            $date = now()->format('Ymd');
+
+            $latestDirectPurchase = static::where('direct_purchase_id', 'like', $prefix . '%')
+                ->orderBy('direct_purchase_id', 'desc')
+                ->first();
+
+            if ($latestDirectPurchase) {
+                $lastNumber = (int) substr($latestDirectPurchase->direct_purchase_id, -3);
+                $nextNumber = $lastNumber + 1;
+            } else {
+                $nextNumber = 1;
+            }
+
+            $model->direct_purchase_id = $prefix . sprintf('%03d', $nextNumber);
+        });
+    }
 }

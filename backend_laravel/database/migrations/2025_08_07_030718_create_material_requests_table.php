@@ -25,7 +25,7 @@ return new class extends Migration
             $table->string('rejected_by_id')->nullable();
             $table->timestamp('rejected_at')->nullable();
             $table->text('rejected_reason')->nullable();
-            $table->boolean('isSubmission');
+            $table->boolean('isSubmission')->default(false);
 
             $table->foreign('created_by_id')->references('employee_id')->on('users');
             $table->foreign('approved_am_by_id')->references('employee_id')->on('users');

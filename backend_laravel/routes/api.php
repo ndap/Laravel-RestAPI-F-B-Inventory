@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\MaterialRequestController;
 use App\Http\Controllers\api\SeederController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -57,5 +58,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{id}', [PositionController::class, 'show']);
         Route::put('/{id}/update', [PositionController::class, 'update']);
         Route::delete('/{id}/delete', [PositionController::class, 'destroy']);
+    });
+
+    //material request
+    Route::prefix('material-requests')->group(function () {
+        Route::get('/', [MaterialRequestController::class, 'index']);
+        Route::post('/add', [MaterialRequestController::class, 'store']);
+        Route::get('/{id}', [MaterialRequestController::class, 'show']);
+        Route::put('/{id}/update', [MaterialRequestController::class, 'update']);
+        Route::delete('/{id}/delete', [MaterialRequestController::class, 'destroy']);
     });
 });

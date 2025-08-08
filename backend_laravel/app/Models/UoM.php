@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class UoM extends Model
 {
+
+    protected $table = 'uom_s';
+
     protected $primaryKey = 'uom_id';
     public $incrementing = false;
     protected $keyType = 'string';
@@ -21,5 +24,28 @@ class UoM extends Model
     public function itemUoMTypeTrans()
     {
         return $this->hasOne(ItemUoMTypeTrans::class, 'uom_id', 'uom_id');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $prefix = 'UOM-';
+            $date = now()->format('Ymd');
+
+            $latestUom = static::where('uom_id', 'like', $prefix . '%')
+                ->orderBy('uom_id', 'desc')
+                ->first();
+
+            if ($latestUom) {
+                $lastNumber = (int) substr($latestUom->uom_id, -3);
+                $nextNumber = $lastNumber + 1;
+            } else {
+                $nextNumber = 1;
+            }
+
+            $model->uom_id = $prefix . sprintf('%03d', $nextNumber);
+        });
     }
 }
