@@ -41,7 +41,7 @@ class ItemUoMTypeTrans extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $prefix = 'DP-';
+            $prefix = 'ITM-TRANS-';
             $date = now()->format('Ymd');
 
             $latestItemUoMTrans = static::where('iut_trans_id', 'like', $prefix . '%')
