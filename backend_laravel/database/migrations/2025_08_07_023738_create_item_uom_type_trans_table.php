@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('item_uom_type_trans', function (Blueprint $table) {
-            $table->id();
+            $table->string('iut_trans_id')->primary()->unique();
             $table->string('uom_id');
             $table->string('item_id');
             $table->string('transaction_type_id');
@@ -31,6 +31,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('item_uo_m_type_trans');
+        Schema::dropIfExists('item_uom_type_trans');
     }
 };

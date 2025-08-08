@@ -17,19 +17,19 @@ return new class extends Migration
             $table->string('purchase_store_name');
             $table->string('expense_id');
             $table->string('total_dir_purch');
-            $table->text('notes');
+            $table->text('notes')->nullable();
             $table->string('status')->default('pending');
             $table->string('store_id');
             $table->string('created_by_id');
             $table->timestamp('created_at');
             $table->timestamp('updated_at')->nullable();
-            $table->string('approved_am_by_id');
+            $table->string('approved_am_by_id')->nullable();
             $table->timestamp('approved_am_at')->nullable();
-            $table->string('approved_scm_by_id');
+            $table->string('approved_scm_by_id')->nullable();
             $table->timestamp('approved_scm_at')->nullable();
-            $table->string('approved_acc_by_id');
+            $table->string('approved_acc_by_id')->nullable();
             $table->timestamp('approved_acc_at')->nullable();
-            $table->string('rejected_by_id');
+            $table->string('rejected_by_id')->nullable();
             $table->timestamp('rejected_at')->nullable();
             $table->boolean('isInterface')->default(false);
 

@@ -7,10 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 class ItemUoMTypeTrans extends Model
 {
     protected $table = 'item_uom_type_trans';
+    protected $primaryKey = 'iut_trans_id';
     public $incrementing = false;
     protected $keyType = 'string';
 
     protected $fillable = [
+        'iut_trans_id',
         'uom_id',
         'item_id',
         'transaction_type_id',
@@ -32,5 +34,28 @@ class ItemUoMTypeTrans extends Model
     public function transactionType()
     {
         return $this->belongsTo(TransactionType::class, 'transaction_type_id', 'transaction_type_id');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $prefix = 'DP-';
+            $date = now()->format('Ymd');
+
+            $latestItemUoMTrans = static::where('iut_trans_id', 'like', $prefix . '%')
+                ->orderBy('iut_trans_id', 'desc')
+                ->first();
+
+            if ($latestItemUoMTrans) {
+                $lastNumber = (int) substr($latestItemUoMTrans->iut_trans_id, -3);
+                $nextNumber = $lastNumber + 1;
+            } else {
+                $nextNumber = 1;
+            }
+
+            $model->iut_trans_id = $prefix . sprintf('%03d', $nextNumber);
+        });
     }
 }

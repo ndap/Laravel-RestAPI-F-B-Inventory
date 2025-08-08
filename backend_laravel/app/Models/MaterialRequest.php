@@ -3,11 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class MaterialRequest extends Model
 {
+    protected $primaryKey = 'material_request_id';
+    public $incrementing = false;
+    protected $keyType = 'string';
+
     protected $fillable = [
         'material_request_id',
         'requested_date',
@@ -30,12 +35,18 @@ class MaterialRequest extends Model
         return $this->hasMany(MaterialRequestDetail::class, 'material_request_id', 'material_request_id');
     }
 
+    public function materialRequestSumTrans(): HasOne
+    {
+        return $this->hasOne(MRSumTrans::class, 'material_request_id', 'material_request_id');
+    }
+
     public function createdBy()
     {
         return $this->belongsTo(User::class, 'created_by_id', 'employee_id');
     }
 
     public function approvedAreaManagerBy()
+
     {
         return $this->belongsTo(User::class, 'approved_am_by_id', 'employee_id');
     }

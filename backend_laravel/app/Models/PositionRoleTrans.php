@@ -7,7 +7,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PositionRoleTrans extends Model
 {
+    protected $primaryKey = 'pr_trans_id';
+    public $incrementing = false;
+    protected $keyType = 'string';
+
     protected $fillable = [
+        'pr_trans_id',
         'position_id',
         'role_id'
     ];

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
 use App\Models\Area;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class StoreLocation extends Model
 {
@@ -19,6 +20,11 @@ class StoreLocation extends Model
         'store_name',
         'store_address',
     ];
+
+    public function directPurchase(): HasOne
+    {
+        return $this->hasOne(DirectPurchase::class, 'store_id', 'store_location_id');
+    }
 
     public function user()
     {
