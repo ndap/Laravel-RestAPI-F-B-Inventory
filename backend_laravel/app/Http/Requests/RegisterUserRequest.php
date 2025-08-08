@@ -28,7 +28,7 @@ class RegisterUserRequest extends FormRequest
             'password' => 'required|string|min:6',
             'phone' => 'nullable|string|max:20',
             'photo_profile' => 'nullable|string|max:255',
-            'position' => 'required|string',
+            'position' => 'nullable|string',
             'store_location' => 'nullable|string',
             'area' => 'nullable|string',
         ];

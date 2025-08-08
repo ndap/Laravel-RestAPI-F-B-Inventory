@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('transaction_types', function (Blueprint $table) {
             $table->string('transaction_type_id')->primary()->unique();
-            $table->string('transaction_type_name');
+            $table->string('type_name');
             $table->boolean('isActive');
             $table->timestamps();
         });

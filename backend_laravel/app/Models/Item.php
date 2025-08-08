@@ -28,4 +28,27 @@ class Item extends Model
     {
         return $this->hasOne(MaterialRequestDetail::class, 'item_id', 'item_id');
     }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $prefix = 'ITEM-';
+            $date = now()->format('Ymd');
+
+            $latestItem = static::where('item_id', 'like', $prefix . '%')
+                ->orderBy('item_id', 'desc')
+                ->first();
+
+            if ($latestItem) {
+                $lastNumber = (int) substr($latestItem->item_id, -3);
+                $nextNumber = $lastNumber + 1;
+            } else {
+                $nextNumber = 1;
+            }
+
+            $model->item_id = $prefix . sprintf('%03d', $nextNumber);
+        });
+    }
 }
