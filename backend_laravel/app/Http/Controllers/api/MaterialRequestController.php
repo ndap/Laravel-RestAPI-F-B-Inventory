@@ -48,6 +48,8 @@ class MaterialRequestController extends Controller
                 'details.*.quantity' => 'required|integer|min:1',
             ]);
 
+            $user = $request->user();
+
             // Check UoM and Transaction Type configuration
             foreach ($validated['details'] as $detail) {
                 $item = Item::with('itemUoMTypeTrans')->find($detail['item_id']);

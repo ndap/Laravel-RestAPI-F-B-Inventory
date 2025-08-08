@@ -11,6 +11,7 @@ use App\Http\Controllers\api\PositionController;
 use App\Http\Controllers\api\PasswordResetController;
 use App\Http\Controllers\api\AreaController;
 use App\Http\Controllers\api\StoreLocationController;
+use App\Http\Controllers\MaterialRequestSumController;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -34,6 +35,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('profile')->group(function () {
         Route::post('/update', [UserController::class, 'updateProfile']);
         Route::put('/change-password', [UserController::class, 'changePassword']);
+        Route::delete('/logout', [UserController::class, 'logout']);
     });
 
     // User management (admin)
@@ -67,5 +69,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{id}', [MaterialRequestController::class, 'show']);
         Route::put('/{id}/update', [MaterialRequestController::class, 'update']);
         Route::delete('/{id}/delete', [MaterialRequestController::class, 'destroy']);
+    });
+
+    Route::prefix('material-request-sum')->group(function () {
+        Route::get('/', [MaterialRequestSumController::class, 'index']);
+        Route::post('/add', [MaterialRequestSumController::class, 'store']);
+        Route::get('/{id}', [MaterialRequestSumController::class, 'show']);
+        Route::put('/{id}/update', [MaterialRequestSumController::class, 'update']);
+        Route::delete('/{id}/delete', [MaterialRequestSumController::class, 'destroy']);
     });
 });
