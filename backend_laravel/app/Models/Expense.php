@@ -20,4 +20,27 @@ class Expense extends Model
     {
         return $this->hasOne(DirectPurchase::class, 'expense_id', 'expense_id');
     }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $prefix = 'EXP-';
+            $date = now()->format('Ymd');
+
+            $latestExpense = static::where('expense_id', 'like', $prefix . '%')
+                ->orderBy('expense_id', 'desc')
+                ->first();
+
+            if ($latestExpense) {
+                $lastNumber = (int) substr($latestExpense->expense_id, -3);
+                $nextNumber = $lastNumber + 1;
+            } else {
+                $nextNumber = 1;
+            }
+
+            $model->expense_id = $prefix . sprintf('%03d', $nextNumber);
+        });
+    }
 }

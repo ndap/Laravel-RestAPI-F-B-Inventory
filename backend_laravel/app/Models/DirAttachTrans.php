@@ -26,4 +26,27 @@ class DirAttachTrans extends Model
     {
         return $this->belongsTo(Attachment::class, 'attachment_id', 'attachment_id');
     }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $prefix = 'DIR-ATT-';
+            $date = now()->format('Ymd');
+
+            $latestAttachment = static::where('dir_attach_trans_id', 'like', $prefix . '%')
+                ->orderBy('dir_attach_trans_id', 'desc')
+                ->first();
+
+            if ($latestAttachment) {
+                $lastNumber = (int) substr($latestAttachment->dir_attach_trans_id, -3);
+                $nextNumber = $lastNumber + 1;
+            } else {
+                $nextNumber = 1;
+            }
+
+            $model->dir_attach_trans_id = $prefix . sprintf('%03d', $nextNumber);
+        });
+    }
 }
