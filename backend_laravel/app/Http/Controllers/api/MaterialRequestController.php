@@ -224,7 +224,7 @@ class MaterialRequestController extends Controller
 
         $materialRequest = MaterialRequest::findOrFail($material_request_id);
 
-        if ($user->position_id !== 'PST-001') {
+        if ($user->position_id !== 'PST-002') {
             return response()->json([
                 'message' => 'Unauthorized'
             ], 401);
@@ -233,7 +233,7 @@ class MaterialRequestController extends Controller
         $materialRequest->update([
             'approved_am_by_id' => $user->employee_id,
             'approved_am_at' => now(),
-            'status' => 'Approved Area Manager'
+            'status' => 'approved area manager'
 
         ]);
 
@@ -255,7 +255,8 @@ class MaterialRequestController extends Controller
         $materialRequest->update([
             'rejected_by_id' => $user->employee_id,
             'rejected_at' => now(),
-            'rejected_reason' => $request->rejected_reason
+            'rejected_reason' => $request->rejected_reason,
+            'status' => 'reject'
         ]);
 
         return response()->json([

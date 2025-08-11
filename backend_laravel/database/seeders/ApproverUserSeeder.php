@@ -19,7 +19,7 @@ class ApproverUserSeeder extends Seeder
             'email' => 'admin@haus.com',
             'password' => Hash::make('12345678'),
             'phone' => '081234567890',
-            'position_id' => 'PST-001',
+            'position_id' => 'PST-002',
             'isActive' => true,
             'created_at' => now(),
         ]);
