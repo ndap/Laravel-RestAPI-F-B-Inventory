@@ -20,8 +20,8 @@ class StoreLocationResource extends JsonResource
             'store_name' => $this->store_name,
             'store_address' => $this->store_address,
             'area' => new AreaResource($this->area),
-            'created_at' => $this->created_at = now(),
-            'updated_at' => $this->updated_at = null,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 }

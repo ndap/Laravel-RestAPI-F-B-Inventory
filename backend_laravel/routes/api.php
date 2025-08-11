@@ -12,6 +12,7 @@ use App\Http\Controllers\api\PasswordResetController;
 use App\Http\Controllers\api\AreaController;
 use App\Http\Controllers\api\StoreLocationController;
 use App\Http\Controllers\MaterialRequestSumController;
+use App\Models\Area;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -28,7 +29,6 @@ Route::get('/positions', [PositionController::class, 'index']);
 Route::middleware('auth:sanctum')->group(function () {
     // User data endpoint
     Route::get('/user', [UserController::class, 'getCurrentUser']);
-
 
     // Profile management
     Route::prefix('profile')->group(function () {
@@ -78,5 +78,17 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{id}', [MaterialRequestSumController::class, 'show']);
         Route::put('/{id}/update', [MaterialRequestSumController::class, 'update']);
         Route::delete('/{id}/delete', [MaterialRequestSumController::class, 'destroy']);
+    });
+
+    Route::prefix('areas')->group(function () {
+        Route::post('/add', [AreaController::class, 'store']);
+        Route::get('/{id}', [AreaController::class, 'show']);
+        Route::put('/{id}/update', [AreaController::class, 'update']);
+    });
+
+    Route::prefix('store-locations')->group(function () {
+        Route::post('/add', [StoreLocationController::class, 'store']);
+        Route::get('/{id}', [StoreLocationController::class, 'show']);
+        Route::put('/{id}/update', [StoreLocationController::class, 'update']);
     });
 });
