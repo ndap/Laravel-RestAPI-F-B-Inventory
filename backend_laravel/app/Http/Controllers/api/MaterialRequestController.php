@@ -99,7 +99,7 @@ class MaterialRequestController extends Controller
         }
     }
 
-    public function show($id)
+    public function show($material_request_id)
     {
         try {
             $materialRequest = MaterialRequest::with([
@@ -108,7 +108,7 @@ class MaterialRequestController extends Controller
                 'createdBy',
                 'approvedAreaManagerBy',
                 'rejectedBy'
-            ])->findOrFail($id);
+            ])->findOrFail($material_request_id);
 
             return response()->json([
                 'data' => new MaterialRequestResource($materialRequest)
@@ -120,7 +120,7 @@ class MaterialRequestController extends Controller
         }
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, $material_request_id)
     {
         try {
             $validated = $request->validate([
@@ -137,7 +137,7 @@ class MaterialRequestController extends Controller
 
             DB::beginTransaction();
 
-            $materialRequest = MaterialRequest::findOrFail($id);
+            $materialRequest = MaterialRequest::findOrFail($material_request_id);
 
             if ($materialRequest->status !== 'pending') {
                 throw new Exception('Cannot update processed material request');
@@ -158,6 +158,7 @@ class MaterialRequestController extends Controller
                 'requested_date' => $validated['requested_date'],
                 'due_date' => $validated['due_date'],
                 'reason' => $validated['reason'],
+                'updated_at' => now()
             ]);
 
             $materialRequest->materialRequestDetail()->delete();
@@ -189,18 +190,19 @@ class MaterialRequestController extends Controller
         }
     }
 
-    public function destroy($id)
+    public function destroy($material_request_id)
     {
         try {
             DB::beginTransaction();
 
-            $materialRequest = MaterialRequest::findOrFail($id);
+            $materialRequest = MaterialRequest::findOrFail($material_request_id);
 
             if ($materialRequest->status !== 'pending') {
                 throw new Exception('Cannot delete processed material request');
             }
 
             $materialRequest->materialRequestDetail()->delete();
+            $materialRequest->materialRequestSumTrans()->delete();
             $materialRequest->delete();
 
             DB::commit();
@@ -214,5 +216,51 @@ class MaterialRequestController extends Controller
                 'message' => $e->getMessage()
             ], 400);
         }
+    }
+
+    public function approveAreaManager(Request $request, $material_request_id)
+    {
+        $user = $request->user();
+
+        $materialRequest = MaterialRequest::findOrFail($material_request_id);
+
+        if ($user->position_id !== 'PST-001') {
+            return response()->json([
+                'message' => 'Unauthorized'
+            ], 401);
+        }
+
+        $materialRequest->update([
+            'approved_am_by_id' => $user->employee_id,
+            'approved_am_at' => now(),
+            'status' => 'Approved Area Manager'
+
+        ]);
+
+        return response()->json([
+            'message' => "You've been approved this proposal.",
+            'data' => new MaterialRequestResource($materialRequest)
+        ]);
+    }
+
+    public function reject(Request $request, $material_request_id)
+    {
+        $request->validate([
+            'rejected_reason' => 'required'
+        ]);
+
+        $user = $request->user();
+        $materialRequest = MaterialRequest::findOrFail($material_request_id);
+
+        $materialRequest->update([
+            'rejected_by_id' => $user->employee_id,
+            'rejected_at' => now(),
+            'rejected_reason' => $request->rejected_reason
+        ]);
+
+        return response()->json([
+            'message' => "You've been rejected this proposal.",
+            'data' => new MaterialRequestResource($materialRequest)
+        ]);
     }
 }
