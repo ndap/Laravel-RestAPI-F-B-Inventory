@@ -136,7 +136,7 @@ class UserController extends Controller
 
         $userApprover = $request->user();
 
-        if ($userApprover->position_id != "PST-001") {
+        if ($userApprover->position_id != "PST-002") {
             return response()->json([
                 'message' => 'Unauthorized'
             ], 401);
