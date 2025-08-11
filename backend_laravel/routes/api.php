@@ -69,6 +69,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{id}', [MaterialRequestController::class, 'show']);
         Route::put('/{id}/update', [MaterialRequestController::class, 'update']);
         Route::delete('/{id}/delete', [MaterialRequestController::class, 'destroy']);
+        Route::put('/{id}/approve-area-manager', [MaterialRequestController::class, 'approveAreaManager']);
+        Route::put('/{id}/reject', [MaterialRequestController::class, 'reject']);
     });
 
     Route::prefix('material-request-sum')->group(function () {
