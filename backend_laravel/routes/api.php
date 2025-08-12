@@ -77,6 +77,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/add', [MaterialRequestSumController::class, 'store']);
         Route::get('/{id}', [MaterialRequestSumController::class, 'show']);
         Route::put('/{id}/update', [MaterialRequestSumController::class, 'update']);
+        Route::put('/{id}/approve-proc', [MaterialRequestSumController::class, 'approveProc']);
+        Route::put('/{id}/reject-proc', [MaterialRequestSumController::class, 'rejectProc']);
         Route::delete('/{id}/delete', [MaterialRequestSumController::class, 'destroy']);
     });
 
@@ -90,5 +92,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/add', [StoreLocationController::class, 'store']);
         Route::get('/{id}', [StoreLocationController::class, 'show']);
         Route::put('/{id}/update', [StoreLocationController::class, 'update']);
+        Route::put('/{id}/deactivate', [StoreLocationController::class, 'deactivate']);
     });
 });

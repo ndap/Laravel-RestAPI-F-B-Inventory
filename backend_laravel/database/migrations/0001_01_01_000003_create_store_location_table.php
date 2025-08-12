@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('area_id');
             $table->string('store_name');
             $table->string('store_address');
+            $table->boolean('isActive')->default(true);
             $table->timestamps();
 
             $table->foreign('area_id')->references('area_id')->on('area');
