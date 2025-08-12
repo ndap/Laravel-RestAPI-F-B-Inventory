@@ -61,6 +61,8 @@ class MaterialRequestController extends Controller
                 }
             }
 
+            $user = $request->user();
+
             DB::beginTransaction();
 
             $materialRequest = MaterialRequest::create([

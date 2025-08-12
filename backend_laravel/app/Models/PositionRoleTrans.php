@@ -26,4 +26,27 @@ class PositionRoleTrans extends Model
     {
         return $this->belongsTo(Role::class, 'role_id', 'role_id');
     }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $prefix = 'PRT-';
+            $date = now()->format('Ymd');
+
+            $latestPRT = static::where('pr_trans_id', 'like', $prefix . '%')
+                ->orderBy('pr_trans_id', 'desc')
+                ->first();
+
+            if ($latestPRT) {
+                $lastNumber = (int) substr($latestPRT->pr_trans_id, -3);
+                $nextNumber = $lastNumber + 1;
+            } else {
+                $nextNumber = 1;
+            }
+
+            $model->pr_trans_id = $prefix . sprintf('%03d', $nextNumber);
+        });
+    }
 }

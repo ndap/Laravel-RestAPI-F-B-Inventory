@@ -95,4 +95,23 @@ class User extends Authenticatable
             $model->updated_at = null;
         });
     }
+
+    public function positionRoles()
+    {
+        // Ambil semua role dari position_role_trans berdasarkan position_id user
+        return $this->position
+            ? $this->position->positionRoleTrans->map(function($trans) {
+                return $trans->role;
+            })
+            : collect();
+    }
+    public function canAction($actionName)
+    {
+        foreach ($this->positionRoles() as $role) {
+            if ($role && $role->actions()->where('action_name', $actionName)->wherePivot('is_allowed', true)->exists()) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
