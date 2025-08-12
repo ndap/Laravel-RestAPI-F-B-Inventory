@@ -21,6 +21,7 @@ Route::get('/seeder', [SeederController::class, 'index']);
 Route::post('/forgot-password', [PasswordResetController::class, 'forgotPassword']);
 Route::post('/verify-token', [PasswordResetController::class, 'verifyToken']); // TAMBAHKAN BARIS INI
 Route::post('/reset-password', [PasswordResetController::class, 'resetPassword']);
+Route::get('/role-actions', [RoleController::class, 'getAction']);
 
 // Public endpoints for dropdown data
 Route::get('/areas', [AreaController::class, 'index']);
