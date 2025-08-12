@@ -18,6 +18,7 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::get('/seeder', [SeederController::class, 'index']);
 Route::post('/forgot-password', [PasswordResetController::class, 'forgotPassword']);
 Route::post('/reset-password', [PasswordResetController::class, 'resetPassword']);
+Route::get('/role-actions', [RoleController::class, 'getAction']);
 
 // Public endpoints for dropdown data
 Route::get('/areas', [AreaController::class, 'index']);
