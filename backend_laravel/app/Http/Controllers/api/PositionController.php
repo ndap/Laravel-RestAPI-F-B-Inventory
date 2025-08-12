@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\PositionRoleTrans;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PositionResource;
+use App\Models\User;
 
 class PositionController extends Controller
 {
@@ -83,9 +84,24 @@ class PositionController extends Controller
     public function destroy($position_id)
     {
         $position = Position::findOrFail($position_id);
+
+        // Hapus relasi role
         $position->positionRoleTrans()->delete();
+
+        // Update semua user yang memiliki position ini
+        $users = User::where('position_id', $position_id)->get();
+        foreach ($users as $user) {
+            $user->update([
+                'position_id' => 'PST-001'
+            ]);
+        }
+
+        // Hapus position
         $position->delete();
 
-        return response()->json(['message' => 'Position deleted']);
+        return response()->json([
+            'message' => 'Position deleted successfully',
+            'affected_users_count' => $users->count()
+        ]);
     }
 }

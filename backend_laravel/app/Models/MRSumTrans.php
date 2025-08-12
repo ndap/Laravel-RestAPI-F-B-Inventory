@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MRSumTrans extends Model
 {
+    protected $table = 'mr_sum_trans';
     protected $primaryKey = 'mr_sum_trans_id';
     public $incrementing = false;
     protected $keyType = 'string';
@@ -32,7 +33,7 @@ class MRSumTrans extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $prefix = 'DP-';
+            $prefix = 'MRS-TRANS-';
             $date = now()->format('Ymd');
 
             $latestMaterialSumTrans = static::where('mr_sum_trans_id', 'like', $prefix . '%')
