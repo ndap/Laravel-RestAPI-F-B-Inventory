@@ -58,7 +58,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/add', [PositionController::class, 'store']);
         Route::get('/{id}', [PositionController::class, 'show']);
         Route::put('/{id}/update', [PositionController::class, 'update']);
-        Route::delete('/{id}/delete', [PositionController::class, 'destroy']);
+        Route::delete('/{id}/deactivate', [PositionController::class, 'deactivate']);
     });
 
     //material request

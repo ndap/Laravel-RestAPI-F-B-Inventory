@@ -104,4 +104,25 @@ class PositionController extends Controller
             'affected_users_count' => $users->count()
         ]);
     }
+
+    public function deactivate(Request $request, $position_id)
+    {
+        $user = $request->user();
+        $position = Position::findOrFail($position_id);
+
+        if ($user->position_id != 'PST-002') {
+            return response()->json([
+                'message' => 'Unauthorized'
+            ]);
+        }
+
+        $position->update([
+            'isActive' => false
+        ]);
+
+        return response()->json([
+            'message' => 'This position deactivated.',
+            'data' => new PositionResource($position)
+        ]);
+    }
 }
