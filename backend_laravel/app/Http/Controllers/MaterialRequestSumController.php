@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\MaterialRequestSumResource;
 use App\Models\MaterialRequest;
 use App\Models\MaterialRequestSummarize;
 use App\Models\MRSumTrans;
@@ -14,7 +15,7 @@ class MaterialRequestSumController extends Controller
     {
         $materialSum = MaterialRequestSummarize::all();
         return response()->json([
-            'data' => $materialSum->load('materialRequestSummarizeTrans')
+            'data' => MaterialRequestSumResource::collection($materialSum)
         ]);
     }
 
@@ -63,7 +64,7 @@ class MaterialRequestSumController extends Controller
             DB::commit();
             return response()->json([
                 'message' => "You've been summarize this proposal.",
-                'data' => $materialSum,
+                'data' => new MaterialRequestSumResource($materialSum),
                 'total_material_requests' => count($request->sum)
             ]);
         } catch (\Exception $e) {
@@ -79,7 +80,7 @@ class MaterialRequestSumController extends Controller
     {
         $materialSum = MaterialRequestSummarize::findOrFail($material_request_sum_id);
         return response()->json([
-            'data' => $materialSum
+            'data' => new MaterialRequestSumResource($materialSum)
         ]);
     }
 
@@ -148,7 +149,7 @@ class MaterialRequestSumController extends Controller
         }
 
         return response()->json([
-            'data' => $materialSum,
+            'data' => new MaterialRequestSumResource($materialSum),
             'removed_material_requests' => $removedMaterialRequests,
             'added_material_requests' => $newMaterialRequestsToCheck,
             'message' => 'Material request summary updated successfully'
@@ -192,5 +193,40 @@ class MaterialRequestSumController extends Controller
                 'message' => 'Failed to delete material request summary: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    public function approveProc(Request $request, $material_request_sum_id)
+    {
+        $user = $request->user();
+        $materialSum = MaterialRequestSummarize::findOrFail($material_request_sum_id);
+
+        $materialSum->update([
+            'approved_proc_by_id' => $user->employee_id,
+            'approved_proc_at' => now(),
+            'status' => 'approved proc'
+        ]);
+
+        return response()->json([
+            'message' => "You've been approved this proposal",
+            'data' => new MaterialRequestSumResource($materialSum)
+        ]);
+    }
+
+    public function rejectedProc(Request $request, $material_request_sum_id)
+    {
+        $request->validate([
+            'rejected_remarks' => 'required'
+        ]);
+
+        $materialSum = MaterialRequestSummarize::findOrFail($material_request_sum_id);
+        $materialSum->update([
+            'rejected_proc_at' => now(),
+            'rejected_remarks' => $request->rejected_remarks
+        ]);
+
+        return response()->json([
+            'message' => "You've been rejected this proposal",
+            'data' => new MaterialRequestSumResource($materialSum)
+        ]);
     }
 }

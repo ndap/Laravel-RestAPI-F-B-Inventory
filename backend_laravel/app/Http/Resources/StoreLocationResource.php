@@ -20,6 +20,7 @@ class StoreLocationResource extends JsonResource
             'store_name' => $this->store_name,
             'store_address' => $this->store_address,
             'area' => new AreaResource($this->area),
+            'isActive' => $this->isActive,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
