@@ -22,6 +22,12 @@ class PositionController extends Controller
     // Create new position
     public function store(Request $request)
     {
+        $user = $request->user();
+        if (!$user->canAction('create_position')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+
         $request->validate([
             'position_name' => 'required|string|max:255',
             'roles' => 'array', // opsional, role yang ingin diaktifkan
