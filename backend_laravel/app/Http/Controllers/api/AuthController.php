@@ -130,64 +130,6 @@ class AuthController extends Controller
         ]);
     }
 
-<<<<<<< HEAD
-    /**
-     * Get current authenticated user profile
-     * 
-     * @param Request $request
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function getProfile(Request $request)
-    {
-        $user = $request->user();
-        
-        if (!$user) {
-            return response()->json([
-                'success' => false,
-                'message' => 'User not authenticated'
-            ], 401);
-        }
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Profile retrieved successfully',
-            'data' => new UserResource($user)
-        ]);
-    }
-
-    /**
-     * Update user profile including photo
-     * 
-     * @param UpdateProfileRequest $request
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function updateProfile(UpdateProfileRequest $request)
-    {
-        try {
-            $user = $request->user();
-            $data = $request->validated();
-
-            // Handle photo_profile upload
-            if ($request->hasFile('photo_profile')) {
-                // Delete old photo if exists
-                if ($user->photo_profile) {
-                    Storage::disk('public')->delete($user->photo_profile);
-                }
-                
-                $file = $request->file('photo_profile');
-                $filename = 'profile_' . $user->employee_id . '_' . time() . '.' . $file->getClientOriginalExtension();
-                $path = $file->storeAs('profile-photos', $filename, 'public');
-                $data['photo_profile'] = $path;
-            }
-
-            $data['updated_at'] = now();
-            $user->update($data);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Profile updated successfully',
-                'data' => new UserResource($user->fresh())
-=======
     public function logout(Request $request)
     {
         try {
@@ -206,16 +148,11 @@ class AuthController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Logged out successfully'
->>>>>>> 945b3dc77f0b6013029d59784cd89cd48fc0872d
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-<<<<<<< HEAD
-                'message' => 'Failed to update profile: ' . $e->getMessage()
-=======
                 'message' => 'Failed to logout: ' . $e->getMessage()
->>>>>>> 945b3dc77f0b6013029d59784cd89cd48fc0872d
             ], 500);
         }
     }

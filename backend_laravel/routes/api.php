@@ -11,13 +11,8 @@ use App\Http\Controllers\api\PositionController;
 use App\Http\Controllers\api\PasswordResetController;
 use App\Http\Controllers\api\AreaController;
 use App\Http\Controllers\api\StoreLocationController;
-<<<<<<< HEAD
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Log;
-=======
 use App\Http\Controllers\api\MaterialRequestSumController;
 use App\Models\Area;
->>>>>>> 945b3dc77f0b6013029d59784cd89cd48fc0872d
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -112,3 +107,4 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/profile/update-image', [App\Http\Controllers\api\ProfileImageController::class, 'updateProfileImage']);
     Route::delete('/profile/delete-image', [App\Http\Controllers\api\ProfileImageController::class, 'deleteProfileImage']);
 });
+
