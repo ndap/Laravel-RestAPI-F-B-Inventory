@@ -4,17 +4,29 @@ namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterUserRequest;
+use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Models\Area;
 use App\Models\Position;
 use App\Models\StoreLocation;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
+/**
+ * AuthController handles user authentication and profile management
+ */
 class AuthController extends Controller
 {
+    /**
+     * Register a new user
+     * 
+     * @param RegisterUserRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function register(RegisterUserRequest $request)
     {
         $data = $request->validated();
@@ -64,6 +76,12 @@ class AuthController extends Controller
         }
     }
 
+    /**
+     * User login
+     * 
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function login(Request $request)
     {
         $request->validate([
@@ -110,5 +128,70 @@ class AuthController extends Controller
             'remember' => $remember,
             'user_status' => 'approved'
         ]);
+    }
+
+    /**
+     * Get current authenticated user profile
+     * 
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getProfile(Request $request)
+    {
+        $user = $request->user();
+        
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User not authenticated'
+            ], 401);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Profile retrieved successfully',
+            'data' => new UserResource($user)
+        ]);
+    }
+
+    /**
+     * Update user profile including photo
+     * 
+     * @param UpdateProfileRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function updateProfile(UpdateProfileRequest $request)
+    {
+        try {
+            $user = $request->user();
+            $data = $request->validated();
+
+            // Handle photo_profile upload
+            if ($request->hasFile('photo_profile')) {
+                // Delete old photo if exists
+                if ($user->photo_profile) {
+                    Storage::disk('public')->delete($user->photo_profile);
+                }
+                
+                $file = $request->file('photo_profile');
+                $filename = 'profile_' . $user->employee_id . '_' . time() . '.' . $file->getClientOriginalExtension();
+                $path = $file->storeAs('profile-photos', $filename, 'public');
+                $data['photo_profile'] = $path;
+            }
+
+            $data['updated_at'] = now();
+            $user->update($data);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Profile updated successfully',
+                'data' => new UserResource($user->fresh())
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update profile: ' . $e->getMessage()
+            ], 500);
+        }
     }
 }
