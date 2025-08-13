@@ -21,12 +21,6 @@ class AreaController extends Controller
             'area_name' => 'required|string'
         ]);
 
-        $user = $request->user();
-        if ($user->position_id != 'PST-002') {
-            return response()->json([
-                'message' => 'Unauthorized'
-            ], 401);
-        }
 
         $area = Area::create([
             'area_name' => $request->area_name,
@@ -50,12 +44,6 @@ class AreaController extends Controller
             'area_name' => 'required|string'
         ]);
 
-        $user = $request->user();
-        if ($user->position_id != 'PST-002') {
-            return response()->json([
-                'message' => 'Unauthorized'
-            ], 401);
-        }
 
         $area = Area::findOrFail($area_id);
         $area->update([

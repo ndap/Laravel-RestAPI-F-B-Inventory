@@ -111,4 +111,31 @@ class AuthController extends Controller
             'user_status' => 'approved'
         ]);
     }
+
+    public function logout(Request $request)
+    {
+        try {
+            $user = $request->user();
+
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User not authenticated'
+                ], 401);
+            }
+
+            // Revoke all tokens for the current user
+            $user->tokens()->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Logged out successfully'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to logout: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 }

@@ -226,11 +226,6 @@ class MaterialRequestController extends Controller
 
         $materialRequest = MaterialRequest::findOrFail($material_request_id);
 
-        if ($user->position_id !== 'PST-002') {
-            return response()->json([
-                'message' => 'Unauthorized'
-            ], 401);
-        }
 
         $materialRequest->update([
             'approved_am_by_id' => $user->employee_id,

@@ -24,12 +24,6 @@ class StoreLocationController extends Controller
             'store_address' => 'required'
         ]);
 
-        $user = $request->user();
-        if ($user->position_id != 'PST-002') {
-            return response()->json([
-                'message' => 'Unauthorized.'
-            ], 401);
-        }
 
         $area = Area::where('area_id', $request->area_id)->first();
         if (!$area) {
@@ -65,12 +59,6 @@ class StoreLocationController extends Controller
             'store_address' => 'required'
         ]);
 
-        $user = $request->user();
-        if ($user->position_id != 'PST-002') {
-            return response()->json([
-                'message' => 'Unauthorized.'
-            ], 401);
-        }
 
         $area = Area::where('area_id', $request->area_id)->first();
         if (!$area) {
@@ -98,11 +86,7 @@ class StoreLocationController extends Controller
         $user = $request->user();
         $storeLocation = StoreLocation::findOrFail($store_location_id);
 
-        if ($user->position_id != 'PST-002') {
-            return response()->json([
-                'message' => 'Unauthorized'
-            ]);
-        }
+
 
         $storeLocation->update([
             'isActive' => false

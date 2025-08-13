@@ -135,9 +135,7 @@ class UserController extends Controller
         $user = User::where('employee_id', $employee_id)->firstOrFail();
         $userApprover = $request->user();
 
-        if (!$userApprover->canAction('approve_user')) {
-            return response()->json(['message' => 'Unauthorized'], 401);
-        }
+        
 
         $user->update([
             'approved_id' => $userApprover->employee_id,
@@ -154,30 +152,5 @@ class UserController extends Controller
     /**
      * Logout user and revoke all tokens
      */
-    public function logout(Request $request)
-    {
-        try {
-            $user = $request->user();
-
-            if (!$user) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'User not authenticated'
-                ], 401);
-            }
-
-            // Revoke all tokens for the current user
-            $user->tokens()->delete();
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Logged out successfully'
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to logout: ' . $e->getMessage()
-            ], 500);
-        }
-    }
+    
 }
