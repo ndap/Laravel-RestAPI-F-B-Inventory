@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class RoleAction extends Model
 {
     protected $fillable = ['action_name'];
+    public $timestamps = false;
 
     public function roles()
     {
@@ -18,4 +19,3 @@ class RoleAction extends Model
         )->withPivot('is_allowed');
     }
 }
-

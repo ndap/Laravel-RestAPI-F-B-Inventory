@@ -62,6 +62,8 @@ class PositionController extends Controller
         $request->validate([
             'position_name' => 'sometimes|required|string|max:255',
             'isActive' => 'sometimes|boolean',
+            'roles' => 'sometimes|array',
+            'roles.*' => 'exists:roles,role_id'
         ]);
 
         $position = Position::findOrFail($position_id);
@@ -77,7 +79,27 @@ class PositionController extends Controller
         $position->updated_at = now();
         $position->save();
 
-        return response()->json($position);
+        // Update relasi ke role jika roles disediakan
+        if ($request->has('roles')) {
+            // Hapus relasi role yang lama
+            $position->positionRoleTrans()->delete();
+
+            // Buat relasi role yang baru
+            foreach ($request->roles as $roleId) {
+                PositionRoleTrans::create([
+                    'position_id' => $position->position_id,
+                    'role_id' => $roleId
+                ]);
+            }
+        }
+
+        // Load relasi untuk response
+        $position->load('positionRoleTrans.role');
+
+        return response()->json([
+            'message' => 'Position successfully updated.',
+            'data' => new PositionResource($position)
+        ]);
     }
 
     // Delete position

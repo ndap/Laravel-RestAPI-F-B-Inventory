@@ -11,7 +11,7 @@ use App\Http\Controllers\api\PositionController;
 use App\Http\Controllers\api\PasswordResetController;
 use App\Http\Controllers\api\AreaController;
 use App\Http\Controllers\api\StoreLocationController;
-use App\Http\Controllers\MaterialRequestSumController;
+use App\Http\Controllers\api\MaterialRequestSumController;
 use App\Models\Area;
 
 Route::get('/users', [UserController::class, 'getUser']);
