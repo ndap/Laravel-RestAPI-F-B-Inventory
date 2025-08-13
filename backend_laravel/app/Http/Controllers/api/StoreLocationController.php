@@ -18,6 +18,11 @@ class StoreLocationController extends Controller
 
     public function store(Request $request)
     {
+        $user = $request->user();
+        if (!$user->canAction('create_store_location')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         $request->validate([
             'area_id' => 'required|string',
             'store_name' => 'required|string',
@@ -53,6 +58,11 @@ class StoreLocationController extends Controller
 
     public function update(Request $request, $store_location_id)
     {
+        $user = $request->user();
+        if (!$user->canAction('edit_store_location')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+        
         $request->validate([
             'area_id' => 'required|string',
             'store_name' => 'required|string',
@@ -84,9 +94,11 @@ class StoreLocationController extends Controller
     public function deactivate(Request $request, $store_location_id)
     {
         $user = $request->user();
+        if (!$user->canAction('deactivate_store_location')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         $storeLocation = StoreLocation::findOrFail($store_location_id);
-
-
 
         $storeLocation->update([
             'isActive' => false

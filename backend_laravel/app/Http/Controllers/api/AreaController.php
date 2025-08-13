@@ -17,6 +17,11 @@ class AreaController extends Controller
 
     public function store(Request $request)
     {
+        $user = $request->user();
+        if (!$user->canAction('create_area')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         $request->validate([
             'area_name' => 'required|string'
         ]);
@@ -40,6 +45,11 @@ class AreaController extends Controller
 
     public function update(Request $request, $area_id)
     {
+        $user = $request->user();
+        if (!$user->canAction('edit_area')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         $request->validate([
             'area_name' => 'required|string'
         ]);
