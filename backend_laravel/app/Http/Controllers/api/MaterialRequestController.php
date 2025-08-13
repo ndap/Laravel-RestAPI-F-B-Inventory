@@ -49,6 +49,9 @@ class MaterialRequestController extends Controller
             ]);
 
             $user = $request->user();
+            if (!$user->canAction('create_material_request')) {
+                return response()->json(['message' => 'Unauthorized'], 401);
+            }
 
             // Check UoM and Transaction Type configuration
             foreach ($validated['details'] as $detail) {
@@ -60,8 +63,6 @@ class MaterialRequestController extends Controller
                     ], 422);
                 }
             }
-
-            $user = $request->user();
 
             DB::beginTransaction();
 
@@ -142,10 +143,8 @@ class MaterialRequestController extends Controller
             $materialRequest = MaterialRequest::findOrFail($material_request_id);
 
             $user = $request->user();
-            if ($user->employee_id != $materialRequest->created_by_id) {
-                return response()->json([
-                    'message' => 'Unauthorized'
-                ], 401);
+            if (!$user->canAction('edit_material_request')) {
+                return response()->json(['message' => 'Unauthorized'], 401);
             }
 
             if ($materialRequest->status !== 'pending') {
@@ -207,10 +206,8 @@ class MaterialRequestController extends Controller
             $materialRequest = MaterialRequest::findOrFail($material_request_id);
 
             $user = $request->user();
-            if ($user->employee_id != $materialRequest->created_by_id) {
-                return response()->json([
-                    'message' => 'Unauthorized'
-                ], 401);
+            if (!$user->canAction('delete_material_request')) {
+                return response()->json(['message' => 'Unauthorized'], 401);
             }
 
             if ($materialRequest->status !== 'pending') {
@@ -237,22 +234,21 @@ class MaterialRequestController extends Controller
     public function approveAreaManager(Request $request, $material_request_id)
     {
         $user = $request->user();
-
-        // Check if user has position "Area Manager"
-        if (!$user->position || $user->position->position_name !== 'Area Manager') {
-            return response()->json([
-                'message' => 'Only Area Manager can approve material requests'
-            ], 401);
-        }
-
-        // Check if user has role action "approve_proposal"
-        if (!$user->canAction('approve_proposal')) {
-            return response()->json([
-                'message' => 'You do not have permission to approve proposals'
-            ], 403);
+        if (!$user->canAction('approved_am_material_request')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
         }
 
         $materialRequest = MaterialRequest::findOrFail($material_request_id);
+        if ($materialRequest->approved_am_by_id != null || $materialRequest->approved_am_at != null) {
+            return response()->json([
+                'message' => 'This proposal has approved.'
+            ], 422);
+        }
+        if ($materialRequest->rejected_by_id != null || $materialRequest->rejected_at != null) {
+            return response()->json([
+                'message' => 'This proposal has rejected.'
+            ], 422);
+        }
 
         $materialRequest->update([
             'approved_am_by_id' => $user->employee_id,
@@ -272,29 +268,29 @@ class MaterialRequestController extends Controller
             'rejected_reason' => 'required'
         ]);
 
-        $user = $request->user();
-
-        // Check if user has position "Area Manager"
-        if (!$user->position || $user->position->position_name !== 'Area Manager') {
-            return response()->json([
-                'message' => 'Only Area Manager can reject material requests'
-            ], 401);
-        }
-
-        // Check if user has role action "approve_proposal"
-        if (!$user->canAction('approve_proposal')) {
-            return response()->json([
-                'message' => 'You do not have permission to reject proposals'
-            ], 403);
-        }
 
         $materialRequest = MaterialRequest::findOrFail($material_request_id);
+        if ($materialRequest->approved_am_by_id != null || $materialRequest->approved_am_at != null) {
+            return response()->json([
+                'message' => 'This proposal has approved.'
+            ], 422);
+        }
+        if ($materialRequest->rejected_by_id != null || $materialRequest->rejected_at != null) {
+            return response()->json([
+                'message' => 'This proposal has rejected.'
+            ], 422);
+        }
+
+        $user = $request->user();
+        if (!$user->canAction('rejected_am_material_request')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
 
         $materialRequest->update([
             'rejected_by_id' => $user->employee_id,
             'rejected_at' => now(),
             'rejected_reason' => $request->rejected_reason,
-            'status' => 'reject'
+            'status' => 'rejected'
         ]);
 
         return response()->json([

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Position extends Model
 {
@@ -51,12 +52,16 @@ class Position extends Model
         return $this->belongsTo(User::class, 'updated_by_user', 'employee_id');
     }
 
-    public function actions()
+    public function actions(): BelongsToMany
     {
-        // Ambil semua Role (action) lewat positionRoleTrans
-        return $this->positionRoleTrans->map(function($trans) {
-            return $trans->role;
-        })->filter(); // filter() untuk menghindari null jika relasi tidak ada
+        return $this->belongsToMany(Role::class, 'position_role_trans', 'position_id', 'role_id')
+            ->withPivot('is_allowed')
+            ->withTimestamps();
+    }
+
+    public function allowedActions(): BelongsToMany
+    {
+        return $this->actions()->wherePivot('is_allowed', true);
     }
 
     protected static function boot()
