@@ -13,6 +13,8 @@ class Role extends Model
     public $incrementing = false;
     protected $keyType = 'string';
 
+    public $timestamps = false;
+
     protected $fillable = [
         'role_id',
         'role_name'

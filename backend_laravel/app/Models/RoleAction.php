@@ -8,6 +8,8 @@ class RoleAction extends Model
 {
     protected $fillable = ['action_name'];
 
+    public $timestamps = false;
+
     public function roles()
     {
         return $this->belongsToMany(
