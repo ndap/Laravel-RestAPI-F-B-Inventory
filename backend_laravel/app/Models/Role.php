@@ -14,6 +14,7 @@ class Role extends Model
     protected $keyType = 'string';
     public $timestamps = false;
 
+
     protected $fillable = [
         'role_id',
         'role_name'
@@ -22,24 +23,6 @@ class Role extends Model
     public function positionRoleTrans(): HasMany
     {
         return $this->hasMany(PositionRoleTrans::class, 'role_id', 'role_id');
-    }
-
-    public function actions()
-    {
-        return $this->belongsToMany(
-            RoleAction::class,
-            'role_role_action',
-            'role_id',         // foreign key di tabel pivot ke tabel roles
-            'role_action_id'   // foreign key di tabel pivot ke tabel role_actions
-        )->withPivot('is_allowed');
-    }
-
-    public function can($actionName)
-    {
-        return $this->actions()
-            ->where('action_name', $actionName)
-            ->wherePivot('is_allowed', true)
-            ->exists();
     }
 
     protected static function boot()

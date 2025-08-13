@@ -24,9 +24,6 @@ class RoleController extends Controller
     {
         $request->validate([
             'role_name' => 'required|string',
-            'actions' => 'required|array', 
-            'actions.*.action_name' => 'required|string',
-            'actions.*.is_allowed' => 'required|boolean',
         ]);
 
         DB::beginTransaction();
@@ -35,19 +32,10 @@ class RoleController extends Controller
                 'role_name' => $request->role_name
             ]);
 
-            foreach ($request->actions as $action) {
-                // Cari atau buat action
-                $roleAction = RoleAction::firstOrCreate([
-                    'action_name' => $action['action_name']
-                ]);
-                // Attach ke role
-                $role->actions()->attach($roleAction->id, ['is_allowed' => $action['is_allowed']]);
-            }
-
             DB::commit();
             return response()->json([
                 'message' => 'Role successfully created.',
-                'data' => $role->load('actions')
+                'data' => $role,
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
@@ -94,15 +82,6 @@ class RoleController extends Controller
 
         return response()->json([
             'message' => 'This role successfully deleted'
-        ]);
-    }
-
-    public function getAction()
-    {
-        $actions = RoleAction::all();
-
-        return response()->json([
-            'data' => $actions
         ]);
     }
 }

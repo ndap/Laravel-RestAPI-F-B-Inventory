@@ -21,7 +21,6 @@ Route::get('/seeder', [SeederController::class, 'index']);
 Route::post('/forgot-password', [PasswordResetController::class, 'forgotPassword']);
 Route::post('/verify-token', [PasswordResetController::class, 'verifyToken']); // TAMBAHKAN BARIS INI
 Route::post('/reset-password', [PasswordResetController::class, 'resetPassword']);
-Route::get('/role-actions', [RoleController::class, 'getAction']);
 
 // Public endpoints for dropdown data
 Route::get('/areas', [AreaController::class, 'index']);
@@ -36,7 +35,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('profile')->group(function () {
         Route::post('/update', [UserController::class, 'updateProfile']);
         Route::put('/change-password', [UserController::class, 'changePassword']);
-        Route::delete('/logout', [UserController::class, 'logout']);
+        Route::delete('/logout', [AuthController::class, 'logout']);
     });
 
     // User management (admin)

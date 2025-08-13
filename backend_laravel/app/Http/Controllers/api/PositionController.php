@@ -132,11 +132,6 @@ class PositionController extends Controller
         $user = $request->user();
         $position = Position::findOrFail($position_id);
 
-        if ($user->position_id != 'PST-002') {
-            return response()->json([
-                'message' => 'Unauthorized'
-            ]);
-        }
 
         $position->update([
             'isActive' => false
