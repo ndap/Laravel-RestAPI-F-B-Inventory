@@ -108,3 +108,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/profile/delete-image', [App\Http\Controllers\api\ProfileImageController::class, 'deleteProfileImage']);
 });
 
+Route::prefix('profile-image')->group(function () {
+    Route::post('/update', [App\Http\Controllers\api\ProfileImageController::class, 'updateProfileImage']);
+    Route::delete('/delete', [App\Http\Controllers\api\ProfileImageController::class, 'deleteProfileImage']);
+});
