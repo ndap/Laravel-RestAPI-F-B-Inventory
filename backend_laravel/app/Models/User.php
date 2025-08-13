@@ -66,9 +66,12 @@ class User extends Authenticatable
     public function canAction($actionName)
     {
         if (!$this->position) return false;
-        return $this->position->actions->contains(function($role) use ($actionName) {
-        return $role && $role->role_name === $actionName && $role->pivot->is_allowed;
-        });
+
+        return $this->position
+            ->actions()
+            ->where('roles.role_name', $actionName)
+            ->wherePivot('is_allowed', true)
+            ->exists();
     }
 
     /**
