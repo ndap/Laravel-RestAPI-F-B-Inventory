@@ -11,8 +11,13 @@ use App\Http\Controllers\api\PositionController;
 use App\Http\Controllers\api\PasswordResetController;
 use App\Http\Controllers\api\AreaController;
 use App\Http\Controllers\api\StoreLocationController;
+<<<<<<< HEAD
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+=======
+use App\Http\Controllers\api\MaterialRequestSumController;
+use App\Models\Area;
+>>>>>>> 945b3dc77f0b6013029d59784cd89cd48fc0872d
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -35,12 +40,12 @@ Route::middleware('auth:sanctum')->group(function () {
     // User data endpoint
     Route::get('/user', [UserController::class, 'getCurrentUser']);
 
-
     // Profile management
     Route::prefix('profile')->group(function () {
         Route::post('/update', [UserController::class, 'updateProfile']);
         Route::post('/update-image', [AuthController::class, 'updateProfileImage']);
         Route::put('/change-password', [UserController::class, 'changePassword']);
+        Route::delete('/logout', [AuthController::class, 'logout']);
     });
 
     // User management (admin)
@@ -64,7 +69,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/add', [PositionController::class, 'store']);
         Route::get('/{id}', [PositionController::class, 'show']);
         Route::put('/{id}/update', [PositionController::class, 'update']);
-        Route::delete('/{id}/delete', [PositionController::class, 'destroy']);
+        Route::delete('/{id}/deactivate', [PositionController::class, 'deactivate']);
     });
 
     //material request
@@ -74,6 +79,31 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{id}', [MaterialRequestController::class, 'show']);
         Route::put('/{id}/update', [MaterialRequestController::class, 'update']);
         Route::delete('/{id}/delete', [MaterialRequestController::class, 'destroy']);
+        Route::put('/{id}/approve-area-manager', [MaterialRequestController::class, 'approveAreaManager']);
+        Route::put('/{id}/reject', [MaterialRequestController::class, 'reject']);
+    });
+
+    Route::prefix('material-request-sum')->group(function () {
+        Route::get('/', [MaterialRequestSumController::class, 'index']);
+        Route::post('/add', [MaterialRequestSumController::class, 'store']);
+        Route::get('/{id}', [MaterialRequestSumController::class, 'show']);
+        Route::put('/{id}/update', [MaterialRequestSumController::class, 'update']);
+        Route::put('/{id}/approve-proc', [MaterialRequestSumController::class, 'approveProc']);
+        Route::put('/{id}/reject-proc', [MaterialRequestSumController::class, 'rejectProc']);
+        Route::delete('/{id}/delete', [MaterialRequestSumController::class, 'destroy']);
+    });
+
+    Route::prefix('areas')->group(function () {
+        Route::post('/add', [AreaController::class, 'store']);
+        Route::get('/{id}', [AreaController::class, 'show']);
+        Route::put('/{id}/update', [AreaController::class, 'update']);
+    });
+
+    Route::prefix('store-locations')->group(function () {
+        Route::post('/add', [StoreLocationController::class, 'store']);
+        Route::get('/{id}', [StoreLocationController::class, 'show']);
+        Route::put('/{id}/update', [StoreLocationController::class, 'update']);
+        Route::put('/{id}/deactivate', [StoreLocationController::class, 'deactivate']);
     });
 });
 

@@ -19,6 +19,7 @@ class StoreLocation extends Model
         'area_id',
         'store_name',
         'store_address',
+        'isActive'
     ];
 
     public function directPurchase(): HasOne

@@ -63,6 +63,16 @@ class User extends Authenticatable
         return $this->belongsTo(User::class, 'approved_id', 'employee_id');
     }
 
+    public function canAction($actionName)
+    {
+        if (!$this->position) return false;
+        return $this->position
+            ->actions()
+            ->where('roles.role_name', $actionName)
+            ->wherePivot('is_allowed', true)
+            ->exists();
+    }
+
     /**
      * The attributes that should be hidden for serialization.
      *

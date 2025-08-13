@@ -48,6 +48,11 @@ class MaterialRequestController extends Controller
                 'details.*.quantity' => 'required|integer|min:1',
             ]);
 
+            $user = $request->user();
+            if (!$user->canAction('create_material_request')) {
+                return response()->json(['message' => 'Unauthorized'], 401);
+            }
+
             // Check UoM and Transaction Type configuration
             foreach ($validated['details'] as $detail) {
                 $item = Item::with('itemUoMTypeTrans')->find($detail['item_id']);
@@ -58,8 +63,6 @@ class MaterialRequestController extends Controller
                     ], 422);
                 }
             }
-
-            $user = $request->user();
 
             DB::beginTransaction();
 
@@ -99,7 +102,7 @@ class MaterialRequestController extends Controller
         }
     }
 
-    public function show($id)
+    public function show($material_request_id)
     {
         try {
             $materialRequest = MaterialRequest::with([
@@ -108,7 +111,7 @@ class MaterialRequestController extends Controller
                 'createdBy',
                 'approvedAreaManagerBy',
                 'rejectedBy'
-            ])->findOrFail($id);
+            ])->findOrFail($material_request_id);
 
             return response()->json([
                 'data' => new MaterialRequestResource($materialRequest)
@@ -120,7 +123,7 @@ class MaterialRequestController extends Controller
         }
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, $material_request_id)
     {
         try {
             $validated = $request->validate([
@@ -137,7 +140,12 @@ class MaterialRequestController extends Controller
 
             DB::beginTransaction();
 
-            $materialRequest = MaterialRequest::findOrFail($id);
+            $materialRequest = MaterialRequest::findOrFail($material_request_id);
+
+            $user = $request->user();
+            if (!$user->canAction('edit_material_request')) {
+                return response()->json(['message' => 'Unauthorized'], 401);
+            }
 
             if ($materialRequest->status !== 'pending') {
                 throw new Exception('Cannot update processed material request');
@@ -158,6 +166,7 @@ class MaterialRequestController extends Controller
                 'requested_date' => $validated['requested_date'],
                 'due_date' => $validated['due_date'],
                 'reason' => $validated['reason'],
+                'updated_at' => now()
             ]);
 
             $materialRequest->materialRequestDetail()->delete();
@@ -189,18 +198,24 @@ class MaterialRequestController extends Controller
         }
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $material_request_id)
     {
         try {
             DB::beginTransaction();
 
-            $materialRequest = MaterialRequest::findOrFail($id);
+            $materialRequest = MaterialRequest::findOrFail($material_request_id);
+
+            $user = $request->user();
+            if (!$user->canAction('delete_material_request')) {
+                return response()->json(['message' => 'Unauthorized'], 401);
+            }
 
             if ($materialRequest->status !== 'pending') {
                 throw new Exception('Cannot delete processed material request');
             }
 
             $materialRequest->materialRequestDetail()->delete();
+            $materialRequest->materialRequestSumTrans()->delete();
             $materialRequest->delete();
 
             DB::commit();
@@ -214,5 +229,73 @@ class MaterialRequestController extends Controller
                 'message' => $e->getMessage()
             ], 400);
         }
+    }
+
+    public function approveAreaManager(Request $request, $material_request_id)
+    {
+        $user = $request->user();
+        if (!$user->canAction('approved_am_material_request')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $materialRequest = MaterialRequest::findOrFail($material_request_id);
+        if ($materialRequest->approved_am_by_id != null || $materialRequest->approved_am_at != null) {
+            return response()->json([
+                'message' => 'This proposal has approved.'
+            ], 422);
+        }
+        if ($materialRequest->rejected_by_id != null || $materialRequest->rejected_at != null) {
+            return response()->json([
+                'message' => 'This proposal has rejected.'
+            ], 422);
+        }
+
+        $materialRequest->update([
+            'approved_am_by_id' => $user->employee_id,
+            'approved_am_at' => now(),
+            'status' => 'approved area manager'
+        ]);
+
+        return response()->json([
+            'message' => "You've been approved this proposal.",
+            'data' => new MaterialRequestResource($materialRequest)
+        ]);
+    }
+
+    public function reject(Request $request, $material_request_id)
+    {
+        $request->validate([
+            'rejected_reason' => 'required'
+        ]);
+
+
+        $materialRequest = MaterialRequest::findOrFail($material_request_id);
+        if ($materialRequest->approved_am_by_id != null || $materialRequest->approved_am_at != null) {
+            return response()->json([
+                'message' => 'This proposal has approved.'
+            ], 422);
+        }
+        if ($materialRequest->rejected_by_id != null || $materialRequest->rejected_at != null) {
+            return response()->json([
+                'message' => 'This proposal has rejected.'
+            ], 422);
+        }
+
+        $user = $request->user();
+        if (!$user->canAction('rejected_am_material_request')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $materialRequest->update([
+            'rejected_by_id' => $user->employee_id,
+            'rejected_at' => now(),
+            'rejected_reason' => $request->rejected_reason,
+            'status' => 'rejected'
+        ]);
+
+        return response()->json([
+            'message' => "You've been rejected this proposal.",
+            'data' => new MaterialRequestResource($materialRequest)
+        ]);
     }
 }

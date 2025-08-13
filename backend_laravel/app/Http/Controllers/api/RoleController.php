@@ -5,6 +5,7 @@ namespace App\Http\Controllers\api;
 use App\Http\Controllers\Controller;
 use App\Models\PositionRoleTrans;
 use App\Models\Role;
+use App\Models\RoleAction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -22,7 +23,7 @@ class RoleController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'role_name' => 'required|string'
+            'role_name' => 'required|string',
         ]);
 
         DB::beginTransaction();
@@ -34,13 +35,13 @@ class RoleController extends Controller
             DB::commit();
             return response()->json([
                 'message' => 'Role successfully created.',
-                'data' => $role
+                'data' => $role,
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
             return response()->json([
                 'status' => false,
-                'message' => 'Failed to create material request',
+                'message' => 'Failed to create role',
                 'error' => $e->getMessage()
             ], 500);
         }

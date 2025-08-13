@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\api;
 
 use App\Models\Position;
+use App\Models\Role;
 use Illuminate\Http\Request;
 use App\Models\PositionRoleTrans;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PositionResource;
+use App\Models\User;
 
 class PositionController extends Controller
 {
@@ -22,7 +24,7 @@ class PositionController extends Controller
     {
         $request->validate([
             'position_name' => 'required|string|max:255',
-            'roles' => 'required|array',
+            'roles' => 'array', // opsional, role yang ingin diaktifkan
             'roles.*' => 'exists:roles,role_id'
         ]);
 
@@ -34,13 +36,26 @@ class PositionController extends Controller
             'created_by_user' => $user->employee_id,
         ]);
 
-        // Buat relasi ke role
-        foreach ($request->roles as $roleId) {
+        // Ambil semua role
+        $allRoles = Role::all();
+
+        // Insert semua role ke position_role_trans dengan is_allowed = false
+        foreach ($allRoles as $role) {
             PositionRoleTrans::create([
                 'position_id' => $position->position_id,
-                'role_id' => $roleId
+                'role_id' => $role->role_id,
+                'is_allowed' => false,
             ]);
         }
+
+        // Jika ada role yang ingin diaktifkan, update is_allowed = true
+        if ($request->has('roles')) {
+            PositionRoleTrans::where('position_id', $position->position_id)
+                ->whereIn('role_id', $request->roles)
+                ->update(['is_allowed' => true]);
+        }
+
+        $position->load('positionRoleTrans.role');
 
         return response()->json([
             'message' => 'Position successfully created.',
@@ -61,6 +76,8 @@ class PositionController extends Controller
         $request->validate([
             'position_name' => 'sometimes|required|string|max:255',
             'isActive' => 'sometimes|boolean',
+            'roles' => 'sometimes|array',
+            'roles.*' => 'exists:roles,role_id'
         ]);
 
         $position = Position::findOrFail($position_id);
@@ -76,16 +93,63 @@ class PositionController extends Controller
         $position->updated_at = now();
         $position->save();
 
-        return response()->json($position);
+        // Update is_allowed
+        if ($request->has('roles')) {
+            // Set semua is_allowed = false dulu
+            PositionRoleTrans::where('position_id', $position->position_id)
+                ->update(['is_allowed' => false]);
+            // Set is_allowed = true untuk role yang dipilih
+            PositionRoleTrans::where('position_id', $position->position_id)
+                ->whereIn('role_id', $request->roles)
+                ->update(['is_allowed' => true]);
+        }
+
+        $position->load('positionRoleTrans.role');
+
+        return response()->json([
+            'message' => 'Position successfully updated.',
+            'data' => new PositionResource($position)
+        ]);
     }
 
     // Delete position
     public function destroy($position_id)
     {
         $position = Position::findOrFail($position_id);
+
+        // Hapus relasi role
         $position->positionRoleTrans()->delete();
+
+        // Update semua user yang memiliki position ini
+        $users = User::where('position_id', $position_id)->get();
+        foreach ($users as $user) {
+            $user->update([
+                'position_id' => 'PST-001'
+            ]);
+        }
+
+        // Hapus position
         $position->delete();
 
-        return response()->json(['message' => 'Position deleted']);
+        return response()->json([
+            'message' => 'Position deleted successfully',
+            'affected_users_count' => $users->count()
+        ]);
+    }
+
+    public function deactivate(Request $request, $position_id)
+    {
+        $user = $request->user();
+        $position = Position::findOrFail($position_id);
+
+
+        $position->update([
+            'isActive' => false
+        ]);
+
+        return response()->json([
+            'message' => 'This position deactivated.',
+            'data' => new PositionResource($position)
+        ]);
     }
 }

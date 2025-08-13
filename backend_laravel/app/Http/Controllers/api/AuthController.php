@@ -130,6 +130,7 @@ class AuthController extends Controller
         ]);
     }
 
+<<<<<<< HEAD
     /**
      * Get current authenticated user profile
      * 
@@ -186,11 +187,35 @@ class AuthController extends Controller
                 'success' => true,
                 'message' => 'Profile updated successfully',
                 'data' => new UserResource($user->fresh())
+=======
+    public function logout(Request $request)
+    {
+        try {
+            $user = $request->user();
+
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User not authenticated'
+                ], 401);
+            }
+
+            // Revoke all tokens for the current user
+            $user->tokens()->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Logged out successfully'
+>>>>>>> 945b3dc77f0b6013029d59784cd89cd48fc0872d
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
+<<<<<<< HEAD
                 'message' => 'Failed to update profile: ' . $e->getMessage()
+=======
+                'message' => 'Failed to logout: ' . $e->getMessage()
+>>>>>>> 945b3dc77f0b6013029d59784cd89cd48fc0872d
             ], 500);
         }
     }

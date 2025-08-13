@@ -25,9 +25,9 @@ class MaterialRequestSummarize extends Model
         'updated_at'
     ];
 
-    public function materialRequestSummarize(): HasOne
+    public function materialRequestSummarizeTrans(): HasOne
     {
-        return $this->hasOne(MaterialRequestSummarize::class, 'material_request_sum_id', 'material_request_sum_id');
+        return $this->hasOne(MRSumTrans::class, 'material_request_sum_id', 'material_request_sum_id');
     }
 
     public function approvedProcBy(): BelongsTo
@@ -49,7 +49,7 @@ class MaterialRequestSummarize extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $prefix = 'DP-';
+            $prefix = 'MRS-';
             $date = now()->format('Ymd');
 
             $latestMaterialRequestSum = static::where('material_request_sum_id', 'like', $prefix . '%')

@@ -22,12 +22,12 @@ class StoreLocationSeeder extends Seeder
         StoreLocation::create([
             'area_id' => $areaJakarta->area_id,
             'store_name' => 'Haus Jakarta 1',
-            'store_address' => 'Jl. Sudirman No. 1, Jakarta'
+            'store_address' => 'Jl. Sudirman No. 1, Jakarta',
         ]);
         StoreLocation::create([
             'area_id' => $areaBandung->area_id,
             'store_name' => 'Haus Bandung 1',
-            'store_address' => 'Jl. Asia Afrika No. 10, Bandung'
+            'store_address' => 'Jl. Asia Afrika No. 10, Bandung',
         ]);
         StoreLocation::create([
             'area_id' => $areaSurabaya->area_id,

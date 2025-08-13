@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('pr_trans_id')->primary()->unique();
             $table->string('position_id');
             $table->string('role_id');
-
+            $table->boolean('is_allowed')->default(false);
             $table->foreign('position_id')->references('position_id')->on('positions');
             $table->foreign('role_id')->references('role_id')->on('roles');
             $table->timestamps();

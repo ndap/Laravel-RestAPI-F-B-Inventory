@@ -14,9 +14,10 @@ class PositionRoleTransResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'id' => $this->id,
+            'pr_trans_id' => $this->pr_trans_id,
             'position_id' => $this->position_id,
-            'role_id' => new RoleResource($this->role)
+            'role' => new RoleResource($this->role),
+            'is_allowed' => $this->is_allowed,
         ];
     }
 }

@@ -15,9 +15,46 @@ class AreaController extends Controller
         return AreaResource::collection($areas);
     }
 
-    public function show($id)
+    public function store(Request $request)
     {
-        $area = Area::findOrFail($id);
+        $request->validate([
+            'area_name' => 'required|string'
+        ]);
+
+
+        $area = Area::create([
+            'area_name' => $request->area_name,
+        ]);
+
+        return response()->json([
+            'message' => 'Successfully created area.',
+            'data' => new AreaResource($area)
+        ]);
+    }
+
+    public function show($area_id)
+    {
+        $area = Area::findOrFail($area_id);
         return new AreaResource($area);
     }
+
+    public function update(Request $request, $area_id)
+    {
+        $request->validate([
+            'area_name' => 'required|string'
+        ]);
+
+
+        $area = Area::findOrFail($area_id);
+        $area->update([
+            'area_name' => $request->area_name
+        ]);
+
+        return response()->json([
+            'message' => 'Successfully updated area.',
+            'data' => new AreaResource($area)
+        ]);
+    }
+
+    public function destroy() {}
 }

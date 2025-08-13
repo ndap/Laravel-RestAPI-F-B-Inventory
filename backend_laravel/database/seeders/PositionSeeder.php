@@ -15,6 +15,7 @@ class PositionSeeder extends Seeder
     {
         $positions = [
             'User Outlet',
+            'IT Head Office',
             'Area Manager',
         ];
 
