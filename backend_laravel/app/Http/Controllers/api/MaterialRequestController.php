@@ -141,6 +141,13 @@ class MaterialRequestController extends Controller
 
             $materialRequest = MaterialRequest::findOrFail($material_request_id);
 
+            $user = $request->user();
+            if ($user->employee_id != $materialRequest->created_by_id) {
+                return response()->json([
+                    'message' => 'Unauthorized'
+                ], 401);
+            }
+
             if ($materialRequest->status !== 'pending') {
                 throw new Exception('Cannot update processed material request');
             }
@@ -192,12 +199,19 @@ class MaterialRequestController extends Controller
         }
     }
 
-    public function destroy($material_request_id)
+    public function destroy(Request $request, $material_request_id)
     {
         try {
             DB::beginTransaction();
 
             $materialRequest = MaterialRequest::findOrFail($material_request_id);
+
+            $user = $request->user();
+            if ($user->employee_id != $materialRequest->created_by_id) {
+                return response()->json([
+                    'message' => 'Unauthorized'
+                ], 401);
+            }
 
             if ($materialRequest->status !== 'pending') {
                 throw new Exception('Cannot delete processed material request');
@@ -224,14 +238,26 @@ class MaterialRequestController extends Controller
     {
         $user = $request->user();
 
-        $materialRequest = MaterialRequest::findOrFail($material_request_id);
+        // Check if user has position "Area Manager"
+        if (!$user->position || $user->position->position_name !== 'Area Manager') {
+            return response()->json([
+                'message' => 'Only Area Manager can approve material requests'
+            ], 401);
+        }
 
+        // Check if user has role action "approve_proposal"
+        if (!$user->canAction('approve_proposal')) {
+            return response()->json([
+                'message' => 'You do not have permission to approve proposals'
+            ], 403);
+        }
+
+        $materialRequest = MaterialRequest::findOrFail($material_request_id);
 
         $materialRequest->update([
             'approved_am_by_id' => $user->employee_id,
             'approved_am_at' => now(),
             'status' => 'approved area manager'
-
         ]);
 
         return response()->json([
@@ -247,6 +273,21 @@ class MaterialRequestController extends Controller
         ]);
 
         $user = $request->user();
+
+        // Check if user has position "Area Manager"
+        if (!$user->position || $user->position->position_name !== 'Area Manager') {
+            return response()->json([
+                'message' => 'Only Area Manager can reject material requests'
+            ], 401);
+        }
+
+        // Check if user has role action "approve_proposal"
+        if (!$user->canAction('approve_proposal')) {
+            return response()->json([
+                'message' => 'You do not have permission to reject proposals'
+            ], 403);
+        }
+
         $materialRequest = MaterialRequest::findOrFail($material_request_id);
 
         $materialRequest->update([

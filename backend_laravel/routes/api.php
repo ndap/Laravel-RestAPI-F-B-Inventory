@@ -11,7 +11,7 @@ use App\Http\Controllers\api\PositionController;
 use App\Http\Controllers\api\PasswordResetController;
 use App\Http\Controllers\api\AreaController;
 use App\Http\Controllers\api\StoreLocationController;
-use App\Http\Controllers\MaterialRequestSumController;
+use App\Http\Controllers\api\MaterialRequestSumController;
 use App\Models\Area;
 
 Route::get('/users', [UserController::class, 'getUser']);
@@ -59,7 +59,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/add', [PositionController::class, 'store']);
         Route::get('/{id}', [PositionController::class, 'show']);
         Route::put('/{id}/update', [PositionController::class, 'update']);
-        Route::delete('/{id}/delete', [PositionController::class, 'destroy']);
+        Route::delete('/{id}/deactivate', [PositionController::class, 'deactivate']);
     });
 
     //material request
