@@ -63,6 +63,15 @@ class User extends Authenticatable
         return $this->belongsTo(User::class, 'approved_id', 'employee_id');
     }
 
+    public function canAction($actionName)
+{
+    if (!$this->position) return false;
+    // Cek apakah salah satu action (role_name) pada posisi user sama dengan $actionName
+    return $this->position->actions()->contains(function($role) use ($actionName) {
+        return $role && $role->role_name === $actionName;
+    });
+}
+
     /**
      * The attributes that should be hidden for serialization.
      *

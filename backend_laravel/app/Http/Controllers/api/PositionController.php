@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\api;
 
 use App\Models\Position;
+use App\Models\Role;
 use Illuminate\Http\Request;
 use App\Models\PositionRoleTrans;
 use App\Http\Controllers\Controller;
@@ -23,7 +24,7 @@ class PositionController extends Controller
     {
         $request->validate([
             'position_name' => 'required|string|max:255',
-            'roles' => 'required|array',
+            'roles' => 'array', // opsional, role yang ingin diaktifkan
             'roles.*' => 'exists:roles,role_id'
         ]);
 
@@ -35,13 +36,26 @@ class PositionController extends Controller
             'created_by_user' => $user->employee_id,
         ]);
 
-        // Buat relasi ke role
-        foreach ($request->roles as $roleId) {
+        // Ambil semua role
+        $allRoles = Role::all();
+
+        // Insert semua role ke position_role_trans dengan is_allowed = false
+        foreach ($allRoles as $role) {
             PositionRoleTrans::create([
                 'position_id' => $position->position_id,
-                'role_id' => $roleId
+                'role_id' => $role->role_id,
+                'is_allowed' => false,
             ]);
         }
+
+        // Jika ada role yang ingin diaktifkan, update is_allowed = true
+        if ($request->has('roles')) {
+            PositionRoleTrans::where('position_id', $position->position_id)
+                ->whereIn('role_id', $request->roles)
+                ->update(['is_allowed' => true]);
+        }
+
+        $position->load('positionRoleTrans.role');
 
         return response()->json([
             'message' => 'Position successfully created.',
@@ -79,21 +93,17 @@ class PositionController extends Controller
         $position->updated_at = now();
         $position->save();
 
-        // Update relasi ke role jika roles disediakan
+        // Update is_allowed
         if ($request->has('roles')) {
-            // Hapus relasi role yang lama
-            $position->positionRoleTrans()->delete();
-
-            // Buat relasi role yang baru
-            foreach ($request->roles as $roleId) {
-                PositionRoleTrans::create([
-                    'position_id' => $position->position_id,
-                    'role_id' => $roleId
-                ]);
-            }
+            // Set semua is_allowed = false dulu
+            PositionRoleTrans::where('position_id', $position->position_id)
+                ->update(['is_allowed' => false]);
+            // Set is_allowed = true untuk role yang dipilih
+            PositionRoleTrans::where('position_id', $position->position_id)
+                ->whereIn('role_id', $request->roles)
+                ->update(['is_allowed' => true]);
         }
 
-        // Load relasi untuk response
         $position->load('positionRoleTrans.role');
 
         return response()->json([

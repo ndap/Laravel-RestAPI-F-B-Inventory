@@ -51,6 +51,14 @@ class Position extends Model
         return $this->belongsTo(User::class, 'updated_by_user', 'employee_id');
     }
 
+    public function actions()
+    {
+        // Ambil semua Role (action) lewat positionRoleTrans
+        return $this->positionRoleTrans->map(function($trans) {
+            return $trans->role;
+        })->filter(); // filter() untuk menghindari null jika relasi tidak ada
+    }
+
     protected static function boot()
     {
         parent::boot();
