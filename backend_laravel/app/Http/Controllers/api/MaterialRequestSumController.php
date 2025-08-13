@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\api;
 
+use App\Http\Controllers\Controller;
 use App\Http\Resources\MaterialRequestSumResource;
 use App\Models\MaterialRequest;
 use App\Models\MaterialRequestSummarize;
