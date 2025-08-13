@@ -66,6 +66,7 @@ class User extends Authenticatable
     public function canAction($actionName)
     {
         if (!$this->position) return false;
+
         return $this->position
             ->actions()
             ->where('roles.role_name', $actionName)

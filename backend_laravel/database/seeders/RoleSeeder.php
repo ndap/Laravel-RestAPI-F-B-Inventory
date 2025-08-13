@@ -23,9 +23,14 @@ class RoleSeeder extends Seeder
             'create_store_location',
             'edit_store_location',
             'delete_store_location',
+            'deactivate_store_location',
             'create_role',
             'edit_role',
             'delete_role',
+            'create_area',
+            'edit_area',
+            'delete_area',
+
         ];
 
         foreach ($actions as $action) {
