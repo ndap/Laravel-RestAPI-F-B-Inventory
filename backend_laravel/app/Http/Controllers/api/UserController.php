@@ -135,7 +135,9 @@ class UserController extends Controller
         $user = User::where('employee_id', $employee_id)->firstOrFail();
         $userApprover = $request->user();
 
-        
+        if (!$userApprover->canAction('approve_user')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
 
         $user->update([
             'approved_id' => $userApprover->employee_id,
