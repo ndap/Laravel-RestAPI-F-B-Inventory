@@ -16,9 +16,9 @@ return new class extends Migration
             $table->date('purchase_date');
             $table->string('purchase_store_name');
             $table->string('expense_id');
-            $table->string('total_dir_purch');
+            $table->decimal('total_dir_purch', 18, 2)->default(0);
             $table->text('notes')->nullable();
-            $table->string('status')->default('pending');
+            $table->enum('status', ['pending', 'reject', 'approved_am', 'approved_scm', 'approved_acc', 'approved'])->default('pending');
             $table->string('store_id');
             $table->string('created_by_id');
             $table->timestamp('created_at');
