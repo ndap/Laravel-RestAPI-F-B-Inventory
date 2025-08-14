@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\MaterialRequestResource;
 use App\Http\Resources\MaterialRequestSumResource;
 use App\Models\MaterialRequest;
 use App\Models\MaterialRequestSummarize;
@@ -41,6 +42,12 @@ class MaterialRequestSumController extends Controller
             ], 422);
         }
 
+        if ($existingMaterialRequests->approved_am_by_id == null) {
+            return response()->json([
+                'message' => "Material request doesn't have approval."
+            ]);
+        }
+
         DB::beginTransaction();
         try {
             $user = $request->user();
@@ -75,6 +82,90 @@ class MaterialRequestSumController extends Controller
                 'message' => 'Failed to create Summarize: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    public function availableMaterialRequest(Request $request)
+    {
+        $user = $request->user();
+
+        // Get the area_id from user's direct area_id or from store_location->area_id
+        $userAreaId = $user->area_id;
+
+        // If user doesn't have direct area_id, get it from store_location
+        if (!$userAreaId && $user->store_location_id) {
+            $userAreaId = $user->storeLocation->area_id ?? null;
+        }
+
+        // Check if user has area with area_name 'All' - if so, show all approved material requests
+        $userAreaName = null;
+        if ($userAreaId) {
+            $userAreaName = $user->area ? $user->area->area_name : null;
+        } elseif ($user->store_location_id && $user->storeLocation && $user->storeLocation->area) {
+            $userAreaName = $user->storeLocation->area->area_name;
+        }
+
+        // Start building the query
+        $query = MaterialRequest::where('status', 'approved area manager')
+            ->where('isSubmission', false); // Only show material requests that haven't been summarized
+
+        // If user doesn't have 'All' area, apply area filtering
+        if ($userAreaName !== 'All') {
+            $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
+                $subQuery->where(function ($areaQuery) use ($userAreaId) {
+                    // Check if created_by user has direct area_id that matches
+                    $areaQuery->where('area_id', $userAreaId)
+                        // Or check if created_by user has store_location with matching area_id
+                        ->orWhereHas('storeLocation', function ($storeQuery) use ($userAreaId) {
+                            $storeQuery->where('area_id', $userAreaId);
+                        });
+                });
+            });
+        }
+
+        // Apply search filter if provided
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('material_request_id', 'like', '%' . $search . '%')
+                    ->orWhere('reason', 'like', '%' . $search . '%')
+                    ->orWhereHas('createdBy', function ($userQuery) use ($search) {
+                        $userQuery->where('full_name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        // Apply date range filter if provided
+        if ($request->has('start_date') && $request->start_date) {
+            $query->where('requested_date', '>=', $request->start_date);
+        }
+
+        if ($request->has('end_date') && $request->end_date) {
+            $query->where('requested_date', '<=', $request->end_date);
+        }
+
+        // Apply status filter if provided
+        if ($request->has('status') && $request->status) {
+            $query->where('status', $request->status);
+        }
+
+        // Apply sorting
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortOrder = $request->get('sort_order', 'desc');
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Apply pagination
+        $perPage = $request->get('per_page', 15);
+        $materialRequest = $query->paginate($perPage);
+
+        return response()->json([
+            'data' => MaterialRequestResource::collection($materialRequest),
+            'pagination' => [
+                'current_page' => $materialRequest->currentPage(),
+                'last_page' => $materialRequest->lastPage(),
+                'per_page' => $materialRequest->perPage(),
+                'total' => $materialRequest->total(),
+            ]
+        ]);
     }
 
     public function show($material_request_sum_id)
