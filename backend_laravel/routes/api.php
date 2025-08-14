@@ -1,18 +1,19 @@
 <?php
 
-use App\Http\Controllers\Api\MaterialRequestController;
-use App\Http\Controllers\api\SeederController;
+use App\Models\Area;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\api\AreaController;
 use App\Http\Controllers\api\AuthController;
 use App\Http\Controllers\api\RoleController;
 use App\Http\Controllers\api\UserController;
+use App\Http\Controllers\api\SeederController;
 use App\Http\Controllers\api\PositionController;
+use App\Http\Controllers\api\ProfileImageController;
 use App\Http\Controllers\api\PasswordResetController;
-use App\Http\Controllers\api\AreaController;
 use App\Http\Controllers\api\StoreLocationController;
+use App\Http\Controllers\Api\MaterialRequestController;
 use App\Http\Controllers\api\MaterialRequestSumController;
-use App\Models\Area;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -100,15 +101,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{id}/update', [StoreLocationController::class, 'update']);
         Route::put('/{id}/deactivate', [StoreLocationController::class, 'deactivate']);
     });
-});
 
-// Profile Image Routes
-Route::middleware('auth:sanctum')->group(function () {
-    Route::post('/profile/update-image', [App\Http\Controllers\api\ProfileImageController::class, 'updateProfileImage']);
-    Route::delete('/profile/delete-image', [App\Http\Controllers\api\ProfileImageController::class, 'deleteProfileImage']);
-});
-
-Route::prefix('profile-image')->group(function () {
-    Route::post('/update', [App\Http\Controllers\api\ProfileImageController::class, 'updateProfileImage']);
-    Route::delete('/delete', [App\Http\Controllers\api\ProfileImageController::class, 'deleteProfileImage']);
+    Route::prefix('profile-image')->group(function () {
+        Route::post('/update', [ProfileImageController::class, 'updateProfileImage']);
+        Route::delete('/delete', [ProfileImageController::class, 'deleteProfileImage']);
+    });
 });
