@@ -30,7 +30,6 @@ class RoleSeeder extends Seeder
             'create_area',
             'edit_area',
             'delete_area',
-
         ];
 
         foreach ($actions as $action) {

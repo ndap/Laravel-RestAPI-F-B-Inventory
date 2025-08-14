@@ -24,6 +24,7 @@ class PositionRoleSeeder extends Seeder
         $administratorRole = Role::where('role_name', 'Administrator')->first();
         $userOutletRole = Role::where('role_name', 'User Outlet')->first();
         $superAdminRole = Role::where('role_name', 'Super Admin')->first();
+        $manageOutletPositionRole = Role::where('role_name', 'manage_outlet_position_access')->first();
 
         // Area Manager gets Administrator role (which has approve_proposal permission)
         if ($areaManagerPosition && $administratorRole) {
