@@ -12,6 +12,20 @@ use Illuminate\Http\Request;
 
 class DirectPurchaseController extends Controller
 {
+    public function index(Request $request)
+    {
+
+        $directPurchases = DirectPurchase::with([
+            'directPurchaseDetail.item',
+            'dirAttachTrans.attachment',
+            'expense',
+            'storeLocation',
+            'createdBy'
+        ])->get();
+
+        return DirectPurchaseResource::collection($directPurchases);
+    }
+
     public function store(Request $request)
     {
         $user = $request->user();

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\api\AttachmentController;
 use App\Http\Controllers\api\DirectPurchaseController;
 use App\Models\Area;
 use Illuminate\Http\Request;
@@ -90,9 +91,23 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{id}/delete', [MaterialRequestSumController::class, 'destroy']);
     });
 
-    Route::prefix('direct-purchase')->group(function(){
-        Route::post('/add', [DirectPurchaseController::class, 'store']);
+    // Direct Purchase CRUD & Approval
+    Route::prefix('direct-purchases')->group(function () {
+        Route::post('/', [DirectPurchaseController::class, 'store']);
+        Route::get('/', [DirectPurchaseController::class, 'index']);
+        Route::get('/{id}', [DirectPurchaseController::class, 'show']);
+        Route::put('/{id}', [DirectPurchaseController::class, 'update']);
+        Route::delete('/{id}', [DirectPurchaseController::class, 'destroy']);
+
+        Route::post('/{id}/approve-am', [DirectPurchaseController::class, 'approveAM']);
+        Route::post('/{id}/approve-scm', [DirectPurchaseController::class, 'approveSCM']);
+        Route::post('/{id}/approve-acc', [DirectPurchaseController::class, 'approveACC']);
+        Route::post('/{id}/approve-final', [DirectPurchaseController::class, 'approveFinal']);
+        Route::post('/{id}/reject', [DirectPurchaseController::class, 'reject']);
     });
+
+    Route::get('/attachments', [AttachmentController::class, 'index']);
+    Route::get('/attachments/{attachment_id}', [AttachmentController::class, 'show']);    
 
     Route::prefix('areas')->group(function () {
         Route::post('/add', [AreaController::class, 'store']);

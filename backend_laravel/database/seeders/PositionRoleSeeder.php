@@ -19,6 +19,7 @@ class PositionRoleSeeder extends Seeder
         $areaManagerPosition = Position::where('position_name', 'Area Manager')->first();
         $userOutletPosition = Position::where('position_name', 'User Outlet')->first();
         $itHeadOfficePosition = Position::where('position_name', 'IT Head Office')->first();
+        $accounting = Position::where('position_name', 'accounting')->first();
 
         // Get action-based roles
         $approveUserRole = Role::where('role_name', 'approve_user')->first();
@@ -41,6 +42,7 @@ class PositionRoleSeeder extends Seeder
         $createAreaRole = Role::where('role_name', 'create_area')->first();
         $editAreaRole = Role::where('role_name', 'edit_area')->first();
         $deleteAreaRole = Role::where('role_name', 'delete_area')->first();
+        $createDirectPurchase = Role::where('role_name', 'create_direct_purchase')->first();
 
         // Area Manager permissions - can approve users and manage material requests
         $areaManagerPermissions = [
