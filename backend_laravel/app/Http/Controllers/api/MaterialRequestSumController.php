@@ -15,10 +15,22 @@ class MaterialRequestSumController extends Controller
 {
     public function index()
     {
-        $materialSum = MaterialRequestSummarize::all();
-        return response()->json([
-            'data' => MaterialRequestSumResource::collection($materialSum)
-        ]);
+        try {
+            $materialSum = MaterialRequestSummarize::with([
+                'materialRequestSumTrans.materialRequest',
+                'approvedProcBy',
+                'rejectedProcBy',
+                'createdBy'
+            ])->get();
+
+            return response()->json([
+                'data' => MaterialRequestSumResource::collection($materialSum)
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Error fetching material request summaries: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     public function store(Request $request)
@@ -42,17 +54,15 @@ class MaterialRequestSumController extends Controller
             ], 422);
         }
 
-        if ($existingMaterialRequests->approved_am_by_id == null) {
-            return response()->json([
-                'message' => "Material request doesn't have approval."
-            ]);
-        }
 
         DB::beginTransaction();
         try {
             $user = $request->user();
+            if (!$user->canAction('create_material_request_summarize')) {
+                return response()->json(['message' => 'Unauthorized'], 401);
+            }
             $materialSum = MaterialRequestSummarize::create([
-                'status' => 'Pending',
+                'status' => 'pending',
                 'created_by_id' => $user->employee_id,
                 'created_at' => now()
             ]);
@@ -64,8 +74,15 @@ class MaterialRequestSumController extends Controller
                 ]);
 
                 $materialRequest = MaterialRequest::where('material_request_id', $reqSum)->first();
+                if ($materialRequest->approved_am_by_id == null) {
+                    return response()->json([
+                        'message' => "Material request doesn't have approval."
+                    ], 400);
+                }
+
                 $materialRequest->update([
-                    'isSubmission' => true
+                    'isSubmission' => true,
+                    'status' => 'submitted'
                 ]);
             }
 
@@ -184,7 +201,16 @@ class MaterialRequestSumController extends Controller
         ]);
 
         $user = $request->user();
+        if (!$user->canAction('edit_material_request_summarize')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
         $materialSum = MaterialRequestSummarize::findOrFail($material_request_sum_id);
+        if ($materialSum->status != 'pending') {
+            return response()->json([
+                'message' => 'Cannot update processed material request summary'
+            ], 422);
+        }
 
         // Ambil material request yang sebelumnya terkait dengan summary ini
         $previousMaterialRequests = MRSumTrans::where('material_request_sum_id', $material_request_sum_id)
@@ -222,7 +248,10 @@ class MaterialRequestSumController extends Controller
         // Set isSubmission = false untuk material request yang dihilangkan
         foreach ($removedMaterialRequests as $removedId) {
             MaterialRequest::where('material_request_id', $removedId)
-                ->update(['isSubmission' => false]);
+                ->update([
+                    'isSubmission' => false,
+                    'status' => 'approved area manager'
+                ]);
         }
 
         // Hapus semua relasi lama
@@ -236,8 +265,13 @@ class MaterialRequestSumController extends Controller
             ]);
 
             // Update isSubmission menjadi true untuk material request yang baru ditambahkan
-            MaterialRequest::where('material_request_id', $reqSum)
-                ->update(['isSubmission' => true]);
+            $materialRequest = MaterialRequest::where('material_request_id', $reqSum)->first();
+            if ($materialRequest) {
+                $materialRequest->update([
+                    'isSubmission' => true,
+                    'status' => 'submitted'
+                ]);
+            }
         }
 
         return response()->json([
@@ -250,9 +284,19 @@ class MaterialRequestSumController extends Controller
 
     public function destroy(Request $request, $material_request_sum_id)
     {
+        $user = $request->user();
+        if (!$user->canAction('delete_material_request_summarize')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
         DB::beginTransaction();
         try {
             $materialSum = MaterialRequestSummarize::findOrFail($material_request_sum_id);
+            if ($materialSum->status != 'pending') {
+                return response()->json([
+                    'message' => 'Cannot delete processed material request summary'
+                ], 422);
+            }
 
             // Ambil semua material request yang terkait dengan summary ini
             $relatedMaterialRequests = MRSumTrans::where('material_request_sum_id', $material_request_sum_id)
@@ -262,7 +306,7 @@ class MaterialRequestSumController extends Controller
             // Update isSubmission menjadi false untuk semua material request yang terkait
             foreach ($relatedMaterialRequests as $materialRequestId) {
                 MaterialRequest::where('material_request_id', $materialRequestId)
-                    ->update(['isSubmission' => false]);
+                    ->update(['isSubmission' => false, 'status' => 'approved area manager']);
             }
 
             // Hapus semua relasi trans
@@ -290,7 +334,20 @@ class MaterialRequestSumController extends Controller
     public function approveProc(Request $request, $material_request_sum_id)
     {
         $user = $request->user();
+        if (!$user->canAction('approved_proc_material_request_summarize')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
         $materialSum = MaterialRequestSummarize::findOrFail($material_request_sum_id);
+        if ($materialSum->approved_proc_by_id != null || $materialSum->approved_proc_at != null) {
+            return response()->json([
+                'message' => 'This proposal has approved.'
+            ], 422);
+        }
+        if ($materialSum->rejected_proc_by_id != null || $materialSum->rejected_proc_at != null) {
+            return response()->json([
+                'message' => 'This proposal has rejected.'
+            ], 422);
+        }
 
         $materialSum->update([
             'approved_proc_by_id' => $user->employee_id,
@@ -310,7 +367,23 @@ class MaterialRequestSumController extends Controller
             'rejected_remarks' => 'required'
         ]);
 
+        $user = $request->user();
+        if (!$user->canAction('rejected_proc_material_request_summarize')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
         $materialSum = MaterialRequestSummarize::findOrFail($material_request_sum_id);
+        if ($materialSum->approved_proc_by_id != null || $materialSum->approved_proc_at != null) {
+            return response()->json([
+                'message' => 'This proposal has approved.'
+            ], 422);
+        }
+        if ($materialSum->rejected_proc_by_id != null || $materialSum->rejected_proc_at != null) {
+            return response()->json([
+                'message' => 'This proposal has rejected.'
+            ], 422);
+        }
+
         $materialSum->update([
             'rejected_proc_at' => now(),
             'rejected_remarks' => $request->rejected_remarks

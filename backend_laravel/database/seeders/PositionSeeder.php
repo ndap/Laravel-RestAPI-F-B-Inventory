@@ -17,6 +17,7 @@ class PositionSeeder extends Seeder
             'User Outlet',
             'IT Head Office',
             'Area Manager',
+            'Procurement'
         ];
 
         foreach ($positions as $name) {
