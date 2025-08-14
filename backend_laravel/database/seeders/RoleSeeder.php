@@ -35,6 +35,7 @@ class RoleSeeder extends Seeder
             'delete_material_request_summarize',
             'approved_proc_material_request_summarize',
             'rejected_proc_material_request_summarize',
+
         ];
 
         foreach ($actions as $action) {

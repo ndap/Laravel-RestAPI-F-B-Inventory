@@ -19,7 +19,7 @@ class PositionRoleSeeder extends Seeder
         $areaManagerPosition = Position::where('position_name', 'Area Manager')->first();
         $userOutletPosition = Position::where('position_name', 'User Outlet')->first();
         $itHeadOfficePosition = Position::where('position_name', 'IT Head Office')->first();
-
+      
         // Get action-based roles
         $approveUserRole = Role::where('role_name', 'approve_user')->first();
         $rejectUserRole = Role::where('role_name', 'reject_user')->first();

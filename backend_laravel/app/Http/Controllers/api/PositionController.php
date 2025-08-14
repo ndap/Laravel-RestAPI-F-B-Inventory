@@ -13,10 +13,19 @@ use App\Models\User;
 class PositionController extends Controller
 {
     // Get all positions
-    public function index()
+    public function index(Request $request)
     {
+        $user = $request->user();
         $positions = Position::all();
-        return PositionResource::collection($positions);
+        
+        // Check if user has permission to manage outlet and position access
+        $canManageOutletPosition = $user ? $user->canAction('manage_outlet_position_access') : false;
+        
+        return response()->json([
+            'data' => PositionResource::collection($positions),
+            'can_manage_outlet_position' => $canManageOutletPosition,
+            'position_disabled' => !$canManageOutletPosition
+        ]);
     }
 
     // Create new position
@@ -25,6 +34,11 @@ class PositionController extends Controller
         $user = $request->user();
         if (!$user->canAction('create_position')) {
             return response()->json(['message' => 'Unauthorized'], 403);
+        }
+        
+        // Additional check for position management permission
+        if (!$user->canAction('manage_outlet_position_access')) {
+            return response()->json(['message' => 'Unauthorized - Only IT Head Office can manage positions'], 403);
         }
 
 
