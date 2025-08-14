@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MaterialRequestSummarize extends Model
 {
@@ -25,9 +25,14 @@ class MaterialRequestSummarize extends Model
         'updated_at'
     ];
 
-    public function materialRequestSummarizeTrans(): HasOne
+    public function materialRequestSummarizeTrans(): HasMany
     {
-        return $this->hasOne(MRSumTrans::class, 'material_request_sum_id', 'material_request_sum_id');
+        return $this->hasMany(MRSumTrans::class, 'material_request_sum_id', 'material_request_sum_id');
+    }
+
+    public function materialRequestSumTrans(): HasMany
+    {
+        return $this->hasMany(MRSumTrans::class, 'material_request_sum_id', 'material_request_sum_id');
     }
 
     public function approvedProcBy(): BelongsTo

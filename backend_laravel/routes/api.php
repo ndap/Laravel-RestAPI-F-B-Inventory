@@ -32,18 +32,14 @@ Route::get('/positions', [PositionController::class, 'index']);
 
 // Auth routes
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/profile', [AuthController::class, 'getProfile']);
-    Route::post('/profile/update', [AuthController::class, 'updateProfile']);
-
     // User data endpoint
     Route::get('/user', [UserController::class, 'getCurrentUser']);
 
     // Profile management
     Route::prefix('profile')->group(function () {
         Route::post('/update', [UserController::class, 'updateProfile']);
-        Route::post('/update-image', [AuthController::class, 'updateProfileImage']);
         Route::put('/change-password', [UserController::class, 'changePassword']);
-        Route::delete('/logout', [AuthController::class, 'logout']);
+        Route::delete('/logout', [UserController::class, 'logout']);
     });
 
     // User management (admin)
@@ -63,10 +59,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Position
     Route::prefix('positions')->group(function () {
-        Route::get('/', [PositionController::class, 'index']);
         Route::post('/add', [PositionController::class, 'store']);
         Route::get('/{id}', [PositionController::class, 'show']);
-        Route::put('/{id}/update', [PositionController::class, 'update']);
+        Route::post('/{id}/update', [PositionController::class, 'update']);
         Route::delete('/{id}/deactivate', [PositionController::class, 'deactivate']);
     });
 
@@ -87,7 +82,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{id}', [MaterialRequestSumController::class, 'show']);
         Route::put('/{id}/update', [MaterialRequestSumController::class, 'update']);
         Route::put('/{id}/approve-proc', [MaterialRequestSumController::class, 'approveProc']);
-        Route::put('/{id}/reject-proc', [MaterialRequestSumController::class, 'rejectProc']);
+        Route::put('/{id}/reject-proc', [MaterialRequestSumController::class, 'rejectedProc']);
         Route::delete('/{id}/delete', [MaterialRequestSumController::class, 'destroy']);
     });
 
@@ -123,7 +118,8 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::prefix('profile-image')->group(function () {
-        Route::post('/update', [ProfileImageController::class, 'updateProfileImage']);
-        Route::delete('/delete', [ProfileImageController::class, 'deleteProfileImage']);
+        Route::post('/update-image', [ProfileImageController::class, 'updateProfileImage']);
+        Route::delete('/delete-image', [ProfileImageController::class, 'deleteProfileImage']);
     });
+    
 });

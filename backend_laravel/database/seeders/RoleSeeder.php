@@ -43,6 +43,7 @@ class RoleSeeder extends Seeder
             'reject_direct_purchase_am',
             'reject_direct_purchase_scm',
             'reject_direct_purchase_acc',
+
         ];
 
         foreach ($actions as $action) {

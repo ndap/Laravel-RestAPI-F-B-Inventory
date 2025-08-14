@@ -20,6 +20,7 @@ class PositionRoleSeeder extends Seeder
         $userOutletPosition = Position::where('position_name', 'User Outlet')->first();
         $itHeadOfficePosition = Position::where('position_name', 'IT Head Office')->first();
         $accounting = Position::where('position_name', 'accounting')->first();
+        $procurementPosition = Position::where('position_name', 'Procurement')->first();
 
         // Get action-based roles
         $approveUserRole = Role::where('role_name', 'approve_user')->first();
@@ -43,13 +44,22 @@ class PositionRoleSeeder extends Seeder
         $editAreaRole = Role::where('role_name', 'edit_area')->first();
         $deleteAreaRole = Role::where('role_name', 'delete_area')->first();
         $createDirectPurchase = Role::where('role_name', 'create_direct_purchase')->first();
+        $createMaterialRequestSummarizeRole = Role::where('role_name', 'create_material_request_summarize')->first();
+        $editMaterialRequestSummarizeRole = Role::where('role_name', 'edit_material_request_summarize')->first();
+        $deleteMaterialRequestSummarizeRole = Role::where('role_name', 'delete_material_request_summarize')->first();
+        $approvedProcMaterialRequestSummarizeRole = Role::where('role_name', 'approved_proc_material_request_summarize')->first();
+        $rejectedProcMaterialRequestSummarizeRole = Role::where('role_name', 'rejected_proc_material_request_summarize')->first();
 
         // Area Manager permissions - can approve users and manage material requests
         $areaManagerPermissions = [
-            $approveUserRole,
-            $rejectUserRole,
+            $createMaterialRequestRole,
+            $editMaterialRequestRole,
+            $deleteMaterialRequestRole,
             $approvedAmMaterialRequestRole,
             $rejectedAmMaterialRequestRole,
+            $createMaterialRequestSummarizeRole,
+            $editMaterialRequestSummarizeRole,
+            $deleteMaterialRequestSummarizeRole,
         ];
 
         if ($areaManagerPosition) {
@@ -68,6 +78,7 @@ class PositionRoleSeeder extends Seeder
         $userOutletPermissions = [
             $createMaterialRequestRole,
             $editMaterialRequestRole,
+            $deleteMaterialRequestRole
         ];
 
         if ($userOutletPosition) {
@@ -104,6 +115,11 @@ class PositionRoleSeeder extends Seeder
             $createAreaRole,
             $editAreaRole,
             $deleteAreaRole,
+            $createMaterialRequestSummarizeRole,
+            $editMaterialRequestSummarizeRole,
+            $deleteMaterialRequestSummarizeRole,
+            $approvedProcMaterialRequestSummarizeRole,
+            $rejectedProcMaterialRequestSummarizeRole,
         ];
 
         if ($itHeadOfficePosition) {
@@ -111,6 +127,24 @@ class PositionRoleSeeder extends Seeder
                 if ($role) {
                     PositionRoleTrans::create([
                         'position_id' => $itHeadOfficePosition->position_id,
+                        'role_id' => $role->role_id,
+                        'is_allowed' => true
+                    ]);
+                }
+            }
+        }
+
+        // Procurement permissions - can approve users and manage material requests
+        $procurementPermissions = [
+            $approvedProcMaterialRequestSummarizeRole,
+            $rejectedProcMaterialRequestSummarizeRole
+        ];
+
+        if ($procurementPosition) {
+            foreach ($procurementPermissions as $role) {
+                if ($role) {
+                    PositionRoleTrans::create([
+                        'position_id' => $procurementPosition->position_id,
                         'role_id' => $role->role_id,
                         'is_allowed' => true
                     ]);
