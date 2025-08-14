@@ -57,10 +57,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Position
     Route::prefix('positions')->group(function () {
-        Route::get('/', [PositionController::class, 'index']);
         Route::post('/add', [PositionController::class, 'store']);
         Route::get('/{id}', [PositionController::class, 'show']);
-        Route::put('/{id}/update', [PositionController::class, 'update']);
+        Route::post('/{id}/update', [PositionController::class, 'update']);
         Route::delete('/{id}/deactivate', [PositionController::class, 'deactivate']);
     });
 
@@ -81,7 +80,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{id}', [MaterialRequestSumController::class, 'show']);
         Route::put('/{id}/update', [MaterialRequestSumController::class, 'update']);
         Route::put('/{id}/approve-proc', [MaterialRequestSumController::class, 'approveProc']);
-        Route::put('/{id}/reject-proc', [MaterialRequestSumController::class, 'rejectProc']);
+        Route::put('/{id}/reject-proc', [MaterialRequestSumController::class, 'rejectedProc']);
         Route::delete('/{id}/delete', [MaterialRequestSumController::class, 'destroy']);
     });
 
