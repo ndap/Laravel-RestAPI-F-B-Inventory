@@ -33,7 +33,7 @@ Route::get('/positions', [PositionController::class, 'index']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/profile', [AuthController::class, 'getProfile']);
     Route::post('/profile/update', [AuthController::class, 'updateProfile']);
-    
+
     // User data endpoint
     Route::get('/user', [UserController::class, 'getCurrentUser']);
 

@@ -130,6 +130,42 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Get current user profile
+     * 
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getProfile(Request $request)
+    {
+        try {
+            $user = $request->user();
+
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User not authenticated'
+                ], 401);
+            }
+
+            // Load user with all necessary relationships
+            $userWithRelations = User::with(['position', 'storeLocation', 'area'])
+                ->where('employee_id', $user->employee_id)
+                ->first();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Profile retrieved successfully',
+                'data' => new UserResource($userWithRelations)
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to get profile: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
     public function logout(Request $request)
     {
         try {

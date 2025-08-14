@@ -12,19 +12,93 @@ use Exception;
 
 class MaterialRequestController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         try {
-            $materialRequests = MaterialRequest::with([
+            $user = $request->user();
+
+            // Get the area_id from user's direct area_id or from store_location->area_id
+            $userAreaId = $user->area_id;
+
+            // If user doesn't have direct area_id, get it from store_location
+            if (!$userAreaId && $user->store_location_id) {
+                $userAreaId = $user->storeLocation->area_id ?? null;
+            }
+
+            // Check if user has area with area_name 'All' - if so, show all material requests
+            $userAreaName = null;
+            if ($userAreaId) {
+                $userAreaName = $user->area ? $user->area->area_name : null;
+            } elseif ($user->store_location_id && $user->storeLocation && $user->storeLocation->area) {
+                $userAreaName = $user->storeLocation->area->area_name;
+            }
+
+            // Start building the query
+            $query = MaterialRequest::with([
                 'materialRequestDetail.items.itemUoMTypeTrans.uom',
                 'materialRequestDetail.items.itemUoMTypeTrans.transactionType',
                 'createdBy',
                 'approvedAreaManagerBy',
                 'rejectedBy'
-            ])->get();
+            ]);
+
+            // If user doesn't have 'All' area, apply area filtering
+            if ($userAreaName !== 'All') {
+                $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
+                    $subQuery->where(function ($areaQuery) use ($userAreaId) {
+                        // Check if created_by user has direct area_id that matches
+                        $areaQuery->where('area_id', $userAreaId)
+                            // Or check if created_by user has store_location with matching area_id
+                            ->orWhereHas('storeLocation', function ($storeQuery) use ($userAreaId) {
+                                $storeQuery->where('area_id', $userAreaId);
+                            });
+                    });
+                });
+            }
+
+            // Apply search filter if provided
+            if ($request->has('search') && $request->search) {
+                $search = $request->search;
+                $query->where(function ($searchQuery) use ($search) {
+                    $searchQuery->where('material_request_id', 'like', '%' . $search . '%')
+                        ->orWhere('reason', 'like', '%' . $search . '%')
+                        ->orWhereHas('createdBy', function ($userQuery) use ($search) {
+                            $userQuery->where('full_name', 'like', '%' . $search . '%');
+                        });
+                });
+            }
+
+            // Apply date range filter if provided
+            if ($request->has('start_date') && $request->start_date) {
+                $query->where('requested_date', '>=', $request->start_date);
+            }
+
+            if ($request->has('end_date') && $request->end_date) {
+                $query->where('requested_date', '<=', $request->end_date);
+            }
+
+            // Apply status filter if provided
+            if ($request->has('status') && $request->status) {
+                $query->where('status', $request->status);
+            }
+
+            // Apply sorting
+            $sortBy = $request->get('sort_by', 'created_at');
+            $sortOrder = $request->get('sort_order', 'desc');
+            $query->orderBy($sortBy, $sortOrder);
+
+            // Apply pagination
+            $perPage = $request->get('per_page', 15);
+            $materialRequests = $query->paginate($perPage);
 
             return response()->json([
-                'data' => MaterialRequestResource::collection($materialRequests)
+                'data' => MaterialRequestResource::collection($materialRequests),
+                'pagination' => [
+                    'current_page' => $materialRequests->currentPage(),
+                    'last_page' => $materialRequests->lastPage(),
+                    'per_page' => $materialRequests->perPage(),
+                    'total' => $materialRequests->total(),
+                ]
             ]);
         } catch (Exception $e) {
             return response()->json([
