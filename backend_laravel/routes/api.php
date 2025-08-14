@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\api\DirectPurchaseController;
 use App\Models\Area;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -87,6 +88,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{id}/approve-proc', [MaterialRequestSumController::class, 'approveProc']);
         Route::put('/{id}/reject-proc', [MaterialRequestSumController::class, 'rejectProc']);
         Route::delete('/{id}/delete', [MaterialRequestSumController::class, 'destroy']);
+    });
+
+    Route::prefix('direct-purchase')->group(function(){
+        Route::post('/add', [DirectPurchaseController::class, 'store']);
     });
 
     Route::prefix('areas')->group(function () {

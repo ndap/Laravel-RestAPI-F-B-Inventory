@@ -1,0 +1,229 @@
+<?php
+
+namespace App\Http\Controllers\api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\DirectPurchaseResource;
+use App\Models\Attachment;
+use App\Models\DirAttachTrans;
+use App\Models\DirectPurchase;
+use App\Models\DirectPurchaseDetail;
+use Illuminate\Http\Request;
+
+class DirectPurchaseController extends Controller
+{
+    public function store(Request $request)
+    {
+        $user = $request->user();
+        if (!$user->canAction('create_direct_purchase')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $validated = $request->validate([
+            'purchase_store_name' => 'required|string',
+            'expense_id' => 'required|exists:expenses,expense_id',
+            'details' => 'required|array|min:1',
+            'details.*.item_id' => 'required|exists:items,item_id',
+            'details.*.quantity' => 'required|integer|min:1',
+            'details.*.item_price' => 'required|numeric|min:0',
+            'notes' => 'nullable|string',
+            'attachment_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120'
+        ]);
+
+        \DB::beginTransaction();
+        try {
+            $store_id = $user->store_location_id;
+            $purchase_date = now();
+
+            $directPurchase = DirectPurchase::create([
+                'purchase_date' => $purchase_date,
+                'purchase_store_name' => $request->purchase_store_name,
+                'expense_id' => $request->expense_id,
+                'store_id' => $store_id,
+                'created_by_id' => $user->employee_id,
+                'notes' => $request->notes,
+                'status' => 'pending',
+                'isInterface' => false,
+            ]);
+
+            $total = 0;
+            foreach ($request->details as $detail) {
+                $item_total_price = $detail['quantity'] * $detail['item_price'];
+                DirectPurchaseDetail::create([
+                    'direct_purchase_id' => $directPurchase->direct_purchase_id,
+                    'item_id' => $detail['item_id'],
+                    'quantity' => $detail['quantity'],
+                    'item_price' => $detail['item_price'],
+                    'item_total_price' => $item_total_price,
+                ]);
+                $total += $item_total_price;
+            }
+
+            $directPurchase->total_dir_purch = $total;
+            $directPurchase->save();
+
+            // Handle attachment upload
+            if ($request->hasFile('attachment_file')) {
+                $file = $request->file('attachment_file');
+                $ext = $file->getClientOriginalExtension();
+                $filename = 'direct_purchase_' . $directPurchase->direct_purchase_id . '_' . time() . '.' . $ext;
+                $path = $file->storeAs('direct-purchase', $filename, 'public');
+                $url = url('storage/' . $path);
+
+                $attachment = Attachment::create([
+                    'attachment_name' => $filename,
+                    'attachment_path' => $path,
+                    'attachment_url' => $url,
+                ]);
+
+                DirAttachTrans::create([
+                    'direct_purchase_id' => $directPurchase->direct_purchase_id,
+                    'attachment_id' => $attachment->attachment_id
+                ]);
+            }
+
+            \DB::commit();
+            return response()->json([
+                'message' => 'Direct purchase created',
+                'data' => new DirectPurchaseResource($directPurchase->fresh([
+                    'directPurchaseDetail', 'dirAttachTrans.attachment', 'expense', 'storeLocation', 'createdBy'
+                ]))
+            ]);
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            return response()->json(['message' => 'Failed', 'error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function approveAM(Request $request, $id)
+    {
+        $user = $request->user();
+        if (!$user->canAction('approve_direct_purchase_am')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+        $directPurchase = DirectPurchase::findOrFail($id);
+
+        if ($directPurchase->status !== 'pending') {
+            return response()->json(['message' => 'Not allowed'], 400);
+        }
+
+        $directPurchase->update([
+            'status' => 'approved_am',
+            'approved_am_by_id' => $user->employee_id,
+            'approved_am_at' => now(),
+            'rejected_by_id' => null,
+            'rejected_at' => null,
+        ]);
+
+        return response()->json([
+            'message' => 'Approved by Area Manager',
+            'data' => new DirectPurchaseResource($directPurchase->fresh())
+        ]);
+    }
+
+    public function approveSCM(Request $request, $id)
+    {
+        $user = $request->user();
+        if (!$user->canAction('approve_direct_purchase_scm')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+        $directPurchase = DirectPurchase::findOrFail($id);
+
+        if ($directPurchase->status !== 'approved_am') {
+            return response()->json(['message' => 'Not allowed'], 400);
+        }
+
+        $directPurchase->update([
+            'status' => 'approved_scm',
+            'approved_scm_by_id' => $user->employee_id,
+            'approved_scm_at' => now(),
+            'rejected_by_id' => null,
+            'rejected_at' => null,
+        ]);
+
+        return response()->json([
+            'message' => 'Approved by SCM',
+            'data' => new DirectPurchaseResource($directPurchase->fresh())
+        ]);
+    }
+
+    public function approveACC(Request $request, $id)
+    {
+        $user = $request->user();
+        if (!$user->canAction('approve_direct_purchase_acc')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+        $directPurchase = DirectPurchase::findOrFail($id);
+
+        if ($directPurchase->status !== 'approved_scm') {
+            return response()->json(['message' => 'Not allowed'], 400);
+        }
+
+        $directPurchase->update([
+            'status' => 'approved_acc',
+            'approved_acc_by_id' => $user->employee_id,
+            'approved_acc_at' => now(),
+            'rejected_by_id' => null,
+            'rejected_at' => null,
+        ]);
+
+        return response()->json([
+            'message' => 'Approved by ACC',
+            'data' => new DirectPurchaseResource($directPurchase->fresh())
+        ]);
+    }
+
+    public function approveFinal(Request $request, $id)
+    {
+        $user = $request->user();
+        if (!$user->canAction('approve_direct_purchase_final')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+        $directPurchase = DirectPurchase::findOrFail($id);
+
+        if ($directPurchase->status !== 'approved_acc') {
+            return response()->json(['message' => 'Not allowed'], 400);
+        }
+
+        $directPurchase->update([
+            'status' => 'approved',
+            'isInterface' => true,
+            'rejected_by_id' => null,
+            'rejected_at' => null,
+        ]);
+
+        return response()->json([
+            'message' => 'Direct purchase fully approved',
+            'data' => new DirectPurchaseResource($directPurchase->fresh())
+        ]);
+    }
+
+    public function reject(Request $request, $id)
+    {
+        $user = $request->user();
+        if (
+            !$user->canAction('reject_direct_purchase_am') &&
+            !$user->canAction('reject_direct_purchase_scm') &&
+            !$user->canAction('reject_direct_purchase_acc')
+        ) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+        $directPurchase = DirectPurchase::findOrFail($id);
+
+        // Hanya bisa reject jika status belum approved final
+        if (in_array($directPurchase->status, ['approved'])) {
+            return response()->json(['message' => 'Not allowed'], 400);
+        }
+
+        $directPurchase->update([
+            'status' => 'reject',
+            'rejected_by_id' => $user->employee_id,
+            'rejected_at' => now(),
+        ]);
+
+        return response()->json([
+            'message' => 'Direct purchase rejected',
+            'data' => new DirectPurchaseResource($directPurchase->fresh())
+        ]);
+    }
+}

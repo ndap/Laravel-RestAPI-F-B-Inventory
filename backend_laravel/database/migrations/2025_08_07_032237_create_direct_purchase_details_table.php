@@ -16,8 +16,8 @@ return new class extends Migration
             $table->string('direct_purchase_id');
             $table->string('item_id');
             $table->integer('quantity');
-            $table->decimal('item_price');
-            $table->decimal('item_total_price');
+            $table->decimal('item_price', 18, 2);
+            $table->decimal('item_total_price', 18,2);
             $table->timestamps();
 
             $table->foreign('direct_purchase_id')->references('direct_purchase_id')->on('direct_purchases');
