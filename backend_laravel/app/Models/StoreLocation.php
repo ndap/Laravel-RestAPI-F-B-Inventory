@@ -37,6 +37,11 @@ class StoreLocation extends Model
         return $this->belongsTo(Area::class, 'area_id', 'area_id');
     }
 
+    public function stockOpname()
+    {
+        return $this->hasOne(StockOpname::class, 'store_location_by_id', 'store_location_id');
+    }
+
     protected static function boot()
     {
         parent::boot();

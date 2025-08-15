@@ -150,34 +150,4 @@ class UserController extends Controller
             'data' => new UserResource($user)
         ]);
     }
-
-    /**
-     * Logout user and revoke all tokens
-     */
-    public function logout(Request $request)
-    {
-        try {
-            $user = $request->user();
-            
-            if ($user) {
-                // Revoke all tokens for the user
-                $user->tokens()->delete();
-                
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Logged out successfully'
-                ]);
-            }
-            
-            return response()->json([
-                'success' => false,
-                'message' => 'User not authenticated'
-            ], 401);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to logout: ' . $e->getMessage()
-            ], 500);
-        }
-    }
 }

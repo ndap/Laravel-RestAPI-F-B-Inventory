@@ -29,6 +29,11 @@ class Item extends Model
         return $this->hasOne(MaterialRequestDetail::class, 'item_id', 'item_id');
     }
 
+    public function stockOpnameDetail()
+    {
+        return $this->hasOne(StockOpnameDetail::class, 'item_id', 'item_id');
+    }
+
     protected static function boot()
     {
         parent::boot();
