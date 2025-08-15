@@ -11,13 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('positions', function (Blueprint $table) {
-            $table->id();
-            $table->string('position_name');
+        Schema::create('items', function (Blueprint $table) {
+            $table->string('item_id')->primary()->unique();
+            $table->string('item_name');
             $table->boolean('isActive');
-            $table->string('created_by_user');
             $table->timestamp('created_at');
-            $table->string('updated_by_user')->nullable();
             $table->timestamp('updated_at')->nullable();
         });
     }
@@ -27,6 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('positions');
+        Schema::dropIfExists('items');
     }
 };

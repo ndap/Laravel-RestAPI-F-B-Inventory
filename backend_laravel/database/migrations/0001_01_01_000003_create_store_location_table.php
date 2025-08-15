@@ -12,13 +12,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('store_location', function (Blueprint $table) {
-            $table->id()->primary();
-            $table->unsignedBigInteger('area_id');
+            $table->string('store_location_id')->primary()->unique();
+            $table->string('area_id');
             $table->string('store_name');
             $table->string('store_address');
+            $table->boolean('isActive')->default(true);
             $table->timestamps();
 
-            $table->foreign('area_id')->references('id')->on('area');
+            $table->foreign('area_id')->references('area_id')->on('area');
         });
     }
 

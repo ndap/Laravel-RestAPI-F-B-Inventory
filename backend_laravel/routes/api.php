@@ -1,8 +1,124 @@
 <?php
 
+use App\Http\Controllers\api\AttachmentController;
+use App\Http\Controllers\api\DirectPurchaseController;
+use App\Models\Area;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\api\AreaController;
+use App\Http\Controllers\api\AuthController;
+use App\Http\Controllers\api\RoleController;
+use App\Http\Controllers\api\UserController;
+use App\Http\Controllers\api\SeederController;
+use App\Http\Controllers\api\PositionController;
+use App\Http\Controllers\api\ProfileImageController;
+use App\Http\Controllers\api\PasswordResetController;
+use App\Http\Controllers\api\StoreLocationController;
+use App\Http\Controllers\Api\MaterialRequestController;
+use App\Http\Controllers\api\MaterialRequestSumController;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::get('/users', [UserController::class, 'getUser']);
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+Route::get('/seeder', [SeederController::class, 'index']);
+Route::post('/forgot-password', [PasswordResetController::class, 'forgotPassword']);
+Route::post('/verify-token', [PasswordResetController::class, 'verifyToken']); // TAMBAHKAN BARIS INI
+Route::post('/reset-password', [PasswordResetController::class, 'resetPassword']);
+
+// Public endpoints for dropdown data
+Route::get('/areas', [AreaController::class, 'index']);
+Route::get('/store-locations', [StoreLocationController::class, 'index']);
+Route::get('/positions', [PositionController::class, 'index']);
+
+// Auth routes
+Route::middleware('auth:sanctum')->group(function () {
+    // User data endpoint
+    Route::get('/user', [UserController::class, 'getCurrentUser']);
+
+    // Profile management
+    Route::prefix('profile')->group(function () {
+        Route::post('/update', [UserController::class, 'updateProfile']);
+        Route::put('/change-password', [UserController::class, 'changePassword']);
+        Route::delete('/logout', [AuthController::class, 'logout']);
+    });
+
+    // User management (admin)
+    Route::prefix('users')->group(function () {
+        Route::get('/{employee_id}', [UserController::class, 'show']);
+        Route::put('/{employee_id}/approve-user', [UserController::class, 'approveUser']);
+    });
+
+    // Role
+    Route::prefix('role')->group(function () {
+        Route::get('/', [RoleController::class, 'index']);
+        Route::post('/add', [RoleController::class, 'store']);
+        Route::get('/{id}', [RoleController::class, 'show']);
+        Route::put('/{id}/update', [RoleController::class, 'update']);
+        Route::delete('/{id}/delete', [RoleController::class, 'destroy']);
+    });
+
+    // Position
+    Route::prefix('positions')->group(function () {
+        Route::post('/add', [PositionController::class, 'store']);
+        Route::get('/{id}', [PositionController::class, 'show']);
+        Route::post('/{id}/update', [PositionController::class, 'update']);
+        Route::delete('/{id}/deactivate', [PositionController::class, 'deactivate']);
+    });
+
+    //material request
+    Route::prefix('material-requests')->group(function () {
+        Route::get('/', [MaterialRequestController::class, 'index']);
+        Route::post('/add', [MaterialRequestController::class, 'store']);
+        Route::get('/{id}', [MaterialRequestController::class, 'show']);
+        Route::put('/{id}/update', [MaterialRequestController::class, 'update']);
+        Route::delete('/{id}/delete', [MaterialRequestController::class, 'destroy']);
+        Route::put('/{id}/approve-area-manager', [MaterialRequestController::class, 'approveAreaManager']);
+        Route::put('/{id}/reject', [MaterialRequestController::class, 'reject']);
+    });
+
+    Route::prefix('material-request-sum')->group(function () {
+        Route::get('/', [MaterialRequestSumController::class, 'index']);
+        Route::post('/add', [MaterialRequestSumController::class, 'store']);
+        Route::get('/{id}', [MaterialRequestSumController::class, 'show']);
+        Route::put('/{id}/update', [MaterialRequestSumController::class, 'update']);
+        Route::put('/{id}/approve-proc', [MaterialRequestSumController::class, 'approveProc']);
+        Route::put('/{id}/reject-proc', [MaterialRequestSumController::class, 'rejectedProc']);
+        Route::delete('/{id}/delete', [MaterialRequestSumController::class, 'destroy']);
+    });
+
+    // Direct Purchase CRUD & Approval
+    Route::prefix('direct-purchases')->group(function () {
+        Route::post('/', [DirectPurchaseController::class, 'store']);
+        Route::get('/', [DirectPurchaseController::class, 'index']);
+        Route::get('/{id}', [DirectPurchaseController::class, 'show']);
+        Route::put('/{id}', [DirectPurchaseController::class, 'update']);
+        Route::delete('/{id}', [DirectPurchaseController::class, 'destroy']);
+
+        Route::post('/{id}/approve-am', [DirectPurchaseController::class, 'approveAM']);
+        Route::post('/{id}/approve-scm', [DirectPurchaseController::class, 'approveSCM']);
+        Route::post('/{id}/approve-acc', [DirectPurchaseController::class, 'approveACC']);
+        Route::post('/{id}/approve-final', [DirectPurchaseController::class, 'approveFinal']);
+        Route::post('/{id}/reject', [DirectPurchaseController::class, 'reject']);
+    });
+
+    Route::get('/attachments', [AttachmentController::class, 'index']);
+    Route::get('/attachments/{attachment_id}', [AttachmentController::class, 'show']);
+
+    Route::prefix('areas')->group(function () {
+        Route::post('/add', [AreaController::class, 'store']);
+        Route::get('/{id}', [AreaController::class, 'show']);
+        Route::put('/{id}/update', [AreaController::class, 'update']);
+    });
+
+    Route::prefix('store-locations')->group(function () {
+        Route::post('/add', [StoreLocationController::class, 'store']);
+        Route::get('/{id}', [StoreLocationController::class, 'show']);
+        Route::put('/{id}/update', [StoreLocationController::class, 'update']);
+        Route::put('/{id}/deactivate', [StoreLocationController::class, 'deactivate']);
+    });
+
+    Route::prefix('profile-image')->group(function () {
+        Route::post('/update-image', [ProfileImageController::class, 'updateProfileImage']);
+        Route::delete('/delete-image', [ProfileImageController::class, 'deleteProfileImage']);
+    });
+});

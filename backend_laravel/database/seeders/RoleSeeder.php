@@ -1,0 +1,53 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use App\Models\Role;
+
+class RoleSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $actions = [
+            'approve_user',
+            'reject_user',
+            'create_material_request',
+            'edit_material_request',
+            'delete_material_request',
+            'approved_am_material_request',
+            'rejected_am_material_request',
+            'create_position',
+            'edit_position',
+            'delete_position',
+            'create_store_location',
+            'edit_store_location',
+            'delete_store_location',
+            'deactivate_store_location',
+            'create_role',
+            'edit_role',
+            'delete_role',
+            'create_area',
+            'edit_area',
+            'delete_area',
+            'create_material_request_summarize',
+            'edit_material_request_summarize',
+            'delete_material_request_summarize',
+            'approved_proc_material_request_summarize',
+            'rejected_proc_material_request_summarize',
+            'create_direct_purchase',
+            'approve_direct_purchase_am',
+            'approve_direct_purchase_scm',
+            'approve_direct_purchase_acc',
+            'approve_direct_purchase_final',
+            'reject_direct_purchase_am',
+            'reject_direct_purchase_scm',
+            'reject_direct_purchase_acc',
+
+        ];
+
+        foreach ($actions as $action) {
+            Role::firstOrCreate(['role_name' => $action]);
+        }
+    }
+}

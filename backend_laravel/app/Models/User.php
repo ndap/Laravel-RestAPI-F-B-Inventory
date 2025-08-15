@@ -9,17 +9,23 @@ use Illuminate\Notifications\Notifiable;
 use App\Models\Area;
 use App\Models\StoreLocation;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasApiTokens;
 
     /**
      * The attributes that are mass assignable.
      *
      * @var list<string>
      */
+    protected $primaryKey = 'employee_id';
+    public $incrementing = false;
+    protected $keyType = 'string';
+    public $timestamps = false;
+
     protected $fillable = [
         'full_name',
         'employee_id',
@@ -39,17 +45,33 @@ class User extends Authenticatable
 
     public function area()
     {
-        return $this->belongsTo(Area::class);
+        return $this->belongsTo(Area::class, 'area_id', 'area_id');
     }
 
     public function storeLocation()
     {
-        return $this->belongsTo(StoreLocation::class);
+        return $this->belongsTo(StoreLocation::class, 'store_location_id', 'store_location_id');
     }
 
     public function position(): BelongsTo
     {
-        return $this->belongsTo(Position::class, 'position_id');
+        return $this->belongsTo(Position::class, 'position_id', 'position_id');
+    }
+
+    public function userApprover()
+    {
+        return $this->belongsTo(User::class, 'approved_id', 'employee_id');
+    }
+
+    public function canAction($actionName)
+    {
+        if (!$this->position) return false;
+
+        return $this->position
+            ->actions()
+            ->where('roles.role_name', $actionName)
+            ->wherePivot('is_allowed', true)
+            ->exists();
     }
 
     /**
@@ -73,5 +95,15 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $model->created_at = now();
+            $model->updated_at = null;
+        });
     }
 }

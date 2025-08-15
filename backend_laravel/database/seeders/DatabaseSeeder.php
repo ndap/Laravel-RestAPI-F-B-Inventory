@@ -15,9 +15,21 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // User::factory()->create([
+        //     'name' => 'Test User',
+        //     'email' => 'test@example.com',
+        // ]);
+        $this->call([
+            ExpenseSeeder::class,
+            AreaSeeder::class,
+            StoreLocationSeeder::class,
+            RoleSeeder::class,
+            PositionSeeder::class,
+            PositionRoleSeeder::class,
+            ApproverUserSeeder::class,
+            UoMSeeder::class,             // First
+            TransactionTypeSeeder::class,  // Second
+            ItemSeeder::class,
         ]);
     }
 }

@@ -12,32 +12,33 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id()->primary();
+            $table->string('employee_id')->primary()->unique();
             $table->string('full_name');
-            $table->string('employee_id')->unique();
             $table->string('email')->unique();
             $table->string('password');
             $table->string('phone')->nullable();
-            $table->string('photo_profile');
+            $table->string('photo_profile')->nullable();
             $table->timestamp('created_at')->nullable();
             $table->string('approved_id')->nullable();
             $table->timestamp('approved_at')->nullable();
             $table->timestamp('updated_at')->nullable();
-            $table->unsignedBigInteger('position_id');
-            $table->unsignedBigInteger('store_location_id')->nullable();
-            $table->unsignedBigInteger('area_id')->nullable();
+            $table->string('position_id')->default('PST-001');
+            $table->string('store_location_id')->nullable();
+            $table->string('area_id')->nullable();
             $table->boolean('isActive')->default(false);
 
-            $table->foreign('area_id')->references('id')->on('area');
-            $table->foreign('store_location_id')->references('id')->on('store_location');
-            $table->foreign('position_id')->references('id')->on('positions');
-            $table->foreign('approved_id')->references('id')->on('users');
+            $table->foreign('area_id')->references('area_id')->on('area');
+            $table->foreign('store_location_id')->references('store_location_id')->on('store_location');
+            $table->foreign('position_id')->references('position_id')->on('positions');
+            // $table->foreign('approved_id')->references('employee_id')->on('users');
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
-            $table->string('email')->primary();
+            $table->id();
+            $table->string('email');
             $table->string('token');
-            $table->timestamp('created_at')->nullable();
+            $table->timestamp('expires_at');
+            $table->boolean('is_used')->default(false);
         });
 
         Schema::create('sessions', function (Blueprint $table) {
