@@ -17,14 +17,14 @@ class PositionController extends Controller
     {
         $user = $request->user();
         $positions = Position::all();
-        
+
         // Check if user has permission to manage outlet and position access
-        $canManageOutletPosition = $user ? $user->canAction('manage_outlet_position_access') : false;
-        
+        // $canManageOutletPosition = $user ? $user->canAction('manage_outlet_position_access') : false;
+
         return response()->json([
             'data' => PositionResource::collection($positions),
-            'can_manage_outlet_position' => $canManageOutletPosition,
-            'position_disabled' => !$canManageOutletPosition
+            // 'can_manage_outlet_position' => $canManageOutletPosition,
+            // 'position_disabled' => !$canManageOutletPosition
         ]);
     }
 
@@ -35,11 +35,11 @@ class PositionController extends Controller
         if (!$user->canAction('create_position')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
-        
+
         // Additional check for position management permission
-        if (!$user->canAction('manage_outlet_position_access')) {
-            return response()->json(['message' => 'Unauthorized - Only IT Head Office can manage positions'], 403);
-        }
+        // if (!$user->canAction('manage_outlet_position_access')) {
+        //     return response()->json(['message' => 'Unauthorized - Only IT Head Office can manage positions'], 403);
+        // }
 
 
         $request->validate([
@@ -102,6 +102,9 @@ class PositionController extends Controller
 
         $position = Position::findOrFail($position_id);
         $user = $request->user();
+        if (!$user->canAction('edit_position')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
 
         if ($request->has('position_name')) {
             $position->position_name = $request->position_name;
@@ -133,8 +136,13 @@ class PositionController extends Controller
     }
 
     // Delete position
-    public function destroy($position_id)
+    public function destroy(Request $request, $position_id)
     {
+        $user = $request->user();
+        if (!$user->canAction('delete_position')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         $position = Position::findOrFail($position_id);
 
         // Hapus relasi role
@@ -160,6 +168,10 @@ class PositionController extends Controller
     public function deactivate(Request $request, $position_id)
     {
         $user = $request->user();
+        if (!$user->canAction('deactivate_position')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         $position = Position::findOrFail($position_id);
 
 

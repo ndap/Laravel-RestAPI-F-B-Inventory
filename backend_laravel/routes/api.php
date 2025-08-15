@@ -39,7 +39,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('profile')->group(function () {
         Route::post('/update', [UserController::class, 'updateProfile']);
         Route::put('/change-password', [UserController::class, 'changePassword']);
-        Route::delete('/logout', [UserController::class, 'logout']);
+        Route::delete('/logout', [AuthController::class, 'logout']);
     });
 
     // User management (admin)
@@ -102,7 +102,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::get('/attachments', [AttachmentController::class, 'index']);
-    Route::get('/attachments/{attachment_id}', [AttachmentController::class, 'show']);    
+    Route::get('/attachments/{attachment_id}', [AttachmentController::class, 'show']);
 
     Route::prefix('areas')->group(function () {
         Route::post('/add', [AreaController::class, 'store']);
@@ -121,5 +121,4 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/update-image', [ProfileImageController::class, 'updateProfileImage']);
         Route::delete('/delete-image', [ProfileImageController::class, 'deleteProfileImage']);
     });
-    
 });
