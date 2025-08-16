@@ -50,10 +50,15 @@ class ProfileImageController extends Controller
             
             $user->update(['photo_profile' => $path]);
 
+            // Load user with relationships
+            $userWithRelations = User::with(['position', 'storeLocation', 'area'])
+                                   ->where('employee_id', $user->employee_id)
+                                   ->first();
+
             return response()->json([
                 'success' => true,
                 'message' => 'Profile image updated successfully',
-                'data' => new UserResource($user->fresh())
+                'data' => new UserResource($userWithRelations)
             ]);
         } catch (\Exception $e) {
             Log::error('Profile image update failed: ' . $e->getMessage());
@@ -80,10 +85,15 @@ class ProfileImageController extends Controller
                     Storage::disk('public')->delete($user->photo_profile);
                     $user->update(['photo_profile' => null]);
                     
+                    // Load user with relationships
+                    $userWithRelations = User::with(['position', 'storeLocation', 'area'])
+                                           ->where('employee_id', $user->employee_id)
+                                           ->first();
+                    
                     return response()->json([
                         'success' => true,
                         'message' => 'Profile image deleted successfully',
-                        'data' => new UserResource($user->fresh())
+                        'data' => new UserResource($userWithRelations)
                     ]);
                 } catch (\Exception $e) {
                     Log::error('Failed to delete profile image: ' . $e->getMessage());
