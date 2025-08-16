@@ -30,6 +30,11 @@ class UserController extends Controller
             ], 401);
         }
 
+        // Load the user with relationships
+        $user = User::with(['position', 'storeLocation', 'area'])
+                   ->where('employee_id', $user->employee_id)
+                   ->first();
+
         return response()->json([
             'success' => true,
             'message' => 'User data retrieved successfully',
@@ -43,7 +48,9 @@ class UserController extends Controller
     public function show($employee_id)
     {
         try {
-            $user = User::where('employee_id', $employee_id)->first();
+            $user = User::with(['position', 'storeLocation', 'area'])
+                       ->where('employee_id', $employee_id)
+                       ->first();
 
             if (!$user) {
                 return response()->json([
