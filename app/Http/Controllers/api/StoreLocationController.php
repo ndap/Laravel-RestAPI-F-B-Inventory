@@ -10,10 +10,66 @@ use Illuminate\Http\Request;
 
 class StoreLocationController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $storeLocations = StoreLocation::with('area')->get();
-        return StoreLocationResource::collection($storeLocations);
+        $query = StoreLocation::with('area');
+
+        // Search functionality
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('store_location_id', 'like', '%' . $search . '%')
+                    ->orWhere('store_name', 'like', '%' . $search . '%')
+                    ->orWhere('store_address', 'like', '%' . $search . '%')
+                    ->orWhereHas('area', function ($areaQuery) use ($search) {
+                        $areaQuery->where('area_name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        // Filter by store_location_id
+        if ($request->has('store_location_id') && $request->store_location_id) {
+            $query->where('store_location_id', $request->store_location_id);
+        }
+
+        // Filter by store_name
+        if ($request->has('store_name') && $request->store_name) {
+            $query->where('store_name', 'like', '%' . $request->store_name . '%');
+        }
+
+        // Filter by store_address
+        if ($request->has('store_address') && $request->store_address) {
+            $query->where('store_address', 'like', '%' . $request->store_address . '%');
+        }
+
+        // Filter by area_id
+        if ($request->has('area_id') && $request->area_id) {
+            $query->where('area_id', $request->area_id);
+        }
+
+        // Filter by isActive status
+        if ($request->has('isActive') && $request->isActive !== '') {
+            $query->where('isActive', $request->isActive);
+        }
+
+        // Sorting
+        $sortBy = $request->get('sort_by', 'store_name');
+        $sortOrder = $request->get('sort_order', 'asc');
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Pagination
+        $perPage = $request->get('per_page', 15);
+        $storeLocations = $query->paginate($perPage);
+
+        return response()->json([
+            'data' => StoreLocationResource::collection($storeLocations),
+            'pagination' => [
+                'current_page' => $storeLocations->currentPage(),
+                'last_page' => $storeLocations->lastPage(),
+                'per_page' => $storeLocations->perPage(),
+                'total' => $storeLocations->total(),
+            ]
+        ]);
     }
 
     public function store(Request $request)
@@ -62,7 +118,7 @@ class StoreLocationController extends Controller
         if (!$user->canAction('edit_store_location')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
-        
+
         $request->validate([
             'area_id' => 'required|string',
             'store_name' => 'required|string',

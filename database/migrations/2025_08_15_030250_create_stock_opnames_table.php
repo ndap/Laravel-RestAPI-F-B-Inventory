@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('store_location_by_id');
             $table->string('counted_by_id');
             $table->string('prepared_by_id');
-            $table->string('status');
+            $table->string('status')->default('on going');
             $table->string('created_by_id');
             $table->timestamp('created_at');
             $table->timestamp('updated_at')->nullable();

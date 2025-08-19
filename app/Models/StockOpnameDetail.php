@@ -9,6 +9,7 @@ class StockOpnameDetail extends Model
     protected $primaryKey = 'stock_opname_detail_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
 
     protected $fillable = [
         'stock_opname_detail_id',

@@ -13,18 +13,98 @@ use Illuminate\Support\Facades\DB;
 
 class MaterialRequestSumController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         try {
-            $materialSum = MaterialRequestSummarize::with([
+            $query = MaterialRequestSummarize::with([
                 'materialRequestSumTrans.materialRequest',
                 'approvedProcBy',
                 'rejectedProcBy',
                 'createdBy'
-            ])->get();
+            ]);
+
+            // Search functionality
+            if ($request->has('search') && $request->search) {
+                $search = $request->search;
+                $query->where(function ($searchQuery) use ($search) {
+                    $searchQuery->where('material_request_sum_id', 'like', '%' . $search . '%')
+                        ->orWhere('rejected_remarks', 'like', '%' . $search . '%')
+                        ->orWhereHas('createdBy', function ($userQuery) use ($search) {
+                            $userQuery->where('full_name', 'like', '%' . $search . '%');
+                        })
+                        ->orWhereHas('approvedProcBy', function ($userQuery) use ($search) {
+                            $userQuery->where('full_name', 'like', '%' . $search . '%');
+                        })
+                        ->orWhereHas('rejectedProcBy', function ($userQuery) use ($search) {
+                            $userQuery->where('full_name', 'like', '%' . $search . '%');
+                        });
+                });
+            }
+
+            // Filter by status
+            if ($request->has('status') && $request->status) {
+                $query->where('status', $request->status);
+            }
+
+            // Filter by created date range
+            if ($request->has('start_date') && $request->start_date) {
+                $query->where('created_at', '>=', $request->start_date);
+            }
+
+            if ($request->has('end_date') && $request->end_date) {
+                $query->where('created_at', '<=', $request->end_date);
+            }
+
+            // Filter by created by
+            if ($request->has('created_by_id') && $request->created_by_id) {
+                $query->where('created_by_id', $request->created_by_id);
+            }
+
+            // Filter by approved by
+            if ($request->has('approved_proc_by_id') && $request->approved_proc_by_id) {
+                $query->where('approved_proc_by_id', $request->approved_proc_by_id);
+            }
+
+            // Filter by rejected by
+            if ($request->has('rejected_proc_by_id') && $request->rejected_proc_by_id) {
+                $query->where('rejected_proc_by_id', $request->rejected_proc_by_id);
+            }
+
+            // Filter by approval date range
+            if ($request->has('approved_start_date') && $request->approved_start_date) {
+                $query->where('approved_proc_at', '>=', $request->approved_start_date);
+            }
+
+            if ($request->has('approved_end_date') && $request->approved_end_date) {
+                $query->where('approved_proc_at', '<=', $request->approved_end_date);
+            }
+
+            // Filter by rejection date range
+            if ($request->has('rejected_start_date') && $request->rejected_start_date) {
+                $query->where('rejected_proc_at', '>=', $request->rejected_start_date);
+            }
+
+            if ($request->has('rejected_end_date') && $request->rejected_end_date) {
+                $query->where('rejected_proc_at', '<=', $request->rejected_end_date);
+            }
+
+            // Sorting
+            $sortBy = $request->get('sort_by', 'created_at');
+            $sortOrder = $request->get('sort_order', 'desc');
+            $query->orderBy($sortBy, $sortOrder);
+
+            // Pagination
+            $perPage = $request->get('per_page', 15);
+            $materialSum = $query->paginate($perPage);
 
             return response()->json([
-                'data' => MaterialRequestSumResource::collection($materialSum)
+                'data' => MaterialRequestSumResource::collection($materialSum),
+                'pagination' => [
+                    'current_page' => $materialSum->currentPage(),
+                    'last_page' => $materialSum->lastPage(),
+                    'per_page' => $materialSum->perPage(),
+                    'total' => $materialSum->total(),
+                ]
             ]);
         } catch (\Exception $e) {
             return response()->json([

@@ -9,10 +9,47 @@ use Illuminate\Http\Request;
 
 class AreaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $areas = Area::all();
-        return AreaResource::collection($areas);
+        $query = Area::query();
+
+        // Search functionality
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('area_id', 'like', '%' . $search . '%')
+                    ->orWhere('area_name', 'like', '%' . $search . '%');
+            });
+        }
+
+        // Filter by area_id
+        if ($request->has('area_id') && $request->area_id) {
+            $query->where('area_id', $request->area_id);
+        }
+
+        // Filter by area_name
+        if ($request->has('area_name') && $request->area_name) {
+            $query->where('area_name', 'like', '%' . $request->area_name . '%');
+        }
+
+        // Sorting
+        $sortBy = $request->get('sort_by', 'area_name');
+        $sortOrder = $request->get('sort_order', 'asc');
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Pagination
+        $perPage = $request->get('per_page', 15);
+        $areas = $query->paginate($perPage);
+
+        return response()->json([
+            'data' => AreaResource::collection($areas),
+            'pagination' => [
+                'current_page' => $areas->currentPage(),
+                'last_page' => $areas->lastPage(),
+                'per_page' => $areas->perPage(),
+                'total' => $areas->total(),
+            ]
+        ]);
     }
 
     public function store(Request $request)
