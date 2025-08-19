@@ -27,4 +27,26 @@ class TransferOutDetail extends Model
     {
         return $this->belongsTo(TransferOut::class, 'item_id', 'item_id');
     }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $prefix = 'TOD-';
+
+            $latestTransferOut = static::where('transfer_out_detail_id', 'like', $prefix . '%')
+                ->orderBy('transfer_out_detail_id', 'desc')
+                ->first();
+
+            if ($latestTransferOut) {
+                $lastNumber = (int) substr($latestTransferOut->transfer_out_detail_id, -3);
+                $nextNumber = $lastNumber + 1;
+            } else {
+                $nextNumber = 1;
+            }
+
+            $model->transfer_out_detail_id = $prefix . sprintf('%03d', $nextNumber);
+        });
+    }
 }
