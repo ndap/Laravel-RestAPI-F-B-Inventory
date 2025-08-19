@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\api;
 
-use App\Http\Controllers\Controller;
-use App\Http\Resources\DirectPurchaseResource;
 use App\Models\Attachment;
+use Illuminate\Http\Request;
 use App\Models\DirAttachTrans;
 use App\Models\DirectPurchase;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 use App\Models\DirectPurchaseDetail;
-use Illuminate\Http\Request;
+use App\Http\Resources\DirectPurchaseResource;
 
 class DirectPurchaseController extends Controller
 {
@@ -44,7 +45,7 @@ class DirectPurchaseController extends Controller
             'attachment_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120'
         ]);
 
-        \DB::beginTransaction();
+        DB::beginTransaction();
         try {
             $store_id = $user->store_location_id;
             $purchase_date = now();
@@ -96,15 +97,19 @@ class DirectPurchaseController extends Controller
                 ]);
             }
 
-            \DB::commit();
+            DB::commit();
             return response()->json([
                 'message' => 'Direct purchase created',
                 'data' => new DirectPurchaseResource($directPurchase->fresh([
-                    'directPurchaseDetail', 'dirAttachTrans.attachment', 'expense', 'storeLocation', 'createdBy'
+                    'directPurchaseDetail',
+                    'dirAttachTrans.attachment',
+                    'expense',
+                    'storeLocation',
+                    'createdBy'
                 ]))
             ]);
         } catch (\Exception $e) {
-            \DB::rollBack();
+            DB::rollBack();
             return response()->json(['message' => 'Failed', 'error' => $e->getMessage()], 500);
         }
     }

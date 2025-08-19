@@ -201,15 +201,15 @@ class MaterialRequestController extends Controller
     {
         try {
             $validated = $request->validate([
-                'requested_date' => 'required|date',
-                'due_date' => 'required|date|after:requested_date',
-                'reason' => 'required|string',
-                'details' => 'required|array|min:1',
+                'requested_date' => 'sometimes|date',
+                'due_date' => 'sometimes|date|after:requested_date',
+                'reason' => 'sometimes|string',
+                'details' => 'sometimes|array|min:1',
                 'details.*.item_id' => [
-                    'required',
+                    'sometimes',
                     'exists:items,item_id',
                 ],
-                'details.*.quantity' => 'required|integer|min:1',
+                'details.*.quantity' => 'sometimes|integer|min:1',
             ]);
 
             DB::beginTransaction();

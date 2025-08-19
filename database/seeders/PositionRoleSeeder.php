@@ -49,6 +49,9 @@ class PositionRoleSeeder extends Seeder
         $deleteMaterialRequestSummarizeRole = Role::where('role_name', 'delete_material_request_summarize')->first();
         $approvedProcMaterialRequestSummarizeRole = Role::where('role_name', 'approved_proc_material_request_summarize')->first();
         $rejectedProcMaterialRequestSummarizeRole = Role::where('role_name', 'rejected_proc_material_request_summarize')->first();
+        $createStockOpname = Role::where('role_name', 'create_stock_opname')->first();
+        $editStockOpname = Role::where('role_name', 'edit_stock_opname')->first();
+        $deleteStockOpname = Role::where('role_name', 'delete_stock_opname')->first();
 
         // Area Manager permissions - can approve users and manage material requests
         $areaManagerPermissions = [
@@ -78,7 +81,10 @@ class PositionRoleSeeder extends Seeder
         $userOutletPermissions = [
             $createMaterialRequestRole,
             $editMaterialRequestRole,
-            $deleteMaterialRequestRole
+            $deleteMaterialRequestRole,
+            $createStockOpname,
+            $editStockOpname,
+            $deleteStockOpname
         ];
 
         if ($userOutletPosition) {
@@ -120,6 +126,9 @@ class PositionRoleSeeder extends Seeder
             $deleteMaterialRequestSummarizeRole,
             $approvedProcMaterialRequestSummarizeRole,
             $rejectedProcMaterialRequestSummarizeRole,
+            $createStockOpname,
+            $editStockOpname,
+            $deleteStockOpname
         ];
 
         if ($itHeadOfficePosition) {
