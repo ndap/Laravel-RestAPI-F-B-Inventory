@@ -11,12 +11,46 @@ use Illuminate\Support\Facades\DB;
 
 class RoleController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $role = Role::all();
+        $query = Role::query();
+
+        // Search functionality
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('role_id', 'like', '%' . $search . '%')
+                    ->orWhere('role_name', 'like', '%' . $search . '%');
+            });
+        }
+
+        // Filter by role_id
+        if ($request->has('role_id') && $request->role_id) {
+            $query->where('role_id', $request->role_id);
+        }
+
+        // Filter by role_name
+        if ($request->has('role_name') && $request->role_name) {
+            $query->where('role_name', 'like', '%' . $request->role_name . '%');
+        }
+
+        // Sorting
+        $sortBy = $request->get('sort_by', 'role_name');
+        $sortOrder = $request->get('sort_order', 'asc');
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Pagination
+        $perPage = $request->get('per_page', 15);
+        $role = $query->paginate($perPage);
 
         return response()->json([
-            'data' => $role
+            'data' => $role,
+            'pagination' => [
+                'current_page' => $role->currentPage(),
+                'last_page' => $role->lastPage(),
+                'per_page' => $role->perPage(),
+                'total' => $role->total(),
+            ]
         ]);
     }
 
@@ -77,7 +111,7 @@ class RoleController extends Controller
     public function destroy($role_id)
     {
         $role = Role::where('role_id', $role_id)->firstOrFail();
-        $role-> PositionRoleTrans()->delete();
+        $role->PositionRoleTrans()->delete();
         $role->delete();
 
         return response()->json([

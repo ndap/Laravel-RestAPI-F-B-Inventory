@@ -12,11 +12,99 @@ use App\Http\Resources\StockOpnameResource;
 
 class StockOpnameController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $stockOpname = StockOpname::with('stockOpnameDetail')->get();
+        $query = StockOpname::with('stockOpnameDetail');
+
+        // Search functionality
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('stock_opname_id', 'like', '%' . $search . '%')
+                    ->orWhereHas('storeLocationBy', function ($storeQuery) use ($search) {
+                        $storeQuery->where('store_name', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('countedBy', function ($userQuery) use ($search) {
+                        $userQuery->where('full_name', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('preparedBy', function ($userQuery) use ($search) {
+                        $userQuery->where('full_name', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('createdBy', function ($userQuery) use ($search) {
+                        $userQuery->where('full_name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        // Filter by status
+        if ($request->has('status') && $request->status) {
+            $query->where('status', $request->status);
+        }
+
+        // Filter by stock opname date range
+        if ($request->has('start_date') && $request->start_date) {
+            $query->where('stock_opname_date', '>=', $request->start_date);
+        }
+
+        if ($request->has('end_date') && $request->end_date) {
+            $query->where('stock_opname_date', '<=', $request->end_date);
+        }
+
+        // Filter by input date range
+        if ($request->has('input_start_date') && $request->input_start_date) {
+            $query->where('input_date', '>=', $request->input_start_date);
+        }
+
+        if ($request->has('input_end_date') && $request->input_end_date) {
+            $query->where('input_date', '<=', $request->input_end_date);
+        }
+
+        // Filter by store location
+        if ($request->has('store_location_by_id') && $request->store_location_by_id) {
+            $query->where('store_location_by_id', $request->store_location_by_id);
+        }
+
+        // Filter by counted by
+        if ($request->has('counted_by_id') && $request->counted_by_id) {
+            $query->where('counted_by_id', $request->counted_by_id);
+        }
+
+        // Filter by prepared by
+        if ($request->has('prepared_by_id') && $request->prepared_by_id) {
+            $query->where('prepared_by_id', $request->prepared_by_id);
+        }
+
+        // Filter by created by
+        if ($request->has('created_by_id') && $request->created_by_id) {
+            $query->where('created_by_id', $request->created_by_id);
+        }
+
+        // Filter by created date range
+        if ($request->has('created_start_date') && $request->created_start_date) {
+            $query->where('created_at', '>=', $request->created_start_date);
+        }
+
+        if ($request->has('created_end_date') && $request->created_end_date) {
+            $query->where('created_at', '<=', $request->created_end_date);
+        }
+
+        // Sorting
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortOrder = $request->get('sort_order', 'desc');
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Pagination
+        $perPage = $request->get('per_page', 15);
+        $stockOpname = $query->paginate($perPage);
+
         return response()->json([
-            'data' => StockOpnameResource::collection($stockOpname)
+            'data' => StockOpnameResource::collection($stockOpname),
+            'pagination' => [
+                'current_page' => $stockOpname->currentPage(),
+                'last_page' => $stockOpname->lastPage(),
+                'per_page' => $stockOpname->perPage(),
+                'total' => $stockOpname->total(),
+            ]
         ]);
     }
 

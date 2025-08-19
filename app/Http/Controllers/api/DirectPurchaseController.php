@@ -15,16 +15,86 @@ class DirectPurchaseController extends Controller
 {
     public function index(Request $request)
     {
-
-        $directPurchases = DirectPurchase::with([
+        $query = DirectPurchase::with([
             'directPurchaseDetail.item',
             'dirAttachTrans.attachment',
             'expense',
             'storeLocation',
             'createdBy'
-        ])->get();
+        ]);
 
-        return DirectPurchaseResource::collection($directPurchases);
+        // Search functionality
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('direct_purchase_id', 'like', '%' . $search . '%')
+                    ->orWhere('purchase_store_name', 'like', '%' . $search . '%')
+                    ->orWhere('notes', 'like', '%' . $search . '%')
+                    ->orWhereHas('createdBy', function ($userQuery) use ($search) {
+                        $userQuery->where('full_name', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('expense', function ($expenseQuery) use ($search) {
+                        $expenseQuery->where('expense_name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        // Filter by status
+        if ($request->has('status') && $request->status) {
+            $query->where('status', $request->status);
+        }
+
+        // Filter by purchase date range
+        if ($request->has('start_date') && $request->start_date) {
+            $query->where('purchase_date', '>=', $request->start_date);
+        }
+
+        if ($request->has('end_date') && $request->end_date) {
+            $query->where('purchase_date', '<=', $request->end_date);
+        }
+
+        // Filter by store location
+        if ($request->has('store_id') && $request->store_id) {
+            $query->where('store_id', $request->store_id);
+        }
+
+        // Filter by expense
+        if ($request->has('expense_id') && $request->expense_id) {
+            $query->where('expense_id', $request->expense_id);
+        }
+
+        // Filter by created by
+        if ($request->has('created_by_id') && $request->created_by_id) {
+            $query->where('created_by_id', $request->created_by_id);
+        }
+
+        // Filter by total amount range
+        if ($request->has('min_total') && $request->min_total) {
+            $query->where('total_dir_purch', '>=', $request->min_total);
+        }
+
+        if ($request->has('max_total') && $request->max_total) {
+            $query->where('total_dir_purch', '<=', $request->max_total);
+        }
+
+        // Sorting
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortOrder = $request->get('sort_order', 'desc');
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Pagination
+        $perPage = $request->get('per_page', 15);
+        $directPurchases = $query->paginate($perPage);
+
+        return response()->json([
+            'data' => DirectPurchaseResource::collection($directPurchases),
+            'pagination' => [
+                'current_page' => $directPurchases->currentPage(),
+                'last_page' => $directPurchases->lastPage(),
+                'per_page' => $directPurchases->perPage(),
+                'total' => $directPurchases->total(),
+            ]
+        ]);
     }
 
     public function store(Request $request)
