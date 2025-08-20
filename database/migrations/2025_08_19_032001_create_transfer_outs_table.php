@@ -16,7 +16,7 @@ return new class extends Migration
             $table->date('transfer_date');
             $table->string('store_source_loc_id');
             $table->string('store_dest_loc_id');
-            $table->text('notes');
+            $table->text('notes')->nullable();
             $table->string('created_by_id');
             $table->timestamp('created_at');
             $table->string('approved_am_by_id')->nullable();
