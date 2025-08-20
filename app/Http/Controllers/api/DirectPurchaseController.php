@@ -2,28 +2,99 @@
 
 namespace App\Http\Controllers\api;
 
-use App\Http\Controllers\Controller;
-use App\Http\Resources\DirectPurchaseResource;
 use App\Models\Attachment;
+use Illuminate\Http\Request;
 use App\Models\DirAttachTrans;
 use App\Models\DirectPurchase;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 use App\Models\DirectPurchaseDetail;
-use Illuminate\Http\Request;
+use App\Http\Resources\DirectPurchaseResource;
 
 class DirectPurchaseController extends Controller
 {
     public function index(Request $request)
     {
-
-        $directPurchases = DirectPurchase::with([
+        $query = DirectPurchase::with([
             'directPurchaseDetail.item',
             'dirAttachTrans.attachment',
             'expense',
             'storeLocation',
             'createdBy'
-        ])->get();
+        ]);
 
-        return DirectPurchaseResource::collection($directPurchases);
+        // Search functionality
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('direct_purchase_id', 'like', '%' . $search . '%')
+                    ->orWhere('purchase_store_name', 'like', '%' . $search . '%')
+                    ->orWhere('notes', 'like', '%' . $search . '%')
+                    ->orWhereHas('createdBy', function ($userQuery) use ($search) {
+                        $userQuery->where('full_name', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('expense', function ($expenseQuery) use ($search) {
+                        $expenseQuery->where('expense_name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        // Filter by status
+        if ($request->has('status') && $request->status) {
+            $query->where('status', $request->status);
+        }
+
+        // Filter by purchase date range
+        if ($request->has('start_date') && $request->start_date) {
+            $query->where('purchase_date', '>=', $request->start_date);
+        }
+
+        if ($request->has('end_date') && $request->end_date) {
+            $query->where('purchase_date', '<=', $request->end_date);
+        }
+
+        // Filter by store location
+        if ($request->has('store_id') && $request->store_id) {
+            $query->where('store_id', $request->store_id);
+        }
+
+        // Filter by expense
+        if ($request->has('expense_id') && $request->expense_id) {
+            $query->where('expense_id', $request->expense_id);
+        }
+
+        // Filter by created by
+        if ($request->has('created_by_id') && $request->created_by_id) {
+            $query->where('created_by_id', $request->created_by_id);
+        }
+
+        // Filter by total amount range
+        if ($request->has('min_total') && $request->min_total) {
+            $query->where('total_dir_purch', '>=', $request->min_total);
+        }
+
+        if ($request->has('max_total') && $request->max_total) {
+            $query->where('total_dir_purch', '<=', $request->max_total);
+        }
+
+        // Sorting
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortOrder = $request->get('sort_order', 'desc');
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Pagination
+        $perPage = $request->get('per_page', 15);
+        $directPurchases = $query->paginate($perPage);
+
+        return response()->json([
+            'data' => DirectPurchaseResource::collection($directPurchases),
+            'pagination' => [
+                'current_page' => $directPurchases->currentPage(),
+                'last_page' => $directPurchases->lastPage(),
+                'per_page' => $directPurchases->perPage(),
+                'total' => $directPurchases->total(),
+            ]
+        ]);
     }
 
     public function store(Request $request)
@@ -44,7 +115,7 @@ class DirectPurchaseController extends Controller
             'attachment_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120'
         ]);
 
-        \DB::beginTransaction();
+        DB::beginTransaction();
         try {
             $store_id = $user->store_location_id;
             $purchase_date = now();
@@ -96,15 +167,19 @@ class DirectPurchaseController extends Controller
                 ]);
             }
 
-            \DB::commit();
+            DB::commit();
             return response()->json([
                 'message' => 'Direct purchase created',
                 'data' => new DirectPurchaseResource($directPurchase->fresh([
-                    'directPurchaseDetail', 'dirAttachTrans.attachment', 'expense', 'storeLocation', 'createdBy'
+                    'directPurchaseDetail',
+                    'dirAttachTrans.attachment',
+                    'expense',
+                    'storeLocation',
+                    'createdBy'
                 ]))
             ]);
         } catch (\Exception $e) {
-            \DB::rollBack();
+            DB::rollBack();
             return response()->json(['message' => 'Failed', 'error' => $e->getMessage()], 500);
         }
     }

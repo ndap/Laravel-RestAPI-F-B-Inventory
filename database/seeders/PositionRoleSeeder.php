@@ -61,6 +61,9 @@ class PositionRoleSeeder extends Seeder
         $approveWasteAcc = Role::where('role_name', 'approve_waste_acc')->first();
         $rejectWasteAm = Role::where('role_name', 'reject_waste_am')->first();
         $rejectWasteAcc = Role::where('role_name', 'reject_waste_acc')->first();
+        $createStockOpname = Role::where('role_name', 'create_stock_opname')->first();
+        $editStockOpname = Role::where('role_name', 'edit_stock_opname')->first();
+        $deleteStockOpname = Role::where('role_name', 'delete_stock_opname')->first();
 
         // Area Manager permissions - can approve users and manage material requests
         $areaManagerPermissions = [
@@ -90,7 +93,10 @@ class PositionRoleSeeder extends Seeder
         $userOutletPermissions = [
             $createMaterialRequestRole,
             $editMaterialRequestRole,
-            $deleteMaterialRequestRole
+            $deleteMaterialRequestRole,
+            $createStockOpname,
+            $editStockOpname,
+            $deleteStockOpname
         ];
 
         if ($userOutletPosition) {
@@ -145,6 +151,9 @@ class PositionRoleSeeder extends Seeder
             $approveWasteAcc,
             $rejectWasteAm,
             $rejectWasteAcc,
+            $createStockOpname,
+            $editStockOpname,
+            $deleteStockOpname
         ];
 
         if ($itHeadOfficePosition) {

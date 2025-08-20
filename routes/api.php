@@ -18,6 +18,7 @@ use App\Http\Controllers\api\PasswordResetController;
 use App\Http\Controllers\api\StoreLocationController;
 use App\Http\Controllers\Api\MaterialRequestController;
 use App\Http\Controllers\api\MaterialRequestSumController;
+use App\Http\Controllers\api\StockOpnameController;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -143,5 +144,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('profile-image')->group(function () {
         Route::post('/update-image', [ProfileImageController::class, 'updateProfileImage']);
         Route::delete('/delete-image', [ProfileImageController::class, 'deleteProfileImage']);
+    });
+
+    Route::prefix('stock-opnames')->group(function () {
+        Route::get('/', [StockOpnameController::class, 'index']);
+        Route::post('/add', [StockOpnameController::class, 'store']);
+        Route::get('/{id}', [StockOpnameController::class, 'show']);
+        Route::put('/{id}/update', [StockOpnameController::class, 'update']);
+        Route::delete('/{id}/delete', [StockOpnameController::class, 'destroy']);
     });
 });

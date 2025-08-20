@@ -16,13 +16,66 @@ class PositionController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        $positions = Position::all();
+        $query = Position::query();
+
+        // Search functionality
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('position_id', 'like', '%' . $search . '%')
+                    ->orWhere('position_name', 'like', '%' . $search . '%');
+            });
+        }
+
+        // Filter by position_id
+        if ($request->has('position_id') && $request->position_id) {
+            $query->where('position_id', $request->position_id);
+        }
+
+        // Filter by position_name
+        if ($request->has('position_name') && $request->position_name) {
+            $query->where('position_name', 'like', '%' . $request->position_name . '%');
+        }
+
+        // Filter by isActive status
+        if ($request->has('isActive') && $request->isActive !== '') {
+            $query->where('isActive', $request->isActive);
+        }
+
+        // Filter by created by
+        if ($request->has('created_by_user') && $request->created_by_user) {
+            $query->where('created_by_user', $request->created_by_user);
+        }
+
+        // Filter by created date range
+        if ($request->has('start_date') && $request->start_date) {
+            $query->where('created_at', '>=', $request->start_date);
+        }
+
+        if ($request->has('end_date') && $request->end_date) {
+            $query->where('created_at', '<=', $request->end_date);
+        }
+
+        // Sorting
+        $sortBy = $request->get('sort_by', 'position_name');
+        $sortOrder = $request->get('sort_order', 'asc');
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Pagination
+        $perPage = $request->get('per_page', 15);
+        $positions = $query->paginate($perPage);
 
         // Check if user has permission to manage outlet and position access
         // $canManageOutletPosition = $user ? $user->canAction('manage_outlet_position_access') : false;
 
         return response()->json([
             'data' => PositionResource::collection($positions),
+            'pagination' => [
+                'current_page' => $positions->currentPage(),
+                'last_page' => $positions->lastPage(),
+                'per_page' => $positions->perPage(),
+                'total' => $positions->total(),
+            ]
             // 'can_manage_outlet_position' => $canManageOutletPosition,
             // 'position_disabled' => !$canManageOutletPosition
         ]);

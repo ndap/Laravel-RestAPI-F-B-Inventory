@@ -48,7 +48,9 @@ class RoleSeeder extends Seeder
             'approve_waste_acc',
             'reject_waste_am',
             'reject_waste_acc',
-
+            'create_stock_opname',
+            'edit_stock_opname',
+            'delete_stock_opname'
         ];
 
         foreach ($actions as $action) {
