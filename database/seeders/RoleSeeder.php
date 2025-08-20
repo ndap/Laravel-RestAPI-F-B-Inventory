@@ -41,10 +41,13 @@ class RoleSeeder extends Seeder
             'approve_direct_purchase_am',
             'approve_direct_purchase_scm',
             'approve_direct_purchase_acc',
-            'approve_direct_purchase_final',
             'reject_direct_purchase_am',
             'reject_direct_purchase_scm',
             'reject_direct_purchase_acc',
+            'approve_waste_am',
+            'approve_waste_acc',
+            'reject_waste_am',
+            'reject_waste_acc',
 
         ];
 
