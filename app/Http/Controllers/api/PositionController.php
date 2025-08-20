@@ -171,6 +171,20 @@ class PositionController extends Controller
 
         // Update is_allowed
         if ($request->has('roles')) {
+            // Tambahkan role baru ke position_role_trans jika belum ada
+            $existingRoleIds = PositionRoleTrans::where('position_id', $position->position_id)
+                ->pluck('role_id')
+                ->toArray();
+            $allRoleIds = Role::pluck('role_id')->toArray();
+            $missingRoleIds = array_diff($allRoleIds, $existingRoleIds);
+            foreach ($missingRoleIds as $roleId) {
+                PositionRoleTrans::create([
+                    'position_id' => $position->position_id,
+                    'role_id' => $roleId,
+                    'is_allowed' => false,
+                ]);
+            }
+
             // Set semua is_allowed = false dulu
             PositionRoleTrans::where('position_id', $position->position_id)
                 ->update(['is_allowed' => false]);

@@ -16,10 +16,11 @@ class ApproverUserSeeder extends Seeder
         User::create([
             'full_name' => 'IT Head Office',
             'employee_id' => 'EMP-001',
-            'email' => 'admin@haus.com',
+            'email' => 'kucing@haus.com',
             'password' => Hash::make('12345678'),
             'phone' => '081234567890',
             'position_id' => 'PST-002',
+            'store_location_id' => 'STL-001',
             'isActive' => true,
             'created_at' => now(),
         ]);

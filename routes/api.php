@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\api\AttachmentController;
 use App\Http\Controllers\api\DirectPurchaseController;
+use App\Http\Controllers\api\WasteController;
+use App\Http\Controllers\api\WasteReasonController;
 use App\Models\Area;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -87,9 +89,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{id}/delete', [MaterialRequestSumController::class, 'destroy']);
     });
 
-    // Direct Purchase CRUD & Approval
+    // Direct Purchase
     Route::prefix('direct-purchases')->group(function () {
-        Route::post('/', [DirectPurchaseController::class, 'store']);
+        Route::post('/add', [DirectPurchaseController::class, 'store']);
         Route::get('/', [DirectPurchaseController::class, 'index']);
         Route::get('/{id}', [DirectPurchaseController::class, 'show']);
         Route::put('/{id}', [DirectPurchaseController::class, 'update']);
@@ -98,8 +100,29 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/{id}/approve-am', [DirectPurchaseController::class, 'approveAM']);
         Route::post('/{id}/approve-scm', [DirectPurchaseController::class, 'approveSCM']);
         Route::post('/{id}/approve-acc', [DirectPurchaseController::class, 'approveACC']);
-        Route::post('/{id}/approve-final', [DirectPurchaseController::class, 'approveFinal']);
         Route::post('/{id}/reject', [DirectPurchaseController::class, 'reject']);
+    });
+
+    // Waste Reason
+    Route::prefix('waste-reasons')->group(function () {
+        Route::get('/', [WasteReasonController::class, 'index']);      
+        Route::post('/add', [WasteReasonController::class, 'store']);    
+        Route::get('/{id}', [WasteReasonController::class, 'show']);   
+        Route::put('/{id}', [WasteReasonController::class, 'update']); 
+        Route::delete('/{id}', [WasteReasonController::class, 'destroy']); 
+    });
+
+    // Waste
+    Route::prefix('wastes')->group(function () {
+        Route::get('/', [WasteController::class, 'index']);
+        Route::post('/add', [WasteController::class, 'store']);    
+        Route::get('/{id}', [WasteController::class, 'show']);   
+        Route::put('/{id}', [WasteController::class, 'update']); 
+        Route::delete('/{id}', [WasteController::class, 'destroy']); 
+
+        Route::post('/{id}/approve-am', [WasteController::class, 'approveAM']);
+        Route::post('/{id}/approve-acc', [WasteController::class, 'approveACC']);
+        Route::post('/{id}/reject', [WasteController::class, 'reject']);
     });
 
     Route::get('/attachments', [AttachmentController::class, 'index']);
