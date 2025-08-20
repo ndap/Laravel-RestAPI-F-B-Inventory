@@ -29,7 +29,9 @@ class DatabaseSeeder extends Seeder
             ApproverUserSeeder::class,
             UoMSeeder::class,             // First
             TransactionTypeSeeder::class,  // Second
-            ItemSeeder::class,
+            ItemSeeder::class,            // Third - Items must exist before Material Requests
+            MaterialRequestSeeder::class, // Fourth - Material Requests must exist before Details
+            MaterialRequestDetailSeeder::class, // Fifth - Details depend on Material Requests and Items
         ]);
     }
 }
