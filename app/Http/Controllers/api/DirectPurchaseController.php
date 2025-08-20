@@ -174,40 +174,16 @@ class DirectPurchaseController extends Controller
         }
 
         $directPurchase->update([
-            'status' => 'approved_acc',
+            'status' => 'approved',
             'approved_acc_by_id' => $user->employee_id,
             'approved_acc_at' => now(),
-            'rejected_by_id' => null,
-            'rejected_at' => null,
-        ]);
-
-        return response()->json([
-            'message' => 'Approved by ACC',
-            'data' => new DirectPurchaseResource($directPurchase->fresh())
-        ]);
-    }
-
-    public function approveFinal(Request $request, $id)
-    {
-        $user = $request->user();
-        if (!$user->canAction('approve_direct_purchase_final')) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
-        $directPurchase = DirectPurchase::findOrFail($id);
-
-        if ($directPurchase->status !== 'approved_acc') {
-            return response()->json(['message' => 'Not allowed'], 400);
-        }
-
-        $directPurchase->update([
-            'status' => 'approved',
             'isInterface' => true,
             'rejected_by_id' => null,
             'rejected_at' => null,
         ]);
 
         return response()->json([
-            'message' => 'Direct purchase fully approved',
+            'message' => 'Approved by ACC (Final)',
             'data' => new DirectPurchaseResource($directPurchase->fresh())
         ]);
     }
@@ -239,5 +215,143 @@ class DirectPurchaseController extends Controller
             'message' => 'Direct purchase rejected',
             'data' => new DirectPurchaseResource($directPurchase->fresh())
         ]);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $user = $request->user();
+        if (!$user->canAction('edit_direct_purchase')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $directPurchase = DirectPurchase::findOrFail($id);
+
+        // Hanya bisa update jika status masih pending
+        if (!in_array($directPurchase->status, ['pending'])) {
+            return response()->json(['message' => 'Cannot update, status is not pending'], 400);
+        }
+
+        $validated = $request->validate([
+            'purchase_store_name' => 'sometimes|required|string',
+            'expense_id' => 'sometimes|required|exists:expenses,expense_id',
+            'details' => 'sometimes|array|min:1',
+            'details.*.item_id' => 'required_with:details|exists:items,item_id',
+            'details.*.quantity' => 'required_with:details|integer|min:1',
+            'details.*.item_price' => 'required_with:details|numeric|min:0',
+            'notes' => 'nullable|string',
+            'attachment_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120'
+        ]);
+
+        \DB::beginTransaction();
+        try {
+            if ($request->has('purchase_store_name')) {
+                $directPurchase->purchase_store_name = $request->purchase_store_name;
+            }
+            if ($request->has('expense_id')) {
+                $directPurchase->expense_id = $request->expense_id;
+            }
+            if ($request->has('notes')) {
+                $directPurchase->notes = $request->notes;
+            }
+
+            // Update details jika ada
+            $total = 0;
+            if ($request->has('details')) {
+                // Hapus semua detail lama
+                DirectPurchaseDetail::where('direct_purchase_id', $directPurchase->direct_purchase_id)->delete();
+                // Insert ulang
+                foreach ($request->details as $detail) {
+                    $item_total_price = $detail['quantity'] * $detail['item_price'];
+                    DirectPurchaseDetail::create([
+                        'direct_purchase_id' => $directPurchase->direct_purchase_id,
+                        'item_id' => $detail['item_id'],
+                        'quantity' => $detail['quantity'],
+                        'item_price' => $detail['item_price'],
+                        'item_total_price' => $item_total_price,
+                    ]);
+                    $total += $item_total_price;
+                }
+                $directPurchase->total_dir_purch = $total;
+            }
+
+            // Handle attachment upload (replace)
+            if ($request->hasFile('attachment_file')) {
+                // Hapus attachment lama jika ada
+                $dirAttach = $directPurchase->dirAttachTrans;
+                if ($dirAttach) {
+                    $attachment = $dirAttach->attachment;
+                    if ($attachment) {
+                        // Optional: hapus file fisik jika perlu
+                        $attachment->delete();
+                    }
+                    $dirAttach->delete();
+                }
+                $file = $request->file('attachment_file');
+                $ext = $file->getClientOriginalExtension();
+                $filename = 'direct_purchase_' . $directPurchase->direct_purchase_id . '_' . time() . '.' . $ext;
+                $path = $file->storeAs('direct-purchase', $filename, 'public');
+                $url = url('storage/' . $path);
+
+                $attachment = Attachment::create([
+                    'attachment_name' => $filename,
+                    'attachment_path' => $path,
+                    'attachment_url' => $url,
+                ]);
+
+                DirAttachTrans::create([
+                    'direct_purchase_id' => $directPurchase->direct_purchase_id,
+                    'attachment_id' => $attachment->attachment_id
+                ]);
+            }
+
+            $directPurchase->save();
+            \DB::commit();
+
+            return response()->json([
+                'message' => 'Direct purchase updated',
+                'data' => new DirectPurchaseResource($directPurchase->fresh([
+                    'directPurchaseDetail', 'dirAttachTrans.attachment', 'expense', 'storeLocation', 'createdBy'
+                ]))
+            ]);
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            return response()->json(['message' => 'Failed', 'error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function destroy(Request $request, $id)
+    {
+        $user = $request->user();
+        if (!$user->canAction('delete_direct_purchase')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $directPurchase = DirectPurchase::findOrFail($id);
+
+        if ($directPurchase->status !== 'reject') {
+            return response()->json(['message' => 'Can only delete if status is reject'], 400);
+        }
+
+        \DB::beginTransaction();
+        try {
+            // Hapus detail
+            DirectPurchaseDetail::where('direct_purchase_id', $directPurchase->direct_purchase_id)->delete();
+            // Hapus attachment
+            $dirAttach = $directPurchase->dirAttachTrans;
+            if ($dirAttach) {
+                $attachment = $dirAttach->attachment;
+                if ($attachment) {
+                    $attachment->delete();
+                }
+                $dirAttach->delete();
+            }
+            $directPurchase->delete();
+
+            \DB::commit();
+            return response()->json(['message' => 'Direct purchase deleted']);
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            return response()->json(['message' => 'Failed', 'error' => $e->getMessage()], 500);
+        }
     }
 }

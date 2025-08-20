@@ -44,6 +44,8 @@ class PositionRoleSeeder extends Seeder
         $editAreaRole = Role::where('role_name', 'edit_area')->first();
         $deleteAreaRole = Role::where('role_name', 'delete_area')->first();
         $createDirectPurchase = Role::where('role_name', 'create_direct_purchase')->first();
+        $editDirectPurchase = Role::where('role_name', 'edit_direct_purchase')->first();
+        $deleteDirectPurchase = Role::where ('role_name', 'delete_direct_purchase')->first();
         $createMaterialRequestSummarizeRole = Role::where('role_name', 'create_material_request_summarize')->first();
         $editMaterialRequestSummarizeRole = Role::where('role_name', 'edit_material_request_summarize')->first();
         $deleteMaterialRequestSummarizeRole = Role::where('role_name', 'delete_material_request_summarize')->first();
@@ -115,6 +117,9 @@ class PositionRoleSeeder extends Seeder
             $createAreaRole,
             $editAreaRole,
             $deleteAreaRole,
+            $createDirectPurchase,
+            $editDirectPurchase,
+            $deleteDirectPurchase,
             $createMaterialRequestSummarizeRole,
             $editMaterialRequestSummarizeRole,
             $deleteMaterialRequestSummarizeRole,

@@ -36,6 +36,8 @@ class RoleSeeder extends Seeder
             'approved_proc_material_request_summarize',
             'rejected_proc_material_request_summarize',
             'create_direct_purchase',
+            'edit_direct_purchase',
+            'delete_direct_purchase',
             'approve_direct_purchase_am',
             'approve_direct_purchase_scm',
             'approve_direct_purchase_acc',
