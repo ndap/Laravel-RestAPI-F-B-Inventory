@@ -27,12 +27,12 @@ class TransferOut extends Model
 
     public function transferOutDetail()
     {
-        return $this->hasOne(TransferOutDetail::class, 'transfer_out_id', 'transfer_out_id');
+        return $this->hasMany(TransferOutDetail::class, 'transfer_out_id', 'transfer_out_id');
     }
 
     public function transferOutAttachTrans()
     {
-        return $this->hasOne(TOAttachTrans::class, 'transfer_out_id', 'transfer_out_id');
+        return $this->hasMany(TOAttachTrans::class, 'transfer_out_id', 'transfer_out_id');
     }
 
     public function sourceLocation()

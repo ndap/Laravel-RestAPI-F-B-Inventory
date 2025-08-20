@@ -25,7 +25,7 @@ class TransferOutDetail extends Model
 
     public function item()
     {
-        return $this->belongsTo(TransferOut::class, 'item_id', 'item_id');
+        return $this->belongsTo(Item::class, 'item_id', 'item_id');
     }
 
     protected static function boot()

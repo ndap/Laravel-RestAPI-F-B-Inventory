@@ -45,7 +45,12 @@ class RoleSeeder extends Seeder
             'reject_direct_purchase_acc',
             'create_stock_opname',
             'edit_stock_opname',
-            'delete_stock_opname'
+            'delete_stock_opname',
+            'create_transfer_out',
+            'edit_transfer_out',
+            'delete_transfer_out',
+            'approve_am_transfer_out',
+            'reject_am_transfer_out',
         ];
 
         foreach ($actions as $action) {

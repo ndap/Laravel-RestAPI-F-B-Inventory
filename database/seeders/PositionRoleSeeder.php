@@ -52,6 +52,11 @@ class PositionRoleSeeder extends Seeder
         $createStockOpname = Role::where('role_name', 'create_stock_opname')->first();
         $editStockOpname = Role::where('role_name', 'edit_stock_opname')->first();
         $deleteStockOpname = Role::where('role_name', 'delete_stock_opname')->first();
+        $createTransferOut = Role::where('role_name', 'create_transfer_out')->first();
+        $editTransferOut = Role::where('role_name', 'edit_transfer_out')->first();
+        $deleteTransferOut = Role::where('role_name', 'delete_transfer_out')->first();
+        $approveAmTransferOut = Role::where('role_name', 'approve_am_transfer_out')->first();
+        $rejectAmTransferOut = Role::where('role_name', 'reject_am_transfer_out')->first();
 
         // Area Manager permissions - can approve users and manage material requests
         $areaManagerPermissions = [
@@ -63,6 +68,11 @@ class PositionRoleSeeder extends Seeder
             $createMaterialRequestSummarizeRole,
             $editMaterialRequestSummarizeRole,
             $deleteMaterialRequestSummarizeRole,
+            $createTransferOut,
+            $editTransferOut,
+            $deleteTransferOut,
+            $approveAmTransferOut,
+            $rejectAmTransferOut
         ];
 
         if ($areaManagerPosition) {
@@ -84,7 +94,10 @@ class PositionRoleSeeder extends Seeder
             $deleteMaterialRequestRole,
             $createStockOpname,
             $editStockOpname,
-            $deleteStockOpname
+            $deleteStockOpname,
+            $createTransferOut,
+            $editTransferOut,
+            $deleteTransferOut
         ];
 
         if ($userOutletPosition) {
@@ -128,7 +141,12 @@ class PositionRoleSeeder extends Seeder
             $rejectedProcMaterialRequestSummarizeRole,
             $createStockOpname,
             $editStockOpname,
-            $deleteStockOpname
+            $deleteStockOpname,
+            $createTransferOut,
+            $editTransferOut,
+            $deleteTransferOut,
+            $approveAmTransferOut,
+            $rejectAmTransferOut
         ];
 
         if ($itHeadOfficePosition) {

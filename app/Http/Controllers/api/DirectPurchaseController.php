@@ -184,6 +184,21 @@ class DirectPurchaseController extends Controller
         }
     }
 
+    public function show($direct_purchase_id)
+    {
+        $directPurchase = DirectPurchase::with([
+            'directPurchaseDetail.item',
+            'dirAttachTrans.attachment',
+            'expense',
+            'storeLocation',
+            'createdBy'
+        ])->findOrFail($direct_purchase_id);
+
+        return response()->json([
+            'data' => new DirectPurchaseResource($directPurchase)
+        ]);
+    }
+
     public function approveAM(Request $request, $id)
     {
         $user = $request->user();
