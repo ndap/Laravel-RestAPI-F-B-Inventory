@@ -51,6 +51,11 @@ class RoleSeeder extends Seeder
             'delete_transfer_out',
             'approve_am_transfer_out',
             'reject_am_transfer_out',
+            'create_transfer_in',
+            'edit_transfer_in',
+            'delete_transfer_in',
+            'approve_scm_transfer_in',
+            'reject_scm_transfer_in'
         ];
 
         foreach ($actions as $action) {

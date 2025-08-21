@@ -28,6 +28,11 @@ class Attachment extends Model
         return $this->hasOne(TOAttachTrans::class, 'attachment_id', 'attachment_id');
     }
 
+    public function transferInAttachTrans()
+    {
+        return $this->hasOne(TIAttachTrans::class, 'attachment_id', 'attachment_id');
+    }
+
     protected static function boot()
     {
         parent::boot();

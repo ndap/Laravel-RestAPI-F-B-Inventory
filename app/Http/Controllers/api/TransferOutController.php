@@ -217,7 +217,7 @@ class TransferOutController extends Controller
             'createdBy',
             'approvedAreaManagerBy',
             'rejectedBy'
-        ])->find($transfer_out_id);
+        ])->findOrFail($transfer_out_id);
 
         if (!$transferOut) {
             return response()->json([
@@ -286,6 +286,7 @@ class TransferOutController extends Controller
                 'store_source_loc_id' => $request->store_source_loc_id ?? $transferOut->store_source_loc_id,
                 'store_dest_loc_id' => $request->store_dest_loc_id ?? $transferOut->store_dest_loc_id,
                 'notes' => $request->notes ?? $transferOut->notes,
+                'updated_at' => now()
             ]);
 
             // Update details if provided

@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\MaterialRequestController;
 use App\Http\Controllers\api\MaterialRequestSumController;
 use App\Http\Controllers\api\StockOpnameController;
 use App\Http\Controllers\api\TransferOutController;
+use App\Http\Controllers\api\TransferInController;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -141,5 +142,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{id}/delete', [TransferOutController::class, 'destroy']);
         Route::put('/{id}/approve-area-manager', [TransferOutController::class, 'approveAreaManager']);
         Route::put('/{id}/reject', [TransferOutController::class, 'reject']);
+    });
+
+    Route::prefix('transfer-ins')->group(function () {
+        Route::get('/', [TransferInController::class, 'index']);
+        Route::get('/available-transfer-outs', [TransferInController::class, 'availableTransferOut']);
+        Route::post('/add', [TransferInController::class, 'store']);
     });
 });

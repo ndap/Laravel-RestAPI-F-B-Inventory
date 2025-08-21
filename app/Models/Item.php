@@ -39,6 +39,11 @@ class Item extends Model
         return $this->hasOne(TransferOutDetail::class, 'item_id', 'item_id');
     }
 
+    public function transferInDetail()
+    {
+        return $this->hasOne(TransferInDetail::class, 'item_id', 'item_id');
+    }
+
     protected static function boot()
     {
         parent::boot();
