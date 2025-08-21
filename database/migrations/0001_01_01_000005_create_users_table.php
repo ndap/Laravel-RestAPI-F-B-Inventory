@@ -22,7 +22,7 @@ return new class extends Migration
             $table->string('approved_id')->nullable();
             $table->timestamp('approved_at')->nullable();
             $table->timestamp('updated_at')->nullable();
-            $table->string('position_id')->default('PST-001');
+            $table->string('position_id')->nullable();
             $table->string('store_location_id')->nullable();
             $table->string('area_id')->nullable();
             $table->boolean('isActive')->default(false);
