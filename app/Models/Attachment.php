@@ -33,6 +33,11 @@ class Attachment extends Model
         return $this->hasOne(TIAttachTrans::class, 'attachment_id', 'attachment_id');
     }
 
+    public function GRPOAttachTrans()
+    {
+        return $this->hasOne(GRPOAttachTrans::class, 'attachment_id', 'attachment_id');
+    }
+
     protected static function boot()
     {
         parent::boot();

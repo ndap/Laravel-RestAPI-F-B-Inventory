@@ -21,6 +21,11 @@ class Expense extends Model
         return $this->hasOne(DirectPurchase::class, 'expense_id', 'expense_id');
     }
 
+    public function GRPOs()
+    {
+        return $this->hasOne(GRPO::class, 'expense_type_id', 'expense_id');
+    }
+
     protected static function boot()
     {
         parent::boot();
