@@ -9,6 +9,7 @@ class TransferInDetail extends Model
     protected $primaryKey = 'transfer_in_detail_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
     protected $fillable = [
         'transfer_in_detail_id',
         'transfer_in_id',

@@ -15,6 +15,7 @@ use App\Http\Resources\TransferInResource;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Resources\TransferOutResource;
 use App\Models\TIAttachTrans;
+use App\Models\TransferOutDetail;
 use Exception;
 
 class TransferInController extends Controller
@@ -32,7 +33,7 @@ class TransferInController extends Controller
         $user = $request->user();
 
         $query = TransferOut::with(['transferOutDetail', 'transferOutAttachTrans', 'sourceLocation', 'destinationLocation', 'createdBy'])
-            ->where('isTransfer_in', false);
+            ->where('isTransfer_in', false)->where('approved_am_by_id', '!=', null);
 
         if (!empty($user->store_location_id)) {
             $query->where('store_dest_loc_id', $user->store_location_id);
@@ -72,7 +73,7 @@ class TransferInController extends Controller
             'note' => 'nullable|string',
             'details' => 'required|array|min:1',
             'details.*.item_id' => 'required|exists:items,item_id',
-            'details.*.transfer_qty' => 'required|integer|min:1',
+            // 'details.*.transfer_qty' => 'required|integer|min:1',
             'details.*.received_qty' => 'required|integer|min:1',
             'attachment_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120'
         ]);
@@ -98,10 +99,18 @@ class TransferInController extends Controller
 
             // Create TransferInDetails
             foreach ($request->details as $detail) {
+                $transferOutDetail = TransferOutDetail::where('transfer_out_id', $request->transfer_out_id)
+                    ->where('item_id', $detail['item_id'])
+                    ->first();
+
+                if (!$transferOutDetail) {
+                    throw new Exception("Transfer out detail not found for item_id: " . $detail['item_id']);
+                }
+
                 TransferInDetail::create([
-                    'transfer_out_id' => $transferIn->transfer_in_id,
+                    'transfer_in_id' => $transferIn->transfer_in_id,
                     'item_id' => $detail['item_id'],
-                    'transfer_qty' => $detail['transfer_qty'],
+                    'transfer_qty' => $transferOutDetail->transfer_qty,
                     'received_qty' => $detail['received_qty']
                 ]);
             }
@@ -119,11 +128,16 @@ class TransferInController extends Controller
                     'attachment_url' => Storage::url($filePath)
                 ]);
 
-                TOAttachTrans::create([
+                TIAttachTrans::create([
                     'transfer_in_id' => $transferIn->transfer_in_id,
                     'attachment_id' => $attachment->attachment_id
                 ]);
             }
+
+            $transferOut = TransferOut::where('transfer_out_id', $request->transfer_out_id)->first();
+            $transferOut->update([
+                'isTransfer_in' => true
+            ]);
 
             DB::commit();
             return response()->json([
@@ -134,7 +148,7 @@ class TransferInController extends Controller
             DB::rollBack();
             return response()->json([
                 'status' => 'error',
-                'message' => 'Failed to create Transfer Out',
+                'message' => 'Failed to create Transfer In',
                 'error' => $e->getMessage()
             ], 500);
         }
@@ -197,10 +211,17 @@ class TransferInController extends Controller
 
                 // Create new details
                 foreach ($request->details as $detail) {
+                    $transferOutDetail = TransferOutDetail::where('transfer_out_id', $request->transfer_out_id)
+                        ->where('item_id', $detail['item_id'])
+                        ->first();
+
+                    if (!$transferOutDetail) {
+                        throw new Exception("Transfer out detail not found for item_id: " . $detail['item_id']);
+                    }
                     TransferInDetail::create([
-                        'transfer_out_id' => $transferIn->transfer_in_id,
+                        'transfer_in_id' => $transferIn->transfer_in_id,
                         'item_id' => $detail['item_id'],
-                        'transfer_qty' => $detail['transfer_qty'],
+                        'transfer_qty' => $transferOutDetail->transfer_qty,
                         'received_qty' => $detail['received_qty']
                     ]);
                 }
@@ -231,7 +252,7 @@ class TransferInController extends Controller
                     'attachment_url' => Storage::url($filePath)
                 ]);
 
-                TOAttachTrans::create([
+                TIAttachTrans::create([
                     'transfer_in_id' => $transferIn->transfer_in_id,
                     'attachment_id' => $attachment->attachment_id
                 ]);
@@ -247,6 +268,73 @@ class TransferInController extends Controller
             return response()->json([
                 'message' => $e->getMessage()
             ], 400);
+        }
+    }
+
+    public function approveSCM(Request $request, $transfer_in_id)
+    {
+        $user = $request->user();
+        if (!$user->canAction('approve_scm_transfer_in')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $transferIn = TransferIn::with(['transferInDetail', 'transferInAttachTrans'])->findOrFail($transfer_in_id);
+        if ($transferIn->approved_scm_by_id || $transferIn->rejected_by_id) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Transfer Out is already approved or rejected'
+            ], 400);
+        }
+        try {
+            $transferIn->update([
+                'approved_scm_by_id' => $user->employee_id,
+                'approved_scm_at' => now()
+            ]);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Transfer Out approved successfully'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to approve Transfer In',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function reject(Request $request, $transfer_in_id)
+    {
+        $user = $request->user();
+        if (!$user->canAction('approve_scm_transfer_in')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $transferIn = TransferIn::with(['transferInDetail', 'transferInAttachTrans'])->findOrFail($transfer_in_id);
+        if ($transferIn->approved_scm_by_id || $transferIn->rejected_by_id) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Transfer Out is already approved or rejected'
+            ], 400);
+        }
+
+        try {
+            $transferIn->update([
+                'rejected_by_id' => $user->employee_id,
+                'rejected_at' => now()
+            ]);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Transfer Out rejected successfully'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to rejected Transfer In',
+                'error' => $e->getMessage()
+            ], 500);
         }
     }
 }

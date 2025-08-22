@@ -144,7 +144,7 @@ class StockOpnameController extends Controller
                 'input_date' => $validated['input_date'],
                 'store_location_by_id' => $validated['store_location_by_id'],
                 'counted_by_id' => $validated['counted_by_id'],
-                'prepared_by_id' => $validated['prepared_by_id'],
+                'prepared_by_id' => $user->employee_id,
                 'status' => 'draft',
                 'created_by_id' => $user->employee_id,
                 'created_at' => now(),

@@ -107,20 +107,20 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Waste Reason
     Route::prefix('waste-reasons')->group(function () {
-        Route::get('/', [WasteReasonController::class, 'index']);      
-        Route::post('/add', [WasteReasonController::class, 'store']);    
-        Route::get('/{id}', [WasteReasonController::class, 'show']);   
-        Route::put('/{id}', [WasteReasonController::class, 'update']); 
-        Route::delete('/{id}', [WasteReasonController::class, 'destroy']); 
+        Route::get('/', [WasteReasonController::class, 'index']);
+        Route::post('/add', [WasteReasonController::class, 'store']);
+        Route::get('/{id}', [WasteReasonController::class, 'show']);
+        Route::put('/{id}', [WasteReasonController::class, 'update']);
+        Route::delete('/{id}', [WasteReasonController::class, 'destroy']);
     });
 
     // Waste
     Route::prefix('wastes')->group(function () {
         Route::get('/', [WasteController::class, 'index']);
-        Route::post('/add', [WasteController::class, 'store']);    
-        Route::get('/{id}', [WasteController::class, 'show']);   
-        Route::put('/{id}', [WasteController::class, 'update']); 
-        Route::delete('/{id}', [WasteController::class, 'destroy']); 
+        Route::post('/add', [WasteController::class, 'store']);
+        Route::get('/{id}', [WasteController::class, 'show']);
+        Route::put('/{id}', [WasteController::class, 'update']);
+        Route::delete('/{id}', [WasteController::class, 'destroy']);
 
         Route::post('/{id}/approve-am', [WasteController::class, 'approveAM']);
         Route::post('/{id}/approve-acc', [WasteController::class, 'approveACC']);
@@ -171,5 +171,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/', [TransferInController::class, 'index']);
         Route::get('/available-transfer-outs', [TransferInController::class, 'availableTransferOut']);
         Route::post('/add', [TransferInController::class, 'store']);
+        Route::get('/{id}', [TransferInController::class, 'show']);
+        Route::put('/{id}/update', [TransferInController::class, 'update']);
+        Route::put('/{id}/approve-supply-chain-management', [TransferInController::class, 'approveSCM']);
+        Route::put('/{id}/reject', [TransferInController::class, 'reject']);
     });
 });
