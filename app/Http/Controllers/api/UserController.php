@@ -32,8 +32,8 @@ class UserController extends Controller
 
         // Load the user with relationships
         $user = User::with(['position', 'storeLocation', 'area'])
-                   ->where('employee_id', $user->employee_id)
-                   ->first();
+            ->where('employee_id', $user->employee_id)
+            ->first();
 
         return response()->json([
             'success' => true,
@@ -49,8 +49,8 @@ class UserController extends Controller
     {
         try {
             $user = User::with(['position', 'storeLocation', 'area'])
-                       ->where('employee_id', $employee_id)
-                       ->first();
+                ->where('employee_id', $employee_id)
+                ->first();
 
             if (!$user) {
                 return response()->json([
@@ -139,6 +139,11 @@ class UserController extends Controller
 
     public function approveUser(Request $request, $employee_id)
     {
+        $request->validate([
+            'position_id',
+            'area_id',
+            'store_location_id'
+        ]);
         $user = User::where('employee_id', $employee_id)->firstOrFail();
         $userApprover = $request->user();
 
