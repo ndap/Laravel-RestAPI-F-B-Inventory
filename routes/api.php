@@ -50,6 +50,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // User management (admin)
     Route::prefix('users')->group(function () {
         Route::get('/{employee_id}', [UserController::class, 'show']);
+        Route::put('/{employee_id}/update-data', [UserController::class, 'updateUserData']);
         Route::put('/{employee_id}/approve-user', [UserController::class, 'approveUser']);
     });
 
