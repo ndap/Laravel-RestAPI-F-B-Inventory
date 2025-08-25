@@ -203,9 +203,9 @@ class UserController extends Controller
     public function approveUser(Request $request, $employee_id)
     {
         $request->validate([
-            'position_id',
-            'area_id',
-            'store_location_id'
+            'position_id' => 'required|exists:positions,position_id',
+            'area_id' => 'required|exists:area,area_id',
+            'store_location_id' => 'nullable|exists:store_location,store_location_id'
         ]);
         $user = User::where('employee_id', $employee_id)->firstOrFail();
         $userApprover = $request->user();
@@ -217,11 +217,59 @@ class UserController extends Controller
         $user->update([
             'approved_id' => $userApprover->employee_id,
             'approved_at' => now(),
+            'position_id' => $request->position_id,
+            'area_id' => $request->area_id,
+            'store_location_id' => $request->store_location_id ?? null,
             'isActive' => true
         ]);
 
         return response()->json([
             'message' => "You've been approved this user.",
+            'data' => new UserResource($user)
+        ]);
+    }
+
+    public function rejected(Request $request, $employee_id)
+    {
+        $userApprover = $request->user();
+        if (!$userApprover->canAction('reject_user')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $user = User::findOrFail($employee_id);
+        if ($user->approved_id != null) {
+            return response()->json([
+                'message' => 'This user has been approved.'
+            ]);
+        }
+
+        $user->delete();
+        return response()->json([
+            'message' => 'You rejected this user.'
+        ]);
+    }
+
+    public function inActive(Request $request, $employee_id)
+    {
+        $userApprover = $request->user();
+        if (!$userApprover->canAction('approve_user')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $user = User::findOrFail($employee_id);
+        if ($user->approved_id != null && !$user->isActive) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User tersebut sudah InActive.'
+            ]);
+        }
+
+        $user->update([
+            'isActive' => false
+        ]);
+
+        return response()->json([
+            'message' => "You've been inActive this user.",
             'data' => new UserResource($user)
         ]);
     }
