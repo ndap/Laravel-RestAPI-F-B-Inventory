@@ -51,6 +51,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('users')->group(function () {
         Route::get('/{employee_id}', [UserController::class, 'show']);
         Route::put('/{employee_id}/approve-user', [UserController::class, 'approveUser']);
+        Route::put('/{employee_id}/in-active', [UserController::class, 'inActive']);
+        Route::delete('/{employee_id}/reject', [UserController::class, 'rejected']);
     });
 
     // Role
@@ -131,12 +133,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/attachments/{attachment_id}', [AttachmentController::class, 'show']);
 
     Route::prefix('areas')->group(function () {
+        Route::get('/', [AreaController::class, 'index']);
         Route::post('/add', [AreaController::class, 'store']);
         Route::get('/{id}', [AreaController::class, 'show']);
         Route::put('/{id}/update', [AreaController::class, 'update']);
     });
 
     Route::prefix('store-locations')->group(function () {
+        Route::get('/', [StoreLocationController::class, 'index']);
         Route::post('/add', [StoreLocationController::class, 'store']);
         Route::get('/{id}', [StoreLocationController::class, 'show']);
         Route::put('/{id}/update', [StoreLocationController::class, 'update']);
