@@ -66,6 +66,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Position
     Route::prefix('positions')->group(function () {
+        Route::get('/', [PositionController::class, 'index']);
         Route::post('/add', [PositionController::class, 'store']);
         Route::get('/{id}', [PositionController::class, 'show']);
         Route::post('/{id}/update', [PositionController::class, 'update']);
