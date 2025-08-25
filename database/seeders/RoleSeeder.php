@@ -50,7 +50,15 @@ class RoleSeeder extends Seeder
             'reject_waste_acc',
             'create_stock_opname',
             'edit_stock_opname',
-            'delete_stock_opname'
+            'delete_stock_opname',
+            'expense_view',
+            'expense_manage',
+            'item_view',
+            'item_manage',
+            'transaction_type_view',
+            'transaction_type_manage',
+            'uom_view',
+            'uom_manage'
         ];
 
         foreach ($actions as $action) {

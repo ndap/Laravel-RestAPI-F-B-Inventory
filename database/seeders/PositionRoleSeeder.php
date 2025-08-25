@@ -64,6 +64,15 @@ class PositionRoleSeeder extends Seeder
         $createStockOpname = Role::where('role_name', 'create_stock_opname')->first();
         $editStockOpname = Role::where('role_name', 'edit_stock_opname')->first();
         $deleteStockOpname = Role::where('role_name', 'delete_stock_opname')->first();
+        $expenseViewRole = Role::where('role_name', 'expense_view')->first();
+        $expenseManageRole = Role::where('role_name', 'expense_manage')->first();
+        $itemViewRole = Role::where('role_name', 'item_view')->first();
+        $itemManageRole = Role::where('role_name', 'item_manage')->first();
+        $transactionTypeViewRole = Role::where('role_name', 'transaction_type_view')->first();
+        $transactionTypeManageRole = Role::where('role_name', 'transaction_type_manage')->first();
+        $uomViewRole = Role::where('role_name', 'uom_view')->first();
+        $uomManageRole = Role::where('role_name', 'uom_manage')->first();
+
 
         // Area Manager permissions - can approve users and manage material requests
         $areaManagerPermissions = [
@@ -153,7 +162,15 @@ class PositionRoleSeeder extends Seeder
             $rejectWasteAcc,
             $createStockOpname,
             $editStockOpname,
-            $deleteStockOpname
+            $deleteStockOpname,
+            $expenseViewRole,
+            $expenseManageRole,
+            $itemViewRole,
+            $itemManageRole,
+            $transactionTypeViewRole,
+            $transactionTypeManageRole,
+            $uomViewRole,
+            $uomManageRole,
         ];
 
         if ($itHeadOfficePosition) {
