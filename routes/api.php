@@ -2,6 +2,10 @@
 
 use App\Http\Controllers\api\AttachmentController;
 use App\Http\Controllers\api\DirectPurchaseController;
+use App\Http\Controllers\api\ExpenseController;
+use App\Http\Controllers\api\ItemController;
+use App\Http\Controllers\api\TransactionTypeController;
+use App\Http\Controllers\api\UoMController;
 use App\Http\Controllers\api\WasteController;
 use App\Http\Controllers\api\WasteReasonController;
 use App\Models\Area;
@@ -72,6 +76,38 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{id}', [PositionController::class, 'show']);
         Route::post('/{id}/update', [PositionController::class, 'update']);
         Route::delete('/{id}/deactivate', [PositionController::class, 'deactivate']);
+    });
+
+     // Expense
+    Route::prefix('expenses')->group(function () {
+        Route::get('/', [ExpenseController::class, 'index']);
+        Route::post('/add', [ExpenseController::class, 'store']);
+        Route::get('/{id}', [ExpenseController::class, 'show']);
+        Route::put('/{id}/update', [ExpenseController::class, 'update']);
+    });
+
+    // Item
+    Route::prefix('items')->group(function () {
+        Route::get('/', [ItemController::class, 'index']);
+        Route::post('/add', [ItemController::class, 'store']);
+        Route::get('/{id}', [ItemController::class, 'show']);
+        Route::put('/{id}/update', [ItemController::class, 'update']);
+    });
+
+    // Transaction Type
+    Route::prefix('transaction-types')->group(function () {
+        Route::get('/', [TransactionTypeController::class, 'index']);
+        Route::post('/add', [TransactionTypeController::class, 'store']);
+        Route::get('/{id}', [TransactionTypeController::class, 'show']);
+        Route::put('/{id}/update', [TransactionTypeController::class, 'update']);
+    });
+
+    // UoM
+    Route::prefix('uoms')->group(function () {
+        Route::get('/', [UoMController::class, 'index']);
+        Route::post('/add', [UoMController::class, 'store']);
+        Route::get('/{id}', [UoMController::class, 'show']);
+        Route::put('/{id}/update', [UoMController::class, 'update']);
     });
 
     //material request

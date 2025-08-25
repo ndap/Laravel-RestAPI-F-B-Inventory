@@ -66,10 +66,5 @@ class WasteReasonController extends Controller
         ]);
     }
 
-    public function destroy($id)
-    {
-        $reason = WasteReason::findOrFail($id);
-        $reason->delete();
-        return response()->json(['message' => 'Waste reason deleted']);
-    }
+
 }
