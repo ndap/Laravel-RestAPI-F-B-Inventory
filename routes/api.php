@@ -8,7 +8,6 @@ use App\Http\Controllers\api\TransactionTypeController;
 use App\Http\Controllers\api\UoMController;
 use App\Http\Controllers\api\WasteController;
 use App\Http\Controllers\api\WasteReasonController;
-use App\Models\Area;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\api\AreaController;
@@ -76,10 +75,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/add', [PositionController::class, 'store']);
         Route::get('/{id}', [PositionController::class, 'show']);
         Route::post('/{id}/update', [PositionController::class, 'update']);
-        Route::delete('/{id}/deactivate', [PositionController::class, 'deactivate']);
+        Route::put('/{id}/deactivate', [PositionController::class, 'deactivate']);
+        Route::put('/{id}/activate', [PositionController::class, 'positionActivate']);
     });
 
-     // Expense
+    // Expense
     Route::prefix('expenses')->group(function () {
         Route::get('/', [ExpenseController::class, 'index']);
         Route::post('/add', [ExpenseController::class, 'store']);

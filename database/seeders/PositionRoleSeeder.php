@@ -34,6 +34,7 @@ class PositionRoleSeeder extends Seeder
         $createPositionRole = Role::where('role_name', 'create_position')->first();
         $editPositionRole = Role::where('role_name', 'edit_position')->first();
         $deletePositionRole = Role::where('role_name', 'delete_position')->first();
+        $deactivatePositionRole = Role::where('role_name', 'deactivate_position')->first();
         $createStoreLocationRole = Role::where('role_name', 'create_store_location')->first();
         $editStoreLocationRole = Role::where('role_name', 'edit_store_location')->first();
         $deleteStoreLocationRole = Role::where('role_name', 'delete_store_location')->first();
@@ -153,6 +154,7 @@ class PositionRoleSeeder extends Seeder
             $createPositionRole,
             $editPositionRole,
             $deletePositionRole,
+            $deactivatePositionRole,
             $createStoreLocationRole,
             $editStoreLocationRole,
             $deleteStoreLocationRole,

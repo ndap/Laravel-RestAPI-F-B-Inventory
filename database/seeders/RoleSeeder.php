@@ -23,6 +23,7 @@ class RoleSeeder extends Seeder
             'create_store_location',
             'edit_store_location',
             'delete_store_location',
+            'deactivate_position',
             'deactivate_store_location',
             'create_role',
             'edit_role',
@@ -58,7 +59,7 @@ class RoleSeeder extends Seeder
             'transaction_type_view',
             'transaction_type_manage',
             'uom_view',
-            'uom_manage'
+            'uom_manage',
             'create_transfer_out',
             'edit_transfer_out',
             'delete_transfer_out',

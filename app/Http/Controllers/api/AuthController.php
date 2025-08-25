@@ -108,7 +108,7 @@ class AuthController extends Controller
         }
 
         // Check if user is approved
-        if ($user->approved_id === null) {
+        if ($user->approved_id != null && $user->isActive == false) {
             return response()->json([
                 'success' => false,
                 'message' => 'Akun Anda belum disetujui oleh admin.'
