@@ -107,6 +107,13 @@ class AuthController extends Controller
             ], 401);
         }
 
+        if ($user->approved_id != null && !$user->isActive) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda bukan bagian dari perusahaan.'
+            ], 400);
+        }
+
         // Check if user is active
         if (!$user->isActive) {
             return response()->json([
@@ -115,6 +122,7 @@ class AuthController extends Controller
                 'user_status' => 'pending'
             ], 403);
         }
+
 
         // Generate token (Laravel Sanctum)
         $tokenName = $remember ? 'auth_token_remember' : 'auth_token';

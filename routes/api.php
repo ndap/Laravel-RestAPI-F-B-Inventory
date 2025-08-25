@@ -23,6 +23,8 @@ use App\Http\Controllers\api\StoreLocationController;
 use App\Http\Controllers\Api\MaterialRequestController;
 use App\Http\Controllers\api\MaterialRequestSumController;
 use App\Http\Controllers\api\StockOpnameController;
+use App\Http\Controllers\api\TransferOutController;
+use App\Http\Controllers\api\TransferInController;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -52,7 +54,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // User management (admin)
     Route::prefix('users')->group(function () {
         Route::get('/{employee_id}', [UserController::class, 'show']);
+        Route::put('/{employee_id}/update-data', [UserController::class, 'updateUserData']);
         Route::put('/{employee_id}/approve-user', [UserController::class, 'approveUser']);
+        Route::put('/{employee_id}/in-active', [UserController::class, 'inActive']);
+        Route::delete('/{employee_id}/reject', [UserController::class, 'rejected']);
     });
 
     // Role
@@ -66,6 +71,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Position
     Route::prefix('positions')->group(function () {
+        Route::get('/', [PositionController::class, 'index']);
         Route::post('/add', [PositionController::class, 'store']);
         Route::get('/{id}', [PositionController::class, 'show']);
         Route::post('/{id}/update', [PositionController::class, 'update']);
@@ -141,20 +147,20 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Waste Reason
     Route::prefix('waste-reasons')->group(function () {
-        Route::get('/', [WasteReasonController::class, 'index']);      
-        Route::post('/add', [WasteReasonController::class, 'store']);    
-        Route::get('/{id}', [WasteReasonController::class, 'show']);   
-        Route::put('/{id}', [WasteReasonController::class, 'update']); 
-        Route::delete('/{id}', [WasteReasonController::class, 'destroy']); 
+        Route::get('/', [WasteReasonController::class, 'index']);
+        Route::post('/add', [WasteReasonController::class, 'store']);
+        Route::get('/{id}', [WasteReasonController::class, 'show']);
+        Route::put('/{id}', [WasteReasonController::class, 'update']);
+        Route::delete('/{id}', [WasteReasonController::class, 'destroy']);
     });
 
     // Waste
     Route::prefix('wastes')->group(function () {
         Route::get('/', [WasteController::class, 'index']);
-        Route::post('/add', [WasteController::class, 'store']);    
-        Route::get('/{id}', [WasteController::class, 'show']);   
-        Route::put('/{id}', [WasteController::class, 'update']); 
-        Route::delete('/{id}', [WasteController::class, 'destroy']); 
+        Route::post('/add', [WasteController::class, 'store']);
+        Route::get('/{id}', [WasteController::class, 'show']);
+        Route::put('/{id}', [WasteController::class, 'update']);
+        Route::delete('/{id}', [WasteController::class, 'destroy']);
 
         Route::post('/{id}/approve-am', [WasteController::class, 'approveAM']);
         Route::post('/{id}/approve-acc', [WasteController::class, 'approveACC']);
@@ -165,12 +171,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/attachments/{attachment_id}', [AttachmentController::class, 'show']);
 
     Route::prefix('areas')->group(function () {
+        Route::get('/', [AreaController::class, 'index']);
         Route::post('/add', [AreaController::class, 'store']);
         Route::get('/{id}', [AreaController::class, 'show']);
         Route::put('/{id}/update', [AreaController::class, 'update']);
     });
 
     Route::prefix('store-locations')->group(function () {
+        Route::get('/', [StoreLocationController::class, 'index']);
         Route::post('/add', [StoreLocationController::class, 'store']);
         Route::get('/{id}', [StoreLocationController::class, 'show']);
         Route::put('/{id}/update', [StoreLocationController::class, 'update']);
@@ -187,6 +195,27 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/add', [StockOpnameController::class, 'store']);
         Route::get('/{id}', [StockOpnameController::class, 'show']);
         Route::put('/{id}/update', [StockOpnameController::class, 'update']);
+        Route::put('/{id}/submit', [StockOpnameController::class, 'submit']);
         Route::delete('/{id}/delete', [StockOpnameController::class, 'destroy']);
+    });
+
+    Route::prefix('transfer-outs')->group(function () {
+        Route::get('/', [TransferOutController::class, 'index']);
+        Route::post('/add', [TransferOutController::class, 'store']);
+        Route::get('/{id}', [TransferOutController::class, 'show']);
+        Route::put('/{id}/update', [TransferOutController::class, 'update']);
+        Route::delete('/{id}/delete', [TransferOutController::class, 'destroy']);
+        Route::put('/{id}/approve-area-manager', [TransferOutController::class, 'approveAreaManager']);
+        Route::put('/{id}/reject', [TransferOutController::class, 'reject']);
+    });
+
+    Route::prefix('transfer-ins')->group(function () {
+        Route::get('/', [TransferInController::class, 'index']);
+        Route::get('/available-transfer-outs', [TransferInController::class, 'availableTransferOut']);
+        Route::post('/add', [TransferInController::class, 'store']);
+        Route::get('/{id}', [TransferInController::class, 'show']);
+        Route::put('/{id}/update', [TransferInController::class, 'update']);
+        Route::put('/{id}/approve-supply-chain-management', [TransferInController::class, 'approveSCM']);
+        Route::put('/{id}/reject', [TransferInController::class, 'reject']);
     });
 });

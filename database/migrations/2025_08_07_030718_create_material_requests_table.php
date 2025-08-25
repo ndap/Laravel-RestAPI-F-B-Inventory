@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('material_request_id')->primary()->unique();
             $table->date('requested_date');
             $table->date('due_date');
-            $table->text('reason');
+            $table->text('reason')->nullable();
             $table->string('status');
             $table->string('created_by_id');
             $table->timestamp('created_at');

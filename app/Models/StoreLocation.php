@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
 use App\Models\Area;
+use App\Models\TransferOut;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class StoreLocation extends Model
@@ -40,6 +41,16 @@ class StoreLocation extends Model
     public function stockOpname()
     {
         return $this->hasOne(StockOpname::class, 'store_location_by_id', 'store_location_id');
+    }
+
+    public function transferOutAsSource()
+    {
+        return $this->hasMany(TransferOut::class, 'store_source_loc_id', 'store_location_id');
+    }
+
+    public function transferOutAsDestination()
+    {
+        return $this->hasMany(TransferOut::class, 'store_dest_loc_id', 'store_location_id');
     }
 
     protected static function boot()

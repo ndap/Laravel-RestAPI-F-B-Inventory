@@ -32,8 +32,8 @@ class UserController extends Controller
 
         // Load the user with relationships
         $user = User::with(['position', 'storeLocation', 'area'])
-                   ->where('employee_id', $user->employee_id)
-                   ->first();
+            ->where('employee_id', $user->employee_id)
+            ->first();
 
         return response()->json([
             'success' => true,
@@ -49,8 +49,8 @@ class UserController extends Controller
     {
         try {
             $user = User::with(['position', 'storeLocation', 'area'])
-                       ->where('employee_id', $employee_id)
-                       ->first();
+                ->where('employee_id', $employee_id)
+                ->first();
 
             if (!$user) {
                 return response()->json([
@@ -137,8 +137,76 @@ class UserController extends Controller
         }
     }
 
+    /**
+     * Update user data by admin
+     */
+    public function updateUserData(Request $request, $employee_id)
+    {
+        try {
+            $request->validate([
+                'position_id' => 'nullable|exists:positions,position_id',
+                'area_id' => 'nullable|exists:area,area_id',
+                'store_location_id' => 'nullable|exists:store_location,store_location_id'
+            ]);
+
+            $user = User::where('employee_id', $employee_id)->firstOrFail();
+            $adminUser = $request->user();
+
+            // Check if admin has permission to update user data
+            if (!$adminUser->canAction('approve_user')) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthorized to update user data'
+                ], 401);
+            }
+
+            $updateData = [];
+
+            if ($request->has('position_id')) {
+                $updateData['position_id'] = $request->position_id;
+            }
+            if ($request->has('area_id')) {
+                $updateData['area_id'] = $request->area_id;
+            }
+            if ($request->has('store_location_id')) {
+                $updateData['store_location_id'] = $request->store_location_id;
+            }
+
+            if (empty($updateData)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No data provided for update'
+                ], 400);
+            }
+
+            $updateData['updated_at'] = now();
+            $user->update($updateData);
+
+            // Reload user with relationships
+            $user = User::with(['position', 'storeLocation', 'area'])
+                ->where('employee_id', $employee_id)
+                ->first();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'User data updated successfully',
+                'data' => new UserResource($user)
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update user data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
     public function approveUser(Request $request, $employee_id)
     {
+        $request->validate([
+            'position_id' => 'required|exists:positions,position_id',
+            'area_id' => 'required|exists:area,area_id',
+            'store_location_id' => 'nullable|exists:store_location,store_location_id'
+        ]);
         $user = User::where('employee_id', $employee_id)->firstOrFail();
         $userApprover = $request->user();
 
@@ -149,11 +217,59 @@ class UserController extends Controller
         $user->update([
             'approved_id' => $userApprover->employee_id,
             'approved_at' => now(),
+            'position_id' => $request->position_id,
+            'area_id' => $request->area_id,
+            'store_location_id' => $request->store_location_id ?? null,
             'isActive' => true
         ]);
 
         return response()->json([
             'message' => "You've been approved this user.",
+            'data' => new UserResource($user)
+        ]);
+    }
+
+    public function rejected(Request $request, $employee_id)
+    {
+        $userApprover = $request->user();
+        if (!$userApprover->canAction('reject_user')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $user = User::findOrFail($employee_id);
+        if ($user->approved_id != null) {
+            return response()->json([
+                'message' => 'This user has been approved.'
+            ]);
+        }
+
+        $user->delete();
+        return response()->json([
+            'message' => 'You rejected this user.'
+        ]);
+    }
+
+    public function inActive(Request $request, $employee_id)
+    {
+        $userApprover = $request->user();
+        if (!$userApprover->canAction('approve_user')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $user = User::findOrFail($employee_id);
+        if ($user->approved_id != null && !$user->isActive) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User tersebut sudah InActive.'
+            ]);
+        }
+
+        $user->update([
+            'isActive' => false
+        ]);
+
+        return response()->json([
+            'message' => "You've been inActive this user.",
             'data' => new UserResource($user)
         ]);
     }

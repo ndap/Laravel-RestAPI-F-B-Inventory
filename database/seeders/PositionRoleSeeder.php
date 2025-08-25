@@ -21,6 +21,7 @@ class PositionRoleSeeder extends Seeder
         $itHeadOfficePosition = Position::where('position_name', 'IT Head Office')->first();
         $accounting = Position::where('position_name', 'accounting')->first();
         $procurementPosition = Position::where('position_name', 'Procurement')->first();
+        $supplyChainManagementPosition = Position::where('position_name', 'Supply Chain Management')->first();
 
         // Get action-based roles
         $approveUserRole = Role::where('role_name', 'approve_user')->first();
@@ -45,7 +46,7 @@ class PositionRoleSeeder extends Seeder
         $deleteAreaRole = Role::where('role_name', 'delete_area')->first();
         $createDirectPurchase = Role::where('role_name', 'create_direct_purchase')->first();
         $editDirectPurchase = Role::where('role_name', 'edit_direct_purchase')->first();
-        $deleteDirectPurchase = Role::where ('role_name', 'delete_direct_purchase')->first();
+        $deleteDirectPurchase = Role::where('role_name', 'delete_direct_purchase')->first();
         $approvedDirectPurchaseAm = Role::where('role_name', 'approve_direct_purchase_am')->first();
         $approvedDirectPurchaseScm = Role::where('role_name', 'approve_direct_purchase_scm')->first();
         $approvedDirectPurchaseAcc = Role::where('role_name', 'approve_direct_purchase_acc')->first();
@@ -72,7 +73,16 @@ class PositionRoleSeeder extends Seeder
         $transactionTypeManageRole = Role::where('role_name', 'transaction_type_manage')->first();
         $uomViewRole = Role::where('role_name', 'uom_view')->first();
         $uomManageRole = Role::where('role_name', 'uom_manage')->first();
-
+        $createTransferOut = Role::where('role_name', 'create_transfer_out')->first();
+        $editTransferOut = Role::where('role_name', 'edit_transfer_out')->first();
+        $deleteTransferOut = Role::where('role_name', 'delete_transfer_out')->first();
+        $approveAmTransferOut = Role::where('role_name', 'approve_am_transfer_out')->first();
+        $rejectAmTransferOut = Role::where('role_name', 'reject_am_transfer_out')->first();
+        $createTransferIn = Role::where('role_name', 'create_transfer_in')->first();
+        $editTransferIn = Role::where('role_name', 'edit_transfer_in')->first();
+        $deleteTransferIn = Role::where('role_name', 'delete_transfer_in')->first();
+        $approveSCMTransferIn = Role::where('role_name', 'approve_scm_transfer_in')->first();
+        $rejectSCMTransferIn = Role::where('role_name', 'reject_scm_transfer_in')->first();
 
         // Area Manager permissions - can approve users and manage material requests
         $areaManagerPermissions = [
@@ -84,6 +94,11 @@ class PositionRoleSeeder extends Seeder
             $createMaterialRequestSummarizeRole,
             $editMaterialRequestSummarizeRole,
             $deleteMaterialRequestSummarizeRole,
+            $createTransferOut,
+            $editTransferOut,
+            $deleteTransferOut,
+            $approveAmTransferOut,
+            $rejectAmTransferOut
         ];
 
         if ($areaManagerPosition) {
@@ -105,7 +120,13 @@ class PositionRoleSeeder extends Seeder
             $deleteMaterialRequestRole,
             $createStockOpname,
             $editStockOpname,
-            $deleteStockOpname
+            $deleteStockOpname,
+            $createTransferOut,
+            $editTransferOut,
+            $deleteTransferOut,
+            $createTransferIn,
+            $editTransferIn,
+            $deleteTransferIn
         ];
 
         if ($userOutletPosition) {
@@ -171,6 +192,11 @@ class PositionRoleSeeder extends Seeder
             $transactionTypeManageRole,
             $uomViewRole,
             $uomManageRole,
+            $createTransferOut,
+            $editTransferOut,
+            $deleteTransferOut,
+            $approveAmTransferOut,
+            $rejectAmTransferOut
         ];
 
         if ($itHeadOfficePosition) {
@@ -196,6 +222,23 @@ class PositionRoleSeeder extends Seeder
                 if ($role) {
                     PositionRoleTrans::create([
                         'position_id' => $procurementPosition->position_id,
+                        'role_id' => $role->role_id,
+                        'is_allowed' => true
+                    ]);
+                }
+            }
+        }
+
+        $supplyChainManagementPermission = [
+            $approveSCMTransferIn,
+            $rejectSCMTransferIn
+        ];
+
+        if ($supplyChainManagementPosition) {
+            foreach ($supplyChainManagementPermission as $role) {
+                if ($role) {
+                    PositionRoleTrans::create([
+                        'position_id' => $supplyChainManagementPosition->position_id,
                         'role_id' => $role->role_id,
                         'is_allowed' => true
                     ]);

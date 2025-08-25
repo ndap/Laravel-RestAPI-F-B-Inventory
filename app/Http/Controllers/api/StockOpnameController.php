@@ -144,8 +144,8 @@ class StockOpnameController extends Controller
                 'input_date' => $validated['input_date'],
                 'store_location_by_id' => $validated['store_location_by_id'],
                 'counted_by_id' => $validated['counted_by_id'],
-                'prepared_by_id' => $validated['prepared_by_id'],
-                'status' => 'on going',
+                'prepared_by_id' => $user->employee_id,
+                'status' => 'draft',
                 'created_by_id' => $user->employee_id,
                 'created_at' => now(),
             ]);
@@ -197,44 +197,81 @@ class StockOpnameController extends Controller
         }
 
         // Check UoM and Transaction Type configuration
-        foreach ($validated['details'] as $detail) {
-            $item = Item::with('itemUoMTypeTrans')->find($detail['item_id']);
-            if (!$item || !$item->itemUoMTypeTrans()->exists()) {
-                return response()->json([
-                    'message' => 'The selected item does not have UoM and Transaction Type configuration.',
-                    'item_id' => $detail['item_id']
-                ], 422);
+        if (isset($validated['details'])) {
+            foreach ($validated['details'] as $detail) {
+                $item = Item::with('itemUoMTypeTrans')->find($detail['item_id']);
+                if (!$item || !$item->itemUoMTypeTrans()->exists()) {
+                    return response()->json([
+                        'message' => 'The selected item does not have UoM and Transaction Type configuration.',
+                        'item_id' => $detail['item_id']
+                    ], 422);
+                }
             }
         }
 
         DB::beginTransaction();
         try {
             $stockOpname = StockOpname::findOrFail($stock_opname_id);
-            if ($stockOpname->status !== 'on going') {
-                throw new Exception('Cannot update processed material request');
+            if ($stockOpname->status === 'completed') {
+                throw new Exception('Cannot update submitted stock opname');
             }
 
             $stockOpname->update([
-                'stock_opname_date' => $validated['stock_opname_date'],
-                'input_date' => $validated['input_date'],
-                'store_location_by_id' => $validated['store_location_by_id'],
-                'counted_by_id' => $validated['counted_by_id'],
-                'prepared_by_id' => $validated['prepared_by_id'],
-                'status' => 'on going',
+                'stock_opname_date' => $validated['stock_opname_date'] ?? $stockOpname->stock_opname_date,
+                'input_date' => $validated['input_date'] ?? $stockOpname->input_date,
+                'store_location_by_id' => $validated['store_location_by_id'] ?? $stockOpname->store_location_by_id,
+                'counted_by_id' => $validated['counted_by_id'] ?? $stockOpname->counted_by_id,
+                'prepared_by_id' => $validated['prepared_by_id'] ?? $stockOpname->prepared_by_id,
+                'status' => 'draft',
                 'updated_at' => now()
             ]);
 
-            $stockOpname->stockOpnameDetail()->delete();
-            foreach ($validated['details'] as $detail) {
-                $stockOpname->stockOpnameDetail()->create([
-                    'item_id' => $detail['item_id'],
-                    'quantity' => $detail['quantity']
-                ]);
+            if (isset($validated['details'])) {
+                $stockOpname->stockOpnameDetail()->delete();
+                foreach ($validated['details'] as $detail) {
+                    $stockOpname->stockOpnameDetail()->create([
+                        'item_id' => $detail['item_id'],
+                        'quantity' => $detail['quantity']
+                    ]);
+                }
             }
 
             DB::commit();
             return response()->json([
                 'message' => 'Successfully updated stock opname.',
+                'data' => new StockOpnameResource($stockOpname)
+            ]);
+        } catch (Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'message' => $e->getMessage()
+            ], 400);
+        }
+    }
+
+    public function submit(Request $request, $stock_opname_id)
+    {
+        $user = $request->user();
+        if (!$user->canAction('create_stock_opname' || 'edit_stock_opname' || 'delete_stock_opname')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        DB::beginTransaction();
+        try {
+            $stockOpname = StockOpname::findOrFail($stock_opname_id);
+
+            if ($stockOpname->status === 'completed') {
+                throw new Exception('Stock opname is already submitted');
+            }
+
+            $stockOpname->update([
+                'status' => 'submitted',
+                'updated_at' => now()
+            ]);
+
+            DB::commit();
+            return response()->json([
+                'message' => 'Successfully submitted stock opname.',
                 'data' => new StockOpnameResource($stockOpname)
             ]);
         } catch (Exception $e) {
@@ -253,8 +290,8 @@ class StockOpnameController extends Controller
         }
 
         $stockOpname = StockOpname::with('stockOpnameDetail')->findOrFail($stock_opname_id);
-        if ($stockOpname->status !== 'on going') {
-            throw new Exception('Cannot delete processed material request');
+        if ($stockOpname->status === 'completed') {
+            throw new Exception('Cannot delete submitted stock opname');
         }
 
         $stockOpname->stockOpnameDetail()->delete();

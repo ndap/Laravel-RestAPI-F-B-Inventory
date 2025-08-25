@@ -19,18 +19,12 @@ class MaterialRequestController extends Controller
 
             // Get the area_id from user's direct area_id or from store_location->area_id
             $userAreaId = $user->area_id;
-
-            // If user doesn't have direct area_id, get it from store_location
-            if (!$userAreaId && $user->store_location_id) {
-                $userAreaId = $user->storeLocation->area_id ?? null;
-            }
+            $userStoreId = $user->store_location_id;
 
             // Check if user has area with area_name 'All' - if so, show all material requests
             $userAreaName = null;
             if ($userAreaId) {
                 $userAreaName = $user->area ? $user->area->area_name : null;
-            } elseif ($user->store_location_id && $user->storeLocation && $user->storeLocation->area) {
-                $userAreaName = $user->storeLocation->area->area_name;
             }
 
             // Start building the query
@@ -42,8 +36,7 @@ class MaterialRequestController extends Controller
                 'rejectedBy'
             ]);
 
-            // If user doesn't have 'All' area, apply area filtering
-            if ($userAreaName !== 'All') {
+            if ($user->canAction('approve_am_material_request')) {
                 $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
                     $subQuery->where(function ($areaQuery) use ($userAreaId) {
                         // Check if created_by user has direct area_id that matches
@@ -54,6 +47,24 @@ class MaterialRequestController extends Controller
                             });
                     });
                 });
+            }
+
+            // If user doesn't have 'All' area, apply area filtering
+            if ($userAreaName !== 'All') {
+                if ($user->canAction('approve_am_material_request')) {
+                    $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
+                        $subQuery->where(function ($areaQuery) use ($userAreaId) {
+                            $areaQuery->where('area_id', $userAreaId);
+                        });
+                    });
+                } else {
+                    $query->whereHas('createdBy', function ($subQuery) use ($userStoreId) {
+                        $subQuery->where(function ($areaQuery) use ($userStoreId) {
+                            // Check if created_by user has direct area_id that matches
+                            $areaQuery->where('store_location_id', $userStoreId);
+                        });
+                    });
+                }
             }
 
             // Apply search filter if provided
