@@ -22,6 +22,7 @@ use App\Http\Controllers\api\PasswordResetController;
 use App\Http\Controllers\api\StoreLocationController;
 use App\Http\Controllers\Api\MaterialRequestController;
 use App\Http\Controllers\api\MaterialRequestSumController;
+use App\Http\Controllers\api\PurchaseOrderController;
 use App\Http\Controllers\api\StockOpnameController;
 use App\Http\Controllers\api\TransferOutController;
 use App\Http\Controllers\api\TransferInController;
@@ -217,5 +218,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{id}/update', [TransferInController::class, 'update']);
         Route::put('/{id}/approve-supply-chain-management', [TransferInController::class, 'approveSCM']);
         Route::put('/{id}/reject', [TransferInController::class, 'reject']);
+    });
+
+    Route::prefix('purchase-orders')->group(function () {
+        Route::get('/', [PurchaseOrderController::class, 'index']);
+        Route::get('/{id}', [PurchaseOrderController::class, 'show']);
     });
 });

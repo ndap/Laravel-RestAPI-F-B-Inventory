@@ -90,11 +90,11 @@ class AuthController extends Controller
             'remember' => 'sometimes|boolean'
         ]);
 
-        $login = $request->input('login');
+        $login = trim($request->input('login'));
         $password = $request->input('password');
         $remember = $request->boolean('remember', false);
 
-        // Cari user berdasarkan employee_id, email, atau phone
+        // Find user by employee_id, email, or phone
         $user = User::where('employee_id', $login)
             ->orWhere('email', $login)
             ->orWhere('phone', $login)
@@ -107,24 +107,23 @@ class AuthController extends Controller
             ], 401);
         }
 
-        if ($user->approved_id != null && !$user->isActive) {
+        // Check if user is approved
+        if ($user->approved_id === null) {
             return response()->json([
                 'success' => false,
-                'message' => 'Anda bukan bagian dari perusahaan.'
-            ], 400);
+                'message' => 'Akun Anda belum disetujui oleh admin.'
+            ], 403);
         }
 
         // Check if user is active
         if (!$user->isActive) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akun Anda masih menunggu persetujuan.',
-                'user_status' => 'pending'
+                'message' => 'Akun Anda telah dinonaktifkan.'
             ], 403);
         }
 
-
-        // Generate token (Laravel Sanctum)
+        // Generate token
         $tokenName = $remember ? 'auth_token_remember' : 'auth_token';
         $token = $user->createToken($tokenName)->plainTextToken;
 
@@ -133,8 +132,7 @@ class AuthController extends Controller
             'message' => 'Login berhasil',
             'user' => new UserResource($user),
             'token' => $token,
-            'remember' => $remember,
-            'user_status' => 'approved'
+            'remember' => $remember
         ]);
     }
 
