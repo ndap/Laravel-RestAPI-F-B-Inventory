@@ -17,6 +17,7 @@ class AreaResource extends JsonResource
         return [
             'area_id' => $this->area_id,
             'area_name' => $this->area_name,
+            'store_location' => StoreLocationResource::collection($this->storeLocation)
         ];
     }
 }

@@ -9,6 +9,7 @@ class PurchaseOrder extends Model
     protected $primaryKey = 'purchase_order_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
     protected $fillable = [
         'purchase_order_id',
         'purchase_date',
