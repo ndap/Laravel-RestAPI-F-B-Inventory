@@ -111,7 +111,7 @@ class AuthController extends Controller
         if ($user->approved_id != null && $user->isActive == false) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akun Anda belum disetujui oleh admin.'
+                'message' => 'Anda bukan lagi bagian dari perusahaa.'
             ], 403);
         }
 
@@ -119,7 +119,7 @@ class AuthController extends Controller
         if (!$user->isActive) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akun Anda telah dinonaktifkan.'
+                'message' => 'Akun Anda belum memiliki approval.'
             ], 403);
         }
 

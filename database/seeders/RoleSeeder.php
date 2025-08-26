@@ -75,6 +75,11 @@ class RoleSeeder extends Seeder
             'edit_transaction_type',
             'create_uom',
             'edit_uom',
+            'grpo_view',
+            'grpo_create',
+            'grpo_edit',
+            'approve_grpo_sc',
+            'reject_grpo_sc',
         ];
 
         foreach ($actions as $action) {

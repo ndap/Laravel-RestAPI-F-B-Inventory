@@ -24,7 +24,7 @@ class PurchaseOrderSeeder extends Seeder
             ['code' => 'V005', 'name' => 'CV Sukses Mandiri'],
         ];
 
-        $statuses = ['pending', 'approved', 'completed', 'cancelled'];
+        $statuses = ['shipping'];
 
         // Get some items for purchase order details
         $items = Item::take(10)->get();

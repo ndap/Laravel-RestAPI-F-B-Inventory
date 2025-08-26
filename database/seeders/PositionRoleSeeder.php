@@ -89,6 +89,12 @@ class PositionRoleSeeder extends Seeder
         $editTransactionTypeRole = Role::where('role_name', 'edit_transaction_type')->first();
         $createUoMRole = Role::where('role_name', 'create_uom')->first();
         $editUoMRole = Role::where('role_name', 'edit_uom')->first();
+        $grpoView = Role::where('role_name', 'grpo_view')->first();
+        $grpoCreate = Role::where('role_name', 'grpo_create')->first();
+        $grpoEdit = Role::where('role_name', 'grpo_edit')->first();
+        $approveGrpoSc = Role::where('role_name', 'approve_grpo_sc')->first();
+        $rejectGrpoSc = Role::where('role_name', 'reject_grpo_sc')->first();
+
 
         // Area Manager permissions - can approve users and manage material requests
         $areaManagerPermissions = [
