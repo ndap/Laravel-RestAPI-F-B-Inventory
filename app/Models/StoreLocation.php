@@ -30,13 +30,9 @@ class StoreLocation extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class, 'store_location_id', 'store_location_id');
+        return $this->hasOne(User::class, 'store_location_id', 'store_location_id');
     }
 
-    public function area()
-    {
-        return $this->belongsTo(Area::class, 'area_id', 'area_id');
-    }
 
     public function stockOpname()
     {
@@ -51,6 +47,11 @@ class StoreLocation extends Model
     public function transferOutAsDestination()
     {
         return $this->hasMany(TransferOut::class, 'store_dest_loc_id', 'store_location_id');
+    }
+
+    public function area()
+    {
+        return $this->belongsTo(Area::class, 'area_id', 'area_id');
     }
 
     protected static function boot()

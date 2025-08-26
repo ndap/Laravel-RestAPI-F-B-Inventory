@@ -18,11 +18,6 @@ class GRPOController extends Controller
 {
     public function index(Request $request)
     {
-        $user = $request->user();
-        if (!$user->canAction('grpo_view')) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
-
         $grpos = GRPO::with([
             'GRPODetail.item',
             'GRPOAttachTrans.attachment',
@@ -40,11 +35,6 @@ class GRPOController extends Controller
 
     public function show(Request $request, $id)
     {
-        $user = $request->user();
-        if (!$user->canAction('grpo_view')) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
-
         $grpo = GRPO::with([
             'GRPODetail.item',
             'GRPOAttachTrans.attachment',
@@ -63,7 +53,7 @@ class GRPOController extends Controller
     public function store(Request $request)
     {
         $user = $request->user();
-        if (!$user->canAction('grpo_create')) {
+        if (!$user->canAction('create_grpo')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -184,7 +174,7 @@ class GRPOController extends Controller
     public function update(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('grpo_edit')) {
+        if (!$user->canAction('edit_grpo')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -312,7 +302,7 @@ class GRPOController extends Controller
     public function approveSC(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('approve_grpo_sc')) {
+        if (!$user->canAction('approved_sc_grpo')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -349,7 +339,7 @@ class GRPOController extends Controller
     public function reject(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('reject_grpo_sc')) {
+        if (!$user->canAction('rejected_sc_grpo')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 

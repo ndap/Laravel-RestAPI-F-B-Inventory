@@ -18,6 +18,7 @@ class AreaSeeder extends Seeder
             ['area_name' => 'Jakarta'],
             ['area_name' => 'Bandung'],
             ['area_name' => 'Surabaya'],
+            ['area_name' => 'All'],
         ];
 
         foreach ($areas as $area) {

@@ -11,20 +11,12 @@ class ItemController extends Controller
 {
     public function index(Request $request)
     {
-        $user = $request->user();
-        if (!$user->canAction('item_view')) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
         $items = Item::with(['uomTypeTrans', 'uom'])->get();
         return ItemResource::collection($items);
     }
 
     public function show(Request $request, $id)
     {
-        $user = $request->user();
-        if (!$user->canAction('item_view')) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
         $item = Item::with(['uomTypeTrans', 'uom'])->findOrFail($id);
         return new ItemResource($item);
     }
@@ -32,7 +24,7 @@ class ItemController extends Controller
     public function store(Request $request)
     {
         $user = $request->user();
-        if (!$user->canAction('item_manage')) {
+        if (!$user->canAction('create_item')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $validated = $request->validate([
@@ -54,7 +46,7 @@ class ItemController extends Controller
     public function update(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('item_manage')) {
+        if (!$user->canAction('edit_item')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $item = Item::findOrFail($id);

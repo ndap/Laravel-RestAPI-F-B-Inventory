@@ -156,12 +156,43 @@ class StoreLocationController extends Controller
 
         $storeLocation = StoreLocation::findOrFail($store_location_id);
 
+        if ($storeLocation->isActive == false) {
+            return response()->json([
+                'message' => 'This store location already inActive.'
+            ]);
+        }
+
         $storeLocation->update([
             'isActive' => false
         ]);
 
         return response()->json([
             'message' => 'This store location deactivated.',
+            'data' => new StoreLocationResource($storeLocation)
+        ]);
+    }
+
+    public function storeLocationActivate(Request $request, $store_location_id)
+    {
+        $user = $request->user();
+        if (!$user->canAction('activate_store_location')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $storeLocation = StoreLocation::findOrFail($store_location_id);
+
+        if ($storeLocation->isActive == true) {
+            return response()->json([
+                'message' => 'This store location already Active.'
+            ]);
+        }
+
+        $storeLocation->update([
+            'isActive' => true
+        ]);
+
+        return response()->json([
+            'message' => 'This store location activated.',
             'data' => new StoreLocationResource($storeLocation)
         ]);
     }

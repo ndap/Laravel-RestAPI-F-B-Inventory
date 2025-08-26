@@ -203,34 +203,34 @@ class PositionController extends Controller
     }
 
     // Delete position
-    public function destroy(Request $request, $position_id)
-    {
-        $user = $request->user();
-        if (!$user->canAction('delete_position')) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
+    // public function destroy(Request $request, $position_id)
+    // {
+    //     $user = $request->user();
+    //     if (!$user->canAction('delete_position')) {
+    //         return response()->json(['message' => 'Unauthorized'], 403);
+    //     }
 
-        $position = Position::findOrFail($position_id);
+    //     $position = Position::findOrFail($position_id);
 
-        // Hapus relasi role
-        $position->positionRoleTrans()->delete();
+    // Hapus relasi role
+    // $position->positionRoleTrans()->delete();
 
-        // Update semua user yang memiliki position ini
-        $users = User::where('position_id', $position_id)->get();
-        foreach ($users as $user) {
-            $user->update([
-                'position_id' => 'PST-001'
-            ]);
-        }
+    // Update semua user yang memiliki position ini
+    // $users = User::where('position_id', $position_id)->get();
+    // foreach ($users as $user) {
+    //     $user->update([
+    //         'position_id' => 'PST-001'
+    //     ]);
+    // }
 
-        // Hapus position
-        $position->delete();
+    // Hapus position
+    //     $position->delete();
 
-        return response()->json([
-            'message' => 'Position deleted successfully',
-            'affected_users_count' => $users->count()
-        ]);
-    }
+    //     return response()->json([
+    //         'message' => 'Position deleted successfully',
+    //         'affected_users_count' => $users->count()
+    //     ]);
+    // }
 
     public function deactivate(Request $request, $position_id)
     {
@@ -241,6 +241,11 @@ class PositionController extends Controller
 
         $position = Position::findOrFail($position_id);
 
+        if ($position->isActive == false) {
+            return response()->json([
+                'message' => 'This position is already inactive.'
+            ], 400);
+        }
 
         $position->update([
             'isActive' => false
@@ -248,6 +253,31 @@ class PositionController extends Controller
 
         return response()->json([
             'message' => 'This position deactivated.',
+            'data' => new PositionResource($position)
+        ]);
+    }
+
+    public function positionActivate(Request $request, $position_id)
+    {
+        $user = $request->user();
+        if (!$user->canAction('activate_position')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $position = Position::findOrFail($position_id);
+
+        if ($position->isActive == true) {
+            return response()->json([
+                'message' => 'This position is already active.'
+            ], 400);
+        }
+
+        $position->update([
+            'isActive' => true
+        ]);
+
+        return response()->json([
+            'message' => 'This position activated.',
             'data' => new PositionResource($position)
         ]);
     }

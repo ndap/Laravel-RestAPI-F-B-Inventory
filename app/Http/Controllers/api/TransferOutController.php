@@ -428,7 +428,7 @@ class TransferOutController extends Controller
         }
 
         $user = $request->user();
-        if (!$user->canAction('approve_am_transfer_out')) {
+        if (!$user->canAction('approved_am_transfer_out')) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Unauthorized to approve'
@@ -473,7 +473,7 @@ class TransferOutController extends Controller
         }
 
         $user = $request->user();
-        if (!$user->canAction('reject_am_transfer_out')) {
+        if (!$user->canAction('rejected_transfer_out')) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Unauthorized to reject'

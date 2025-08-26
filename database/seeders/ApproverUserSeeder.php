@@ -21,6 +21,7 @@ class ApproverUserSeeder extends Seeder
             'phone' => '081234567890',
             'position_id' => 'PST-002',
             'store_location_id' => null,
+            'area_id' => 'AREA-004',
             'isActive' => true,
             'created_at' => now(),
         ]);

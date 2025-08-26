@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('area', function (Blueprint $table) {
             $table->string('area_id')->primary()->unique();
             $table->string('area_name');
+            $table->boolean('isActive')->default(true);
             $table->timestamps();
         });
     }
