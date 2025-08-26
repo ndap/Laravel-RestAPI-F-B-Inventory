@@ -12,9 +12,6 @@ class UoMController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        if (!$user->canAction('uom_view')) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
         $uoms = UoM::all();
         return UoMResource::collection($uoms);
     }
@@ -22,9 +19,6 @@ class UoMController extends Controller
     public function show(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('uom_view')) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
         $uom = UoM::findOrFail($id);
         return new UoMResource($uom);
     }
@@ -32,7 +26,7 @@ class UoMController extends Controller
     public function store(Request $request)
     {
         $user = $request->user();
-        if (!$user->canAction('uom_manage')) {
+        if (!$user->canAction('create_uom')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $validated = $request->validate([
@@ -52,7 +46,7 @@ class UoMController extends Controller
     public function update(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('uom_manage')) {
+        if (!$user->canAction('edit_uom')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $uom = UoM::findOrFail($id);

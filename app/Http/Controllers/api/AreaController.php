@@ -5,6 +5,7 @@ namespace App\Http\Controllers\api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AreaResource;
 use App\Models\Area;
+use App\Models\StoreLocation;
 use Illuminate\Http\Request;
 
 class AreaController extends Controller
@@ -66,6 +67,7 @@ class AreaController extends Controller
 
         $area = Area::create([
             'area_name' => $request->area_name,
+            'isActive' => true
         ]);
 
         return response()->json([
@@ -103,5 +105,69 @@ class AreaController extends Controller
         ]);
     }
 
-    public function destroy() {}
+    // public function destroy() {}
+
+    public function deactivate(Request $request, $area_id)
+    {
+        $user = $request->user();
+        if (!$user->canAction('deactivate_area')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $area = Area::findOrFail($area_id);
+
+        if ($area->isActive == false) {
+            return response()->json([
+                'message' => 'This area is already inactive.'
+            ], 400);
+        }
+
+        $area->update([
+            'isActive' => false
+        ]);
+
+        $storeLocation = StoreLocation::where('area_id', $area_id)->get();
+        foreach ($storeLocation as $store) {
+            $store->update([
+                'isActive' => false
+            ]);
+        }
+
+        return response()->json([
+            'message' => 'Area successfully deactivated.',
+            'data' => new AreaResource($area)
+        ]);
+    }
+
+    public function areaActivate(Request $request, $area_id)
+    {
+        $user = $request->user();
+        if (!$user->canAction('activate_area')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $area = Area::findOrFail($area_id);
+
+        if ($area->isActive == true) {
+            return response()->json([
+                'message' => 'This area is already active.'
+            ], 400);
+        }
+
+        $area->update([
+            'isActive' => true
+        ]);
+
+        $storeLocation = StoreLocation::where('area_id', $area_id)->get();
+        foreach ($storeLocation as $store) {
+            $store->update([
+                'isActive' => true
+            ]);
+        }
+
+        return response()->json([
+            'message' => 'Area successfully activated.',
+            'data' => new AreaResource($area)
+        ]);
+    }
 }

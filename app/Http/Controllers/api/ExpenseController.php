@@ -11,20 +11,12 @@ class ExpenseController extends Controller
 {
     public function index(Request $request)
     {
-        $user = $request->user();
-        if (!$user->canAction('expense_view')) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
         $expenses = Expense::all();
         return ExpenseResource::collection($expenses);
     }
 
     public function show(Request $request, $id)
     {
-        $user = $request->user();
-        if (!$user->canAction('expense_view')) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
         $expense = Expense::findOrFail($id);
         return new ExpenseResource($expense);
     }
@@ -32,7 +24,7 @@ class ExpenseController extends Controller
     public function store(Request $request)
     {
         $user = $request->user();
-        if (!$user->canAction('expense_manage')) {
+        if (!$user->canAction('create_expense')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $validated = $request->validate([
@@ -52,7 +44,7 @@ class ExpenseController extends Controller
     public function update(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('expense_manage')) {
+        if (!$user->canAction('edit_expense')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $expense = Expense::findOrFail($id);

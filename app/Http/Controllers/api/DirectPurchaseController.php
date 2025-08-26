@@ -202,7 +202,7 @@ class DirectPurchaseController extends Controller
     public function approveAM(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('approve_direct_purchase_am')) {
+        if (!$user->canAction('approved_am_direct_purchase')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $directPurchase = DirectPurchase::findOrFail($id);
@@ -228,7 +228,7 @@ class DirectPurchaseController extends Controller
     public function approveSCM(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('approve_direct_purchase_scm')) {
+        if (!$user->canAction('approved_scm_direct_purchase')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $directPurchase = DirectPurchase::findOrFail($id);
@@ -254,7 +254,7 @@ class DirectPurchaseController extends Controller
     public function approveACC(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('approve_direct_purchase_acc')) {
+        if (!$user->canAction('approved_acc_direct_purchase')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $directPurchase = DirectPurchase::findOrFail($id);
@@ -281,11 +281,7 @@ class DirectPurchaseController extends Controller
     public function reject(Request $request, $id)
     {
         $user = $request->user();
-        if (
-            !$user->canAction('reject_direct_purchase_am') &&
-            !$user->canAction('reject_direct_purchase_scm') &&
-            !$user->canAction('reject_direct_purchase_acc')
-        ) {
+        if (!$user->canAction('rejected_direct_purchase')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $directPurchase = DirectPurchase::findOrFail($id);
@@ -332,7 +328,7 @@ class DirectPurchaseController extends Controller
             'attachment_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120'
         ]);
 
-        \DB::beginTransaction();
+        DB::beginTransaction();
         try {
             if ($request->has('purchase_store_name')) {
                 $directPurchase->purchase_store_name = $request->purchase_store_name;
@@ -395,16 +391,20 @@ class DirectPurchaseController extends Controller
             }
 
             $directPurchase->save();
-            \DB::commit();
+            DB::commit();
 
             return response()->json([
                 'message' => 'Direct purchase updated',
                 'data' => new DirectPurchaseResource($directPurchase->fresh([
-                    'directPurchaseDetail', 'dirAttachTrans.attachment', 'expense', 'storeLocation', 'createdBy'
+                    'directPurchaseDetail',
+                    'dirAttachTrans.attachment',
+                    'expense',
+                    'storeLocation',
+                    'createdBy'
                 ]))
             ]);
         } catch (\Exception $e) {
-            \DB::rollBack();
+            DB::rollBack();
             return response()->json(['message' => 'Failed', 'error' => $e->getMessage()], 500);
         }
     }
@@ -422,7 +422,7 @@ class DirectPurchaseController extends Controller
             return response()->json(['message' => 'Can only delete if status is reject'], 400);
         }
 
-        \DB::beginTransaction();
+        DB::beginTransaction();
         try {
             // Hapus detail
             DirectPurchaseDetail::where('direct_purchase_id', $directPurchase->direct_purchase_id)->delete();
@@ -437,10 +437,10 @@ class DirectPurchaseController extends Controller
             }
             $directPurchase->delete();
 
-            \DB::commit();
+            DB::commit();
             return response()->json(['message' => 'Direct purchase deleted']);
         } catch (\Exception $e) {
-            \DB::rollBack();
+            DB::rollBack();
             return response()->json(['message' => 'Failed', 'error' => $e->getMessage()], 500);
         }
     }

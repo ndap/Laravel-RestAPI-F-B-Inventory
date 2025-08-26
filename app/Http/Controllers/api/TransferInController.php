@@ -271,10 +271,34 @@ class TransferInController extends Controller
         }
     }
 
+    public function destroy(Request $request, $transfer_in_id)
+    {
+        $user = $request->user();
+        if (!$user->canAction('delete_transfer_in')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $transferIn = TransferIn::with(['transferInDetail', 'transferInAttachTrans'])->findOrFail($transfer_in_id);
+        if ($transferIn->approved_scm_by_id || $transferIn->rejected_by_id) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Transfer Out is already approved or rejected'
+            ], 400);
+        }
+
+        $transferIn->transferInDetail()->delete();
+        $transferIn->transferInAttachTrans()->delete();
+        $transferIn->delete();
+
+        return response()->json([
+            'message' => 'Successfully deleted transfer in.'
+        ]);
+    }
+
     public function approveSCM(Request $request, $transfer_in_id)
     {
         $user = $request->user();
-        if (!$user->canAction('approve_scm_transfer_in')) {
+        if (!$user->canAction('approved_scm_transfer_in')) {
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
@@ -307,7 +331,7 @@ class TransferInController extends Controller
     public function reject(Request $request, $transfer_in_id)
     {
         $user = $request->user();
-        if (!$user->canAction('approve_scm_transfer_in')) {
+        if (!$user->canAction('rejected_transfer_in')) {
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 

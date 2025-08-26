@@ -243,8 +243,8 @@ class PositionController extends Controller
 
         if ($position->isActive == false) {
             return response()->json([
-                'message' => 'This position is inActive.'
-            ]);
+                'message' => 'This position is already inactive.'
+            ], 400);
         }
 
         $position->update([
@@ -260,7 +260,7 @@ class PositionController extends Controller
     public function positionActivate(Request $request, $position_id)
     {
         $user = $request->user();
-        if (!$user->canAction('deactivate_position')) {
+        if (!$user->canAction('activate_position')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -268,7 +268,7 @@ class PositionController extends Controller
 
         if ($position->isActive == true) {
             return response()->json([
-                'message' => 'This position is Active.'
+                'message' => 'This position is already active.'
             ], 400);
         }
 

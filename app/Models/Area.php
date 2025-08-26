@@ -17,6 +17,7 @@ class Area extends Model
     protected $fillable = [
         'area_id',
         'area_name',
+        'isActive'
     ];
 
     public function users()

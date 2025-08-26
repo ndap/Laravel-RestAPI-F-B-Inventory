@@ -2,19 +2,25 @@
 
 namespace App\Http\Controllers\api;
 
-use App\Http\Controllers\Controller;
-use App\Http\Resources\WasteResource;
 use App\Models\Waste;
 use App\Models\WasteDetail;
-use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\WasteResource;
+use Dotenv\Store\File\Reader;
 
 class WasteController extends Controller
 {
     public function index()
     {
         $wastes = Waste::with([
-            'createdBy', 'approvedAMBy', 'approvedACCBy', 'rejectedBy', 'wasteDetail.wasteReason'
+            'createdBy',
+            'approvedAMBy',
+            'approvedACCBy',
+            'rejectedBy',
+            'wasteDetail.wasteReason'
         ])->get();
 
         return WasteResource::collection($wastes);
@@ -23,7 +29,11 @@ class WasteController extends Controller
     public function show($id)
     {
         $waste = Waste::with([
-            'createdBy', 'approvedAMBy', 'approvedACCBy', 'rejectedBy', 'wasteDetail.wasteReason'
+            'createdBy',
+            'approvedAMBy',
+            'approvedACCBy',
+            'rejectedBy',
+            'wasteDetail.wasteReason'
         ])->findOrFail($id);
 
         return new WasteResource($waste);
@@ -32,6 +42,9 @@ class WasteController extends Controller
     public function store(Request $request)
     {
         $user = $request->user();
+        if (!$user->canAction('create_waste')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
 
         $validated = $request->validate([
             'waste_date' => 'required|date',
@@ -41,7 +54,7 @@ class WasteController extends Controller
             'detail.waste_reason_id' => 'required|exists:waste_reasons,waste_reason_id',
         ]);
 
-        \DB::beginTransaction();
+        DB::beginTransaction();
         try {
             $waste = Waste::create([
                 'waste_id' => (string) Str::uuid(),
@@ -58,15 +71,16 @@ class WasteController extends Controller
                 'waste_reason_id' => $request->detail['waste_reason_id'],
             ]);
 
-            \DB::commit();
+            DB::commit();
             return response()->json([
                 'message' => 'Waste created',
                 'data' => new WasteResource($waste->fresh([
-                    'createdBy', 'wasteDetail.wasteReason'
+                    'createdBy',
+                    'wasteDetail.wasteReason'
                 ]))
             ]);
         } catch (\Exception $e) {
-            \DB::rollBack();
+            DB::rollBack();
             return response()->json(['message' => 'Failed', 'error' => $e->getMessage()], 500);
         }
     }
@@ -74,6 +88,9 @@ class WasteController extends Controller
     public function update(Request $request, $id)
     {
         $user = $request->user();
+        if (!$user->canAction('edit_waste')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
 
         $validated = $request->validate([
             'waste_date' => 'sometimes|date',
@@ -85,7 +102,7 @@ class WasteController extends Controller
 
         $waste = Waste::findOrFail($id);
 
-        \DB::beginTransaction();
+        DB::beginTransaction();
         try {
             if ($request->has('waste_date')) $waste->waste_date = $request->waste_date;
             if ($request->has('remarks')) $waste->remarks = $request->remarks;
@@ -101,31 +118,36 @@ class WasteController extends Controller
                 }
             }
 
-            \DB::commit();
+            DB::commit();
             return response()->json([
                 'message' => 'Waste updated',
                 'data' => new WasteResource($waste->fresh([
-                    'createdBy', 'wasteDetail.wasteReason'
+                    'createdBy',
+                    'wasteDetail.wasteReason'
                 ]))
             ]);
         } catch (\Exception $e) {
-            \DB::rollBack();
+            DB::rollBack();
             return response()->json(['message' => 'Failed', 'error' => $e->getMessage()], 500);
         }
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
+        $user = $request->user();
+        if (!$user->canAction('delete_waste')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
         $waste = Waste::findOrFail($id);
 
-        \DB::beginTransaction();
+        DB::beginTransaction();
         try {
             $waste->wasteDetail()->delete();
             $waste->delete();
-            \DB::commit();
+            DB::commit();
             return response()->json(['message' => 'Waste deleted']);
         } catch (\Exception $e) {
-            \DB::rollBack();
+            DB::rollBack();
             return response()->json(['message' => 'Failed', 'error' => $e->getMessage()], 500);
         }
     }
@@ -133,7 +155,7 @@ class WasteController extends Controller
     public function approveAM(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('approve_waste_am')) {
+        if (!$user->canAction('approved_am_waste')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $waste = Waste::findOrFail($id);
@@ -153,7 +175,11 @@ class WasteController extends Controller
         return response()->json([
             'message' => 'Approved by Area Manager',
             'data' => new WasteResource($waste->fresh([
-                'createdBy', 'approvedAMBy', 'approvedACCBy', 'rejectedBy', 'wasteDetail.wasteReason'
+                'createdBy',
+                'approvedAMBy',
+                'approvedACCBy',
+                'rejectedBy',
+                'wasteDetail.wasteReason'
             ]))
         ]);
     }
@@ -161,7 +187,7 @@ class WasteController extends Controller
     public function approveACC(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('approve_waste_acc')) {
+        if (!$user->canAction('approved_acc_waste')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $waste = Waste::findOrFail($id);
@@ -184,7 +210,11 @@ class WasteController extends Controller
         return response()->json([
             'message' => 'Approved by ACC',
             'data' => new WasteResource($waste->fresh([
-                'createdBy', 'approvedAMBy', 'approvedACCBy', 'rejectedBy', 'wasteDetail.wasteReason'
+                'createdBy',
+                'approvedAMBy',
+                'approvedACCBy',
+                'rejectedBy',
+                'wasteDetail.wasteReason'
             ]))
         ]);
     }
@@ -192,10 +222,7 @@ class WasteController extends Controller
     public function reject(Request $request, $id)
     {
         $user = $request->user();
-        if (
-            !$user->canAction('reject_waste_am') &&
-            !$user->canAction('reject_waste_acc')
-        ) {
+        if (!$user->canAction('rejected_waste')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -223,7 +250,11 @@ class WasteController extends Controller
         return response()->json([
             'message' => 'Waste rejected',
             'data' => new WasteResource($waste->fresh([
-                'createdBy', 'approvedAMBy', 'approvedACCBy', 'rejectedBy', 'wasteDetail.wasteReason'
+                'createdBy',
+                'approvedAMBy',
+                'approvedACCBy',
+                'rejectedBy',
+                'wasteDetail.wasteReason'
             ]))
         ]);
     }

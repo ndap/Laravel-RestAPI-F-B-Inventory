@@ -11,20 +11,12 @@ class TransactionTypeController extends Controller
 {
     public function index(Request $request)
     {
-        $user = $request->user();
-        if (!$user->canAction('transaction_type_view')) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
         $types = TransactionType::all();
         return TransactionTypeResource::collection($types);
     }
 
     public function show(Request $request, $id)
     {
-        $user = $request->user();
-        if (!$user->canAction('transaction_type_view')) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
         $type = TransactionType::findOrFail($id);
         return new TransactionTypeResource($type);
     }
@@ -32,7 +24,7 @@ class TransactionTypeController extends Controller
     public function store(Request $request)
     {
         $user = $request->user();
-        if (!$user->canAction('transaction_type_manage')) {
+        if (!$user->canAction('create_transaction_type')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $validated = $request->validate([
@@ -52,7 +44,7 @@ class TransactionTypeController extends Controller
     public function update(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('transaction_type_manage')) {
+        if (!$user->canAction('edit_transaction_type')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $type = TransactionType::findOrFail($id);

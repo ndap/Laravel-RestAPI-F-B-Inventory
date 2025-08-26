@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Requests\ChangePasswordRequest;
+use App\Models\StoreLocation;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -210,8 +211,23 @@ class UserController extends Controller
         $user = User::where('employee_id', $employee_id)->firstOrFail();
         $userApprover = $request->user();
 
-        if (!$userApprover->canAction('approve_user')) {
+        if (!$userApprover->canAction('approved_user')) {
             return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        if ($request->has('store_location_id')) {
+            $storeLocation = StoreLocation::where('store_location_id', $request->store_location_id)->first();
+            if ($request->area_id !== $storeLocation->area_id) {
+                return response()->json([
+                    'message' => 'Area did not match.'
+                ], 400);
+            }
+        }
+
+        if ($user->approved_id != null) {
+            return response()->json([
+                'message' => 'This user already have approval.'
+            ], 400);
         }
 
         $user->update([
@@ -232,7 +248,7 @@ class UserController extends Controller
     public function rejected(Request $request, $employee_id)
     {
         $userApprover = $request->user();
-        if (!$userApprover->canAction('reject_user')) {
+        if (!$userApprover->canAction('rejected_user')) {
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
@@ -249,10 +265,10 @@ class UserController extends Controller
         ]);
     }
 
-    public function inActive(Request $request, $employee_id)
+    public function deactivate(Request $request, $employee_id)
     {
         $userApprover = $request->user();
-        if (!$userApprover->canAction('approve_user')) {
+        if (!$userApprover->canAction('deactivate_user')) {
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
@@ -260,7 +276,7 @@ class UserController extends Controller
         if ($user->approved_id != null && !$user->isActive) {
             return response()->json([
                 'success' => false,
-                'message' => 'User tersebut sudah InActive.'
+                'message' => 'This user already InActive.'
             ]);
         }
 
