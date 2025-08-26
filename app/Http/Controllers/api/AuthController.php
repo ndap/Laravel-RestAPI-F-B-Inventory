@@ -111,7 +111,7 @@ class AuthController extends Controller
         if ($user->approved_id != null && $user->isActive == false) {
             return response()->json([
                 'success' => false,
-                'message' => 'Anda bukan lagi bagian dari perusahaa.'
+                'message' => 'Anda bukan lagi bagian dari perusahaan.'
             ], 403);
         }
 
