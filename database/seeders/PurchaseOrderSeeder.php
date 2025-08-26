@@ -24,7 +24,7 @@ class PurchaseOrderSeeder extends Seeder
             ['code' => 'V005', 'name' => 'CV Sukses Mandiri'],
         ];
 
-        $statuses = ['pending', 'approved', 'completed', 'cancelled'];
+        $statuses = ['shipping'];
 
         // Get some items for purchase order details
         $items = Item::take(10)->get();
@@ -51,13 +51,12 @@ class PurchaseOrderSeeder extends Seeder
             for ($j = 1; $j <= $detailCount; $j++) {
                 $item = $items->random();
                 $quantity = rand(10, 100);
-                $remainingQty = $status === 'completed' ? 0 : rand(0, $quantity);
 
                 PurchaseOrderDetail::create([
                     'purchase_order_id' => $purchaseOrder->purchase_order_id,
                     'item_id' => $item->item_id,
                     'quantity' => $quantity,
-                    'remaining_qty' => $remainingQty,
+                    'remaining_qty' => $quantity,
                     'UoM' => $item->UoM ?? 'PCS',
                 ]);
             }

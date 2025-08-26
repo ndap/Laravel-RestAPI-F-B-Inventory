@@ -3,6 +3,7 @@
 use App\Http\Controllers\api\AttachmentController;
 use App\Http\Controllers\api\DirectPurchaseController;
 use App\Http\Controllers\api\ExpenseController;
+use App\Http\Controllers\api\GRPOController;
 use App\Http\Controllers\api\ItemController;
 use App\Http\Controllers\api\TransactionTypeController;
 use App\Http\Controllers\api\UoMController;
@@ -219,6 +220,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{id}/approve-supply-chain-management', [TransferInController::class, 'approveSCM']);
         Route::put('/{id}/reject', [TransferInController::class, 'reject']);
     });
+
+    Route::prefix('grpos')->group(function () {
+        Route::get('/', [GRPOController::class, 'index']);
+        Route::post('/add', [GRPOController::class, 'store']);
+        Route::get('/{id}', [GRPOController::class, 'show']);
+        Route::put('/{id}/update', [GRPOController::class, 'update']);
+        Route::post('/{id}/approve-sc', [GRPOController::class, 'approveSC']);
+        Route::post('/{id}/reject', [GRPOController::class, 'reject']);
+});
 
     Route::prefix('purchase-orders')->group(function () {
         Route::get('/', [PurchaseOrderController::class, 'index']);
