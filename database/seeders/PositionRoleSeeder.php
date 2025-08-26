@@ -83,6 +83,12 @@ class PositionRoleSeeder extends Seeder
         $deleteTransferIn = Role::where('role_name', 'delete_transfer_in')->first();
         $approveSCMTransferIn = Role::where('role_name', 'approve_scm_transfer_in')->first();
         $rejectSCMTransferIn = Role::where('role_name', 'reject_scm_transfer_in')->first();
+        $grpoView = Role::where('role_name', 'grpo_view')->first();
+        $grpoCreate = Role::where('role_name', 'grpo_create')->first();
+        $grpoEdit = Role::where('role_name', 'grpo_edit')->first();
+        $approveGrpoSc = Role::where('role_name', 'approve_grpo_sc')->first();
+        $rejectGrpoSc = Role::where('role_name', 'reject_grpo_sc')->first();
+
 
         // Area Manager permissions - can approve users and manage material requests
         $areaManagerPermissions = [
@@ -196,7 +202,12 @@ class PositionRoleSeeder extends Seeder
             $editTransferOut,
             $deleteTransferOut,
             $approveAmTransferOut,
-            $rejectAmTransferOut
+            $rejectAmTransferOut,
+            $grpoView,
+            $grpoCreate,
+            $grpoEdit,
+            $approveGrpoSc,
+            $rejectGrpoSc
         ];
 
         if ($itHeadOfficePosition) {

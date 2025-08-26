@@ -16,7 +16,7 @@ return new class extends Migration
             $table->date('purchase_date');
             $table->string('vendor_code');
             $table->string('vendor_name');
-            $table->string('status');
+            $table->string('status')->default('shipping');
         });
     }
 

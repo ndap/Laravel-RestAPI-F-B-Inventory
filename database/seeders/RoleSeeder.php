@@ -58,7 +58,7 @@ class RoleSeeder extends Seeder
             'transaction_type_view',
             'transaction_type_manage',
             'uom_view',
-            'uom_manage'
+            'uom_manage',
             'create_transfer_out',
             'edit_transfer_out',
             'delete_transfer_out',
@@ -68,7 +68,12 @@ class RoleSeeder extends Seeder
             'edit_transfer_in',
             'delete_transfer_in',
             'approve_scm_transfer_in',
-            'reject_scm_transfer_in'
+            'reject_scm_transfer_in',
+            'grpo_view',
+            'grpo_create',
+            'grpo_edit',
+            'approve_grpo_sc',
+            'reject_grpo_sc',
         ];
 
         foreach ($actions as $action) {
