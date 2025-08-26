@@ -43,6 +43,8 @@ class RoleController extends Controller
         $perPage = $request->get('per_page', 15);
         $role = $query->paginate($perPage);
 
+        $jumlah = $query->count();
+
         return response()->json([
             'data' => $role,
             'pagination' => [
