@@ -7,6 +7,7 @@ use App\Models\ItemUoMTypeTrans;
 use App\Models\UoM;
 use App\Models\TransactionType;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Log;
 
 class ItemSeeder extends Seeder
 {
@@ -52,10 +53,10 @@ class ItemSeeder extends Seeder
                     'isActive' => true
                 ]);
 
-                \Log::info("Created item: {$item->item_id} with UoM and Transaction Type");
+                Log::info("Created item: {$item->item_id} with UoM and Transaction Type");
             }
         } catch (\Exception $e) {
-            \Log::error("Error in ItemSeeder: " . $e->getMessage());
+            Log::error("Error in ItemSeeder: " . $e->getMessage());
             throw $e;
         }
     }

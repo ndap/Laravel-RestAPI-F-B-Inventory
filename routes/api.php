@@ -36,9 +36,9 @@ Route::post('/verify-token', [PasswordResetController::class, 'verifyToken']); /
 Route::post('/reset-password', [PasswordResetController::class, 'resetPassword']);
 
 // Public endpoints for dropdown data
-Route::get('/areas', [AreaController::class, 'index']);
-Route::get('/store-locations', [StoreLocationController::class, 'index']);
-Route::get('/positions', [PositionController::class, 'index']);
+Route::get('/areas/dropdown', [AreaController::class, 'index']);
+Route::get('/store-locations/dropdown', [StoreLocationController::class, 'index']);
+Route::get('/positions/dropdown', [PositionController::class, 'index']);
 
 // Auth routes
 Route::middleware('auth:sanctum')->group(function () {

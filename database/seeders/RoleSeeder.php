@@ -58,7 +58,7 @@ class RoleSeeder extends Seeder
             'transaction_type_view',
             'transaction_type_manage',
             'uom_view',
-            'uom_manage'
+            'uom_manage',
             'create_transfer_out',
             'edit_transfer_out',
             'delete_transfer_out',
