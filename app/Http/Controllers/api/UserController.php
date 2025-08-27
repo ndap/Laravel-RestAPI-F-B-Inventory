@@ -15,9 +15,86 @@ use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
-    public function getUser()
+    public function getUser(Request $request)
     {
-        return UserResource::collection(User::all());
+        $query = User::with(['position', 'storeLocation', 'area']);
+
+        // Search functionality
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('employee_id', 'like', '%' . $search . '%')
+                    ->orWhere('full_name', 'like', '%' . $search . '%')
+                    ->orWhere('email', 'like', '%' . $search . '%')
+                    ->orWhere('phone_number', 'like', '%' . $search . '%')
+                    ->orWhereHas('position', function ($positionQuery) use ($search) {
+                        $positionQuery->where('position_name', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('area', function ($areaQuery) use ($search) {
+                        $areaQuery->where('area_name', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('storeLocation', function ($storeQuery) use ($search) {
+                        $storeQuery->where('store_location_name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        // Filter by position_id
+        if ($request->has('position_id') && $request->position_id) {
+            $query->where('position_id', $request->position_id);
+        }
+
+        // Filter by area_id
+        if ($request->has('area_id') && $request->area_id) {
+            $query->where('area_id', $request->area_id);
+        }
+
+        // Filter by store_location_id
+        if ($request->has('store_location_id') && $request->store_location_id) {
+            $query->where('store_location_id', $request->store_location_id);
+        }
+
+        // Filter by isActive
+        if ($request->has('isActive') && $request->isActive !== '') {
+            $query->where('isActive', $request->isActive);
+        }
+
+        // Filter by approval status
+        if ($request->has('approved_id') && $request->approved_id !== '') {
+            if ($request->approved_id === 'null') {
+                $query->whereNull('approved_id');
+            } else {
+                $query->where('approved_id', $request->approved_id);
+            }
+        }
+
+        // Filter by created date range
+        if ($request->has('start_date') && $request->start_date) {
+            $query->where('created_at', '>=', $request->start_date);
+        }
+
+        if ($request->has('end_date') && $request->end_date) {
+            $query->where('created_at', '<=', $request->end_date);
+        }
+
+        // Sorting
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortOrder = $request->get('sort_order', 'desc');
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Pagination
+        $perPage = $request->get('per_page', 15);
+        $users = $query->paginate($perPage);
+
+        return response()->json([
+            'data' => UserResource::collection($users),
+            'pagination' => [
+                'current_page' => $users->currentPage(),
+                'last_page' => $users->lastPage(),
+                'per_page' => $users->perPage(),
+                'total' => $users->total(),
+            ]
+        ]);
     }
 
     public function getCurrentUser(Request $request)
