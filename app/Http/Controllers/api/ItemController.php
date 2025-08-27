@@ -11,8 +11,57 @@ class ItemController extends Controller
 {
     public function index(Request $request)
     {
-        $items = Item::with(['uomTypeTrans', 'uom'])->get();
-        return ItemResource::collection($items);
+        $query = Item::with(['uomTypeTrans', 'uom']);
+
+        // Search functionality
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('item_id', 'like', '%' . $search . '%')
+                    ->orWhere('item_name', 'like', '%' . $search . '%')
+                    ->orWhereHas('uom', function ($uomQuery) use ($search) {
+                        $uomQuery->where('uom_name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        // Filter by uom_id
+        if ($request->has('uom_id') && $request->uom_id) {
+            $query->where('uom_id', $request->uom_id);
+        }
+
+        // Filter by isActive
+        if ($request->has('isActive') && $request->isActive !== '') {
+            $query->where('isActive', $request->isActive);
+        }
+
+        // Filter by created date range
+        if ($request->has('start_date') && $request->start_date) {
+            $query->where('created_at', '>=', $request->start_date);
+        }
+
+        if ($request->has('end_date') && $request->end_date) {
+            $query->where('created_at', '<=', $request->end_date);
+        }
+
+        // Sorting
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortOrder = $request->get('sort_order', 'desc');
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Pagination
+        $perPage = $request->get('per_page', 15);
+        $items = $query->paginate($perPage);
+
+        return response()->json([
+            'data' => ItemResource::collection($items),
+            'pagination' => [
+                'current_page' => $items->currentPage(),
+                'last_page' => $items->lastPage(),
+                'per_page' => $items->perPage(),
+                'total' => $items->total(),
+            ]
+        ]);
     }
 
     public function show(Request $request, $id)
