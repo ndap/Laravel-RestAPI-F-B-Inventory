@@ -33,6 +33,7 @@ class DirectPurchase extends Model
         'approved_acc_at',
         'rejected_by_id',
         'rejected_at',
+        'rejected_reason',
         'inInterface',
     ];
 

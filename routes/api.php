@@ -3,12 +3,12 @@
 use App\Http\Controllers\api\AttachmentController;
 use App\Http\Controllers\api\DirectPurchaseController;
 use App\Http\Controllers\api\ExpenseController;
+use App\Http\Controllers\api\GRPOController;
 use App\Http\Controllers\api\ItemController;
 use App\Http\Controllers\api\TransactionTypeController;
 use App\Http\Controllers\api\UoMController;
 use App\Http\Controllers\api\WasteController;
 use App\Http\Controllers\api\WasteReasonController;
-use App\Models\Area;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\api\AreaController;
@@ -57,7 +57,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{employee_id}', [UserController::class, 'show']);
         Route::put('/{employee_id}/update-data', [UserController::class, 'updateUserData']);
         Route::put('/{employee_id}/approve-user', [UserController::class, 'approveUser']);
-        Route::put('/{employee_id}/in-active', [UserController::class, 'inActive']);
+        Route::put('/{employee_id}/deactivate', [UserController::class, 'deactivate']);
         Route::delete('/{employee_id}/reject', [UserController::class, 'rejected']);
     });
 
@@ -76,10 +76,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/add', [PositionController::class, 'store']);
         Route::get('/{id}', [PositionController::class, 'show']);
         Route::post('/{id}/update', [PositionController::class, 'update']);
-        Route::delete('/{id}/deactivate', [PositionController::class, 'deactivate']);
+        Route::put('/{id}/deactivate', [PositionController::class, 'deactivate']);
+        Route::put('/{id}/activate', [PositionController::class, 'positionActivate']);
     });
 
-     // Expense
+    // Expense
     Route::prefix('expenses')->group(function () {
         Route::get('/', [ExpenseController::class, 'index']);
         Route::post('/add', [ExpenseController::class, 'store']);
@@ -176,6 +177,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/add', [AreaController::class, 'store']);
         Route::get('/{id}', [AreaController::class, 'show']);
         Route::put('/{id}/update', [AreaController::class, 'update']);
+        Route::put('/{id}/deactivate', [AreaController::class, 'deactivate']);
+        Route::put('/{id}/activate', [AreaController::class, 'areaActivate']);
     });
 
     Route::prefix('store-locations')->group(function () {
@@ -216,9 +219,19 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/add', [TransferInController::class, 'store']);
         Route::get('/{id}', [TransferInController::class, 'show']);
         Route::put('/{id}/update', [TransferInController::class, 'update']);
+        Route::delete('/{id}/delete', [TransferInController::class, 'destroy']);
         Route::put('/{id}/approve-supply-chain-management', [TransferInController::class, 'approveSCM']);
         Route::put('/{id}/reject', [TransferInController::class, 'reject']);
     });
+
+    Route::prefix('grpos')->group(function () {
+        Route::get('/', [GRPOController::class, 'index']);
+        Route::post('/add', [GRPOController::class, 'store']);
+        Route::get('/{id}', [GRPOController::class, 'show']);
+        Route::put('/{id}/update', [GRPOController::class, 'update']);
+        Route::post('/{id}/approve-sc', [GRPOController::class, 'approveSC']);
+        Route::post('/{id}/reject', [GRPOController::class, 'reject']);
+});
 
     Route::prefix('purchase-orders')->group(function () {
         Route::get('/', [PurchaseOrderController::class, 'index']);

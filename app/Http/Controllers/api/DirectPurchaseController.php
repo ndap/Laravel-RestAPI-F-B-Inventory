@@ -23,6 +23,38 @@ class DirectPurchaseController extends Controller
             'createdBy'
         ]);
 
+        $user = $request->user()->load(['area', 'storeLocation']);
+        // Get the area_id from user's direct area_id or from store_location->area_id
+        $userAreaId = $user->area_id;
+        $userStoreId = $user->store_location_id;
+
+        // Check if user has area with area_name 'All' - if so, show all material requests
+        $userAreaName = $user->area ? $user->area->area_name : null;
+
+        // Apply area filtering based on user permissions and area
+        if ($userAreaName !== 'All') {
+            if ($user->canAction('approved_am_direct_purchase')) {
+                // Area Manager can see direct purchases from users in their area
+                $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
+                    $subQuery->where(function ($areaQuery) use ($userAreaId) {
+                        // Check if created_by user has direct area_id that matches
+                        $areaQuery->where('area_id', $userAreaId);
+                    });
+                });
+            } else {
+                // Regular user can only see direct purchases from their store location
+                $query->whereHas('createdBy', function ($subQuery) use ($userStoreId) {
+                    $subQuery->where('store_location_id', $userStoreId);
+                });
+            }
+        } else {
+            if ($user->canAction('approved_scm_direct_purchase')) {
+                $query->where('approved_am_by_id', '!=', null);
+            } elseif ($user->canAction('approved_acc_direct_purchase')) {
+                $query->where('approved_scm_by_id', '!=', null);
+            }
+        }
+
         // Search functionality
         if ($request->has('search') && $request->search) {
             $search = $request->search;
@@ -202,7 +234,7 @@ class DirectPurchaseController extends Controller
     public function approveAM(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('approve_direct_purchase_am')) {
+        if (!$user->canAction('approved_am_direct_purchase')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $directPurchase = DirectPurchase::findOrFail($id);
@@ -228,7 +260,7 @@ class DirectPurchaseController extends Controller
     public function approveSCM(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('approve_direct_purchase_scm')) {
+        if (!$user->canAction('approved_scm_direct_purchase')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $directPurchase = DirectPurchase::findOrFail($id);
@@ -254,7 +286,7 @@ class DirectPurchaseController extends Controller
     public function approveACC(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('approve_direct_purchase_acc')) {
+        if (!$user->canAction('approved_acc_direct_purchase')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $directPurchase = DirectPurchase::findOrFail($id);
@@ -280,12 +312,12 @@ class DirectPurchaseController extends Controller
 
     public function reject(Request $request, $id)
     {
+        $validated = $request->validate([
+            'rejected_reason' => 'required|string'
+        ]);
+
         $user = $request->user();
-        if (
-            !$user->canAction('reject_direct_purchase_am') &&
-            !$user->canAction('reject_direct_purchase_scm') &&
-            !$user->canAction('reject_direct_purchase_acc')
-        ) {
+        if (!$user->canAction('rejected_direct_purchase')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $directPurchase = DirectPurchase::findOrFail($id);
@@ -299,6 +331,7 @@ class DirectPurchaseController extends Controller
             'status' => 'reject',
             'rejected_by_id' => $user->employee_id,
             'rejected_at' => now(),
+            'rejected_reason' => $request->rejected_reason
         ]);
 
         return response()->json([
@@ -332,7 +365,7 @@ class DirectPurchaseController extends Controller
             'attachment_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120'
         ]);
 
-        \DB::beginTransaction();
+        DB::beginTransaction();
         try {
             if ($request->has('purchase_store_name')) {
                 $directPurchase->purchase_store_name = $request->purchase_store_name;
@@ -395,16 +428,20 @@ class DirectPurchaseController extends Controller
             }
 
             $directPurchase->save();
-            \DB::commit();
+            DB::commit();
 
             return response()->json([
                 'message' => 'Direct purchase updated',
                 'data' => new DirectPurchaseResource($directPurchase->fresh([
-                    'directPurchaseDetail', 'dirAttachTrans.attachment', 'expense', 'storeLocation', 'createdBy'
+                    'directPurchaseDetail',
+                    'dirAttachTrans.attachment',
+                    'expense',
+                    'storeLocation',
+                    'createdBy'
                 ]))
             ]);
         } catch (\Exception $e) {
-            \DB::rollBack();
+            DB::rollBack();
             return response()->json(['message' => 'Failed', 'error' => $e->getMessage()], 500);
         }
     }
@@ -422,7 +459,7 @@ class DirectPurchaseController extends Controller
             return response()->json(['message' => 'Can only delete if status is reject'], 400);
         }
 
-        \DB::beginTransaction();
+        DB::beginTransaction();
         try {
             // Hapus detail
             DirectPurchaseDetail::where('direct_purchase_id', $directPurchase->direct_purchase_id)->delete();
@@ -437,10 +474,10 @@ class DirectPurchaseController extends Controller
             }
             $directPurchase->delete();
 
-            \DB::commit();
+            DB::commit();
             return response()->json(['message' => 'Direct purchase deleted']);
         } catch (\Exception $e) {
-            \DB::rollBack();
+            DB::rollBack();
             return response()->json(['message' => 'Failed', 'error' => $e->getMessage()], 500);
         }
     }

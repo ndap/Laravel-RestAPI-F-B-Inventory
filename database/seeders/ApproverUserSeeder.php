@@ -14,13 +14,14 @@ class ApproverUserSeeder extends Seeder
     public function run(): void
     {
         User::create([
-            'full_name' => 'Rusmono',
+            'full_name' => 'AYUB',
             'employee_id' => 'EMP-001',
             'email' => 'kucing@haus.com',
             'password' => Hash::make('12345678'),
             'phone' => '081234567890',
             'position_id' => 'PST-002',
             'store_location_id' => null,
+            'area_id' => 'AREA-004',
             'isActive' => true,
             'created_at' => now(),
         ]);

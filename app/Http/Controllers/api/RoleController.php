@@ -43,6 +43,8 @@ class RoleController extends Controller
         $perPage = $request->get('per_page', 15);
         $role = $query->paginate($perPage);
 
+        $jumlah = $query->count();
+
         return response()->json([
             'data' => $role,
             'pagination' => [
@@ -59,6 +61,11 @@ class RoleController extends Controller
         $request->validate([
             'role_name' => 'required|string',
         ]);
+
+        $user = $request->user();
+        if (!$user->canAction('create_role')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
 
         DB::beginTransaction();
         try {
@@ -96,6 +103,11 @@ class RoleController extends Controller
             'role_name' => 'required|string'
         ]);
 
+        $user = $request->user();
+        if (!$user->canAction('edit_role')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         $role = Role::where('role_id', $role_id)->firstOrFail();
 
         $role->update([
@@ -108,8 +120,13 @@ class RoleController extends Controller
         ]);
     }
 
-    public function destroy($role_id)
+    public function destroy(Request $request, $role_id)
     {
+        $user = $request->user();
+        if (!$user->canAction('delete_role')) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         $role = Role::where('role_id', $role_id)->firstOrFail();
         $role->PositionRoleTrans()->delete();
         $role->delete();

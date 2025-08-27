@@ -20,11 +20,102 @@ use Exception;
 
 class TransferInController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $transferIn = TransferIn::with(['transferInDetail', 'transferInAttachTrans'])->get();
+        $query = TransferIn::with([
+            'transferInDetail.item',
+            'transferInAttachTrans.attachment',
+            'transferOut',
+            'storeSourceLocation',
+            'storeDestLocation',
+            'createdBy',
+            'approvedSCMBy',
+            'rejectedBy'
+        ]);
+
+        $user = $request->user()->load(['area', 'storeLocation']);
+        $userAreaId = $user->area_id;
+        $userStoreId = $user->store_location_id;
+        $userAreaName = $user->area ? $user->area->area_name : null;
+
+        // Apply area filtering based on user permissions and area
+        if ($userAreaName !== 'All') {
+            if ($user->canAction('approved_scm_transfer_in')) {
+                // Area Manager can see material requests from users in their area
+                $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
+                    $subQuery->where(function ($areaQuery) use ($userAreaId) {
+                        // Check if created_by user has direct area_id that matches
+                        $areaQuery->where('area_id', $userAreaId);
+                    });
+                });
+            } else {
+                // Regular user can only see material requests from their store location
+                $query->whereHas('createdBy', function ($subQuery) use ($userStoreId) {
+                    $subQuery->where('store_location_id', $userStoreId);
+                });
+            }
+        }
+
+        // Search functionality
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('transfer_in_id', 'like', '%' . $search . '%')
+                    ->orWhere('notes', 'like', '%' . $search . '%')
+                    ->orWhereHas('createdBy', function ($userQuery) use ($search) {
+                        $userQuery->where('full_name', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('transferInDetail.item', function ($itemQuery) use ($search) {
+                        $itemQuery->where('item_name', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('transferOut', function ($toQuery) use ($search) {
+                        $toQuery->where('transfer_out_id', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        // Filter by status (approved, rejected, pending)
+        if ($request->has('status') && $request->status) {
+            if ($request->status === 'approved') {
+                $query->whereNotNull('approved_scm_by_id');
+            } elseif ($request->status === 'rejected') {
+                $query->whereNotNull('rejected_by_id');
+            } elseif ($request->status === 'pending') {
+                $query->whereNull('approved_scm_by_id')
+                    ->whereNull('rejected_by_id');
+            }
+        }
+
+        // Filter by receipt_date range
+        if ($request->has('start_date') && $request->start_date) {
+            $query->where('receipt_date', '>=', $request->start_date);
+        }
+        if ($request->has('end_date') && $request->end_date) {
+            $query->where('receipt_date', '<=', $request->end_date);
+        }
+
+        // Filter by created_by
+        if ($request->has('created_by_id') && $request->created_by_id) {
+            $query->where('created_by_id', $request->created_by_id);
+        }
+
+        // Sorting
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortOrder = $request->get('sort_order', 'desc');
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Pagination
+        $perPage = $request->get('per_page', 15);
+        $transferIns = $query->paginate($perPage);
+
         return response()->json([
-            'data' => TransferInResource::collection($transferIn)
+            'data' => TransferInResource::collection($transferIns),
+            'pagination' => [
+                'current_page' => $transferIns->currentPage(),
+                'last_page' => $transferIns->lastPage(),
+                'per_page' => $transferIns->perPage(),
+                'total' => $transferIns->total(),
+            ]
         ]);
     }
 
@@ -271,10 +362,34 @@ class TransferInController extends Controller
         }
     }
 
+    public function destroy(Request $request, $transfer_in_id)
+    {
+        $user = $request->user();
+        if (!$user->canAction('delete_transfer_in')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $transferIn = TransferIn::with(['transferInDetail', 'transferInAttachTrans'])->findOrFail($transfer_in_id);
+        if ($transferIn->approved_scm_by_id || $transferIn->rejected_by_id) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Transfer Out is already approved or rejected'
+            ], 400);
+        }
+
+        $transferIn->transferInDetail()->delete();
+        $transferIn->transferInAttachTrans()->delete();
+        $transferIn->delete();
+
+        return response()->json([
+            'message' => 'Successfully deleted transfer in.'
+        ]);
+    }
+
     public function approveSCM(Request $request, $transfer_in_id)
     {
         $user = $request->user();
-        if (!$user->canAction('approve_scm_transfer_in')) {
+        if (!$user->canAction('approved_scm_transfer_in')) {
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
@@ -306,8 +421,12 @@ class TransferInController extends Controller
 
     public function reject(Request $request, $transfer_in_id)
     {
+        $validated = $request->validate([
+            'rejected_reason' => 'required|string'
+        ]);
+
         $user = $request->user();
-        if (!$user->canAction('approve_scm_transfer_in')) {
+        if (!$user->canAction('rejected_transfer_in')) {
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
@@ -322,7 +441,8 @@ class TransferInController extends Controller
         try {
             $transferIn->update([
                 'rejected_by_id' => $user->employee_id,
-                'rejected_at' => now()
+                'rejected_at' => now(),
+                'rejected_reason' => $request->rejected_reason
             ]);
 
             return response()->json([

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Requests\ChangePasswordRequest;
+use App\Models\StoreLocation;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,9 +15,86 @@ use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
-    public function getUser()
+    public function getUser(Request $request)
     {
-        return UserResource::collection(User::all());
+        $query = User::with(['position', 'storeLocation', 'area']);
+
+        // Search functionality
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('employee_id', 'like', '%' . $search . '%')
+                    ->orWhere('full_name', 'like', '%' . $search . '%')
+                    ->orWhere('email', 'like', '%' . $search . '%')
+                    ->orWhere('phone_number', 'like', '%' . $search . '%')
+                    ->orWhereHas('position', function ($positionQuery) use ($search) {
+                        $positionQuery->where('position_name', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('area', function ($areaQuery) use ($search) {
+                        $areaQuery->where('area_name', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('storeLocation', function ($storeQuery) use ($search) {
+                        $storeQuery->where('store_location_name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        // Filter by position_id
+        if ($request->has('position_id') && $request->position_id) {
+            $query->where('position_id', $request->position_id);
+        }
+
+        // Filter by area_id
+        if ($request->has('area_id') && $request->area_id) {
+            $query->where('area_id', $request->area_id);
+        }
+
+        // Filter by store_location_id
+        if ($request->has('store_location_id') && $request->store_location_id) {
+            $query->where('store_location_id', $request->store_location_id);
+        }
+
+        // Filter by isActive
+        if ($request->has('isActive') && $request->isActive !== '') {
+            $query->where('isActive', $request->isActive);
+        }
+
+        // Filter by approval status
+        if ($request->has('approved_id') && $request->approved_id !== '') {
+            if ($request->approved_id === 'null') {
+                $query->whereNull('approved_id');
+            } else {
+                $query->where('approved_id', $request->approved_id);
+            }
+        }
+
+        // Filter by created date range
+        if ($request->has('start_date') && $request->start_date) {
+            $query->where('created_at', '>=', $request->start_date);
+        }
+
+        if ($request->has('end_date') && $request->end_date) {
+            $query->where('created_at', '<=', $request->end_date);
+        }
+
+        // Sorting
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortOrder = $request->get('sort_order', 'desc');
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Pagination
+        $perPage = $request->get('per_page', 15);
+        $users = $query->paginate($perPage);
+
+        return response()->json([
+            'data' => UserResource::collection($users),
+            'pagination' => [
+                'current_page' => $users->currentPage(),
+                'last_page' => $users->lastPage(),
+                'per_page' => $users->perPage(),
+                'total' => $users->total(),
+            ]
+        ]);
     }
 
     public function getCurrentUser(Request $request)
@@ -210,8 +288,23 @@ class UserController extends Controller
         $user = User::where('employee_id', $employee_id)->firstOrFail();
         $userApprover = $request->user();
 
-        if (!$userApprover->canAction('approve_user')) {
+        if (!$userApprover->canAction('approved_user')) {
             return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        if ($request->has('store_location_id')) {
+            $storeLocation = StoreLocation::where('store_location_id', $request->store_location_id)->first();
+            if ($request->area_id !== $storeLocation->area_id) {
+                return response()->json([
+                    'message' => 'Area did not match.'
+                ], 400);
+            }
+        }
+
+        if ($user->approved_id != null) {
+            return response()->json([
+                'message' => 'This user already have approval.'
+            ], 400);
         }
 
         $user->update([
@@ -232,7 +325,7 @@ class UserController extends Controller
     public function rejected(Request $request, $employee_id)
     {
         $userApprover = $request->user();
-        if (!$userApprover->canAction('reject_user')) {
+        if (!$userApprover->canAction('rejected_user')) {
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
@@ -249,10 +342,10 @@ class UserController extends Controller
         ]);
     }
 
-    public function inActive(Request $request, $employee_id)
+    public function deactivate(Request $request, $employee_id)
     {
         $userApprover = $request->user();
-        if (!$userApprover->canAction('approve_user')) {
+        if (!$userApprover->canAction('deactivate_user')) {
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
@@ -260,7 +353,7 @@ class UserController extends Controller
         if ($user->approved_id != null && !$user->isActive) {
             return response()->json([
                 'success' => false,
-                'message' => 'User tersebut sudah InActive.'
+                'message' => 'This user already InActive.'
             ]);
         }
 

@@ -15,54 +15,39 @@ class MaterialRequestController extends Controller
     public function index(Request $request)
     {
         try {
-            $user = $request->user();
+            $user = $request->user()->load(['area', 'storeLocation']);
 
             // Get the area_id from user's direct area_id or from store_location->area_id
             $userAreaId = $user->area_id;
             $userStoreId = $user->store_location_id;
 
             // Check if user has area with area_name 'All' - if so, show all material requests
-            $userAreaName = null;
-            if ($userAreaId) {
-                $userAreaName = $user->area ? $user->area->area_name : null;
-            }
+            $userAreaName = $user->area ? $user->area->area_name : null;
 
             // Start building the query
             $query = MaterialRequest::with([
                 'materialRequestDetail.items.itemUoMTypeTrans.uom',
                 'materialRequestDetail.items.itemUoMTypeTrans.transactionType',
-                'createdBy',
+                'createdBy.area',
+                'createdBy.storeLocation',
                 'approvedAreaManagerBy',
                 'rejectedBy'
             ]);
 
-            if ($user->canAction('approve_am_material_request')) {
-                $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
-                    $subQuery->where(function ($areaQuery) use ($userAreaId) {
-                        // Check if created_by user has direct area_id that matches
-                        $areaQuery->where('area_id', $userAreaId)
-                            // Or check if created_by user has store_location with matching area_id
-                            ->orWhereHas('storeLocation', function ($storeQuery) use ($userAreaId) {
-                                $storeQuery->where('area_id', $userAreaId);
-                            });
-                    });
-                });
-            }
-
-            // If user doesn't have 'All' area, apply area filtering
+            // Apply area filtering based on user permissions and area
             if ($userAreaName !== 'All') {
-                if ($user->canAction('approve_am_material_request')) {
+                if ($user->canAction('approved_am_material_request')) {
+                    // Area Manager can see material requests from users in their area
                     $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
                         $subQuery->where(function ($areaQuery) use ($userAreaId) {
+                            // Check if created_by user has direct area_id that matches
                             $areaQuery->where('area_id', $userAreaId);
                         });
                     });
                 } else {
+                    // Regular user can only see material requests from their store location
                     $query->whereHas('createdBy', function ($subQuery) use ($userStoreId) {
-                        $subQuery->where(function ($areaQuery) use ($userStoreId) {
-                            // Check if created_by user has direct area_id that matches
-                            $areaQuery->where('store_location_id', $userStoreId);
-                        });
+                        $subQuery->where('store_location_id', $userStoreId);
                     });
                 }
             }
@@ -350,7 +335,7 @@ class MaterialRequestController extends Controller
     public function reject(Request $request, $material_request_id)
     {
         $request->validate([
-            'rejected_reason' => 'required'
+            'rejected_reason' => 'required|string'
         ]);
 
 
@@ -367,7 +352,7 @@ class MaterialRequestController extends Controller
         }
 
         $user = $request->user();
-        if (!$user->canAction('rejected_am_material_request')) {
+        if (!$user->canAction('rejected_material_request')) {
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 

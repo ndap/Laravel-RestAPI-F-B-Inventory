@@ -444,7 +444,7 @@ class MaterialRequestSumController extends Controller
     public function rejectedProc(Request $request, $material_request_sum_id)
     {
         $request->validate([
-            'rejected_remarks' => 'required'
+            'rejected_remarks' => 'required|string'
         ]);
 
         $user = $request->user();
@@ -465,8 +465,10 @@ class MaterialRequestSumController extends Controller
         }
 
         $materialSum->update([
+            'rejected_proc_by_id' => $user->employee_id,
             'rejected_proc_at' => now(),
-            'rejected_remarks' => $request->rejected_remarks
+            'rejected_remarks' => $request->rejected_remarks,
+            'status' => 'rejected'
         ]);
 
         return response()->json([

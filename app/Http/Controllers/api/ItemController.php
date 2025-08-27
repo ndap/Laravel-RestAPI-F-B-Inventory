@@ -11,20 +11,61 @@ class ItemController extends Controller
 {
     public function index(Request $request)
     {
-        $user = $request->user();
-        if (!$user->canAction('item_view')) {
-            return response()->json(['message' => 'Unauthorized'], 403);
+        $query = Item::with(['uomTypeTrans', 'uom']);
+
+        // Search functionality
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('item_id', 'like', '%' . $search . '%')
+                    ->orWhere('item_name', 'like', '%' . $search . '%')
+                    ->orWhereHas('uom', function ($uomQuery) use ($search) {
+                        $uomQuery->where('uom_name', 'like', '%' . $search . '%');
+                    });
+            });
         }
-        $items = Item::with(['uomTypeTrans', 'uom'])->get();
-        return ItemResource::collection($items);
+
+        // Filter by uom_id
+        if ($request->has('uom_id') && $request->uom_id) {
+            $query->where('uom_id', $request->uom_id);
+        }
+
+        // Filter by isActive
+        if ($request->has('isActive') && $request->isActive !== '') {
+            $query->where('isActive', $request->isActive);
+        }
+
+        // Filter by created date range
+        if ($request->has('start_date') && $request->start_date) {
+            $query->where('created_at', '>=', $request->start_date);
+        }
+
+        if ($request->has('end_date') && $request->end_date) {
+            $query->where('created_at', '<=', $request->end_date);
+        }
+
+        // Sorting
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortOrder = $request->get('sort_order', 'desc');
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Pagination
+        $perPage = $request->get('per_page', 15);
+        $items = $query->paginate($perPage);
+
+        return response()->json([
+            'data' => ItemResource::collection($items),
+            'pagination' => [
+                'current_page' => $items->currentPage(),
+                'last_page' => $items->lastPage(),
+                'per_page' => $items->perPage(),
+                'total' => $items->total(),
+            ]
+        ]);
     }
 
     public function show(Request $request, $id)
     {
-        $user = $request->user();
-        if (!$user->canAction('item_view')) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
         $item = Item::with(['uomTypeTrans', 'uom'])->findOrFail($id);
         return new ItemResource($item);
     }
@@ -32,7 +73,7 @@ class ItemController extends Controller
     public function store(Request $request)
     {
         $user = $request->user();
-        if (!$user->canAction('item_manage')) {
+        if (!$user->canAction('create_item')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $validated = $request->validate([
@@ -54,7 +95,7 @@ class ItemController extends Controller
     public function update(Request $request, $id)
     {
         $user = $request->user();
-        if (!$user->canAction('item_manage')) {
+        if (!$user->canAction('edit_item')) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $item = Item::findOrFail($id);
