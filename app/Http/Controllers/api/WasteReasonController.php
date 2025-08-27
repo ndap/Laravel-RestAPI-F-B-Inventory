@@ -65,6 +65,4 @@ class WasteReasonController extends Controller
             'data' => new WasteReasonResource($reason->fresh(['createdBy', 'updatedBy']))
         ]);
     }
-
-
 }

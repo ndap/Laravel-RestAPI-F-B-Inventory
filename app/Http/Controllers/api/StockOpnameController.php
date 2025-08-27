@@ -16,6 +16,15 @@ class StockOpnameController extends Controller
     {
         $query = StockOpname::with('stockOpnameDetail');
 
+        $user  = $request->user();
+        $userStoreId = $user->store_location_id;
+
+        if ($user->store_location_id != null) {
+            $query->whereHas('createdBy', function ($subQuery) use ($userStoreId) {
+                $subQuery->where('store_location_id', $userStoreId);
+            });
+        }
+
         // Search functionality
         if ($request->has('search') && $request->search) {
             $search = $request->search;
