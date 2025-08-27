@@ -18,7 +18,7 @@ class GRPOController extends Controller
 {
     public function index(Request $request)
     {
-        $grpos = GRPO::with([
+        $query = GRPO::with([
             'GRPODetail.item',
             'GRPOAttachTrans.attachment',
             'purchaseOrder',
@@ -28,9 +28,96 @@ class GRPOController extends Controller
             'createdBy',
             'approvedSCBy',
             'rejectedSCBy'
-        ])->get();
+        ]);
 
-        return GRPOResource::collection($grpos);
+        $user = $request->user()->load(['area', 'storeLocation']);
+        $userAreaId = $user->area_id;
+        $userStoreId = $user->store_location_id;
+        $userAreaName = $user->area ? $user->area->area_name : null;
+
+        // Apply area filtering based on user permissions and area
+            if ($userAreaName !== 'All') {
+                if ($user->canAction('approved_sc_grpo')) {
+                    // Area Manager can see material requests from users in their area
+                    $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
+                        $subQuery->where(function ($areaQuery) use ($userAreaId) {
+                            // Check if created_by user has direct area_id that matches
+                            $areaQuery->where('area_id', $userAreaId);
+                        });
+                    });
+                } else {
+                    // Regular user can only see material requests from their store location
+                    $query->whereHas('createdBy', function ($subQuery) use ($userStoreId) {
+                        $subQuery->where('store_location_id', $userStoreId);
+                    });
+                }
+            }
+
+        // Search functionality
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('grpo_id', 'like', '%' . $search . '%')
+                    ->orWhere('vendor_name', 'like', '%' . $search . '%')
+                    ->orWhere('notes', 'like', '%' . $search . '%')
+                    ->orWhereHas('createdBy', function ($userQuery) use ($search) {
+                        $userQuery->where('full_name', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('GRPODetail.item', function ($itemQuery) use ($search) {
+                        $itemQuery->where('item_name', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('purchaseOrder', function ($poQuery) use ($search) {
+                        $poQuery->where('purchase_order_id', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        // Filter by status
+        if ($request->has('status') && $request->status) {
+            $query->where('status', $request->status);
+        }
+
+        // Filter by receive_date range
+        if ($request->has('start_date') && $request->start_date) {
+            $query->where('receive_date', '>=', $request->start_date);
+        }
+        if ($request->has('end_date') && $request->end_date) {
+            $query->where('receive_date', '<=', $request->end_date);
+        }
+
+        // Filter by vendor
+        if ($request->has('vendor_code') && $request->vendor_code) {
+            $query->where('vendor_code', $request->vendor_code);
+        }
+
+        // Filter by PO
+        if ($request->has('purchase_order_id') && $request->purchase_order_id) {
+            $query->where('purchase_order_id', $request->purchase_order_id);
+        }
+
+        // Filter by created_by
+        if ($request->has('created_by_id') && $request->created_by_id) {
+            $query->where('created_by_id', $request->created_by_id);
+        }
+
+        // Sorting
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortOrder = $request->get('sort_order', 'desc');
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Pagination
+        $perPage = $request->get('per_page', 15);
+        $grpos = $query->paginate($perPage);
+
+        return response()->json([
+            'data' => GRPOResource::collection($grpos),
+            'pagination' => [
+                'current_page' => $grpos->currentPage(),
+                'last_page' => $grpos->lastPage(),
+                'per_page' => $grpos->perPage(),
+                'total' => $grpos->total(),
+            ]
+        ]);
     }
 
     public function show(Request $request, $id)

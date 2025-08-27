@@ -13,17 +13,114 @@ use Dotenv\Store\File\Reader;
 
 class WasteController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $wastes = Waste::with([
+        $query = Waste::with([
+            'wasteDetail.wasteReason',
             'createdBy',
             'approvedAMBy',
             'approvedACCBy',
-            'rejectedBy',
-            'wasteDetail.wasteReason'
-        ])->get();
+            'rejectedBy'
+        ]);
 
-        return WasteResource::collection($wastes);
+        $user = $request->user()->load(['area', 'storeLocation']);
+        // Get the area_id from user's direct area_id or from store_location->area_id
+        $userAreaId = $user->area_id;
+        $userStoreId = $user->store_location_id;
+
+        // Check if user has area with area_name 'All' - if so, show all material requests
+        $userAreaName = $user->area ? $user->area->area_name : null;
+
+        // Apply area filtering based on user permissions and area
+        if ($userAreaName !== 'All') {
+            if ($user->canAction('approved_am_waste')) {
+                // Area Manager can see direct purchases from users in their area
+                $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
+                    $subQuery->where(function ($areaQuery) use ($userAreaId) {
+                        // Check if created_by user has direct area_id that matches
+                        $areaQuery->where('area_id', $userAreaId);
+                    });
+                });
+            } else {
+                // Regular user can only see direct purchases from their store location
+                $query->whereHas('createdBy', function ($subQuery) use ($userStoreId) {
+                    $subQuery->where('store_location_id', $userStoreId);
+                });
+            }
+        } else {
+            if ($user->canAction('approved_acc_waste')) {
+                $query->where('approved_am_by_id', '!=', null);
+            }
+        }
+
+        // Search functionality
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('waste_id', 'like', '%' . $search . '%')
+                    ->orWhere('remarks', 'like', '%' . $search . '%')
+                    ->orWhereHas('createdBy', function ($userQuery) use ($search) {
+                        $userQuery->where('full_name', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('wasteDetail.wasteReason', function ($reasonQuery) use ($search) {
+                        $reasonQuery->where('waste_name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        // Filter by status
+        if ($request->has('status') && $request->status) {
+            if ($request->status === 'approved_am') {
+                $query->whereNotNull('approved_am_by_id');
+            } elseif ($request->status === 'approved_acc') {
+                $query->whereNotNull('approved_acc_by_id');
+            } elseif ($request->status === 'rejected') {
+                $query->whereNotNull('rejected_by_id');
+            } elseif ($request->status === 'pending') {
+                $query->whereNull('approved_am_by_id')
+                    ->whereNull('approved_acc_by_id')
+                    ->whereNull('rejected_by_id');
+            }
+        }
+
+        // Filter by waste_date range
+        if ($request->has('start_date') && $request->start_date) {
+            $query->where('waste_date', '>=', $request->start_date);
+        }
+        if ($request->has('end_date') && $request->end_date) {
+            $query->where('waste_date', '<=', $request->end_date);
+        }
+
+        // Filter by created_by
+        if ($request->has('created_by_id') && $request->created_by_id) {
+            $query->where('created_by_id', $request->created_by_id);
+        }
+
+        // Filter by waste reason
+        if ($request->has('waste_reason_id') && $request->waste_reason_id) {
+            $query->whereHas('wasteDetail', function ($subQuery) use ($request) {
+                $subQuery->where('waste_reason_id', $request->waste_reason_id);
+            });
+        }
+
+        // Sorting
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortOrder = $request->get('sort_order', 'desc');
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Pagination
+        $perPage = $request->get('per_page', 15);
+        $wastes = $query->paginate($perPage);
+
+        return response()->json([
+            'data' => WasteResource::collection($wastes),
+            'pagination' => [
+                'current_page' => $wastes->currentPage(),
+                'last_page' => $wastes->lastPage(),
+                'per_page' => $wastes->perPage(),
+                'total' => $wastes->total(),
+            ]
+        ]);
     }
 
     public function show($id)
