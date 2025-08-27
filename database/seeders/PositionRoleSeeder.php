@@ -24,8 +24,8 @@ class PositionRoleSeeder extends Seeder
         $supplyChainManagementPosition = Position::where('position_name', 'Supply Chain Management')->first();
 
         // Get action-based roles
-        $approveUserRole = Role::where('role_name', 'approve_user')->first();
-        $rejectUserRole = Role::where('role_name', 'reject_user')->first();
+        $approvedUserRole = Role::where('role_name', 'approved_user')->first();
+        $rejectedUserRole = Role::where('role_name', 'rejected_user')->first();
         $deactivateUserRole = Role::where('role_name', 'deactivate_user')->first();
         $createPositionRole = Role::where('role_name', 'create_position')->first();
         $editPositionRole = Role::where('role_name', 'edit_position')->first();
@@ -164,14 +164,9 @@ class PositionRoleSeeder extends Seeder
 
         // IT Head Office permissions - full admin access
         $itHeadOfficePermissions = [
-            $approveUserRole,
-            $rejectUserRole,
+            $approvedUserRole,
+            $rejectedUserRole,
             $deactivateUserRole,
-            $createMaterialRequestRole,
-            $editMaterialRequestRole,
-            $deleteMaterialRequestRole,
-            $approvedAmMaterialRequestRole,
-            $rejectedMaterialRequestRole,
             $createPositionRole,
             $editPositionRole,
             $deletePositionRole,
@@ -190,24 +185,6 @@ class PositionRoleSeeder extends Seeder
             $deleteAreaRole,
             $deactivateAreaRole,
             $activateAreaRole,
-            $createDirectPurchase,
-            $editDirectPurchase,
-            $deleteDirectPurchase,
-            $approvedAmDirectPurchase,
-            $approvedScmDirectPurchase,
-            $approvedAccDirectPurchase,
-            $rejectedDirectPurchase,
-            $createMaterialRequestSummarizeRole,
-            $editMaterialRequestSummarizeRole,
-            $deleteMaterialRequestSummarizeRole,
-            $approvedProcMaterialRequestSummarizeRole,
-            $rejectedProcMaterialRequestSummarizeRole,
-            $approvedAmWaste,
-            $approvedAccWaste,
-            $rejectedWaste,
-            $createStockOpname,
-            $editStockOpname,
-            $deleteStockOpname,
             $createExpenseRole,
             $editExpenseRole,
             $createItemRole,
@@ -216,11 +193,6 @@ class PositionRoleSeeder extends Seeder
             $editTransactionTypeRole,
             $createUoMRole,
             $editUoMRole,
-            $createTransferOut,
-            $editTransferOut,
-            $deleteTransferOut,
-            $approveAmTransferOut,
-            $rejectedTransferOut
         ];
 
         if ($itHeadOfficePosition) {
@@ -254,6 +226,8 @@ class PositionRoleSeeder extends Seeder
         }
 
         $supplyChainManagementPermission = [
+            $approvedScmDirectPurchase,
+            $rejectedDirectPurchase,
             $approvedSCMTransferIn,
             $rejectedTransferIn
         ];

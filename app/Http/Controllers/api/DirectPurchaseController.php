@@ -23,6 +23,38 @@ class DirectPurchaseController extends Controller
             'createdBy'
         ]);
 
+        $user = $request->user()->load(['area', 'storeLocation']);
+        // Get the area_id from user's direct area_id or from store_location->area_id
+        $userAreaId = $user->area_id;
+        $userStoreId = $user->store_location_id;
+
+        // Check if user has area with area_name 'All' - if so, show all material requests
+        $userAreaName = $user->area ? $user->area->area_name : null;
+
+        // Apply area filtering based on user permissions and area
+        if ($userAreaName !== 'All') {
+            if ($user->canAction('approved_am_direct_purchase')) {
+                // Area Manager can see direct purchases from users in their area
+                $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
+                    $subQuery->where(function ($areaQuery) use ($userAreaId) {
+                        // Check if created_by user has direct area_id that matches
+                        $areaQuery->where('area_id', $userAreaId);
+                    });
+                });
+            } else {
+                // Regular user can only see direct purchases from their store location
+                $query->whereHas('createdBy', function ($subQuery) use ($userStoreId) {
+                    $subQuery->where('store_location_id', $userStoreId);
+                });
+            }
+        } else {
+            if ($user->canAction('approved_scm_direct_purchase')) {
+                $query->where('approved_am_by_id', '!=', null);
+            } elseif ($user->canAction('approved_acc_direct_purchase')) {
+                $query->where('approved_scm_by_id', '!=', null);
+            }
+        }
+
         // Search functionality
         if ($request->has('search') && $request->search) {
             $search = $request->search;
