@@ -39,22 +39,22 @@ class TransferInController extends Controller
         $userAreaName = $user->area ? $user->area->area_name : null;
 
         // Apply area filtering based on user permissions and area
-            if ($userAreaName !== 'All') {
-                if ($user->canAction('approved_scm_transfer_in')) {
-                    // Area Manager can see material requests from users in their area
-                    $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
-                        $subQuery->where(function ($areaQuery) use ($userAreaId) {
-                            // Check if created_by user has direct area_id that matches
-                            $areaQuery->where('area_id', $userAreaId);
-                        });
+        if ($userAreaName !== 'All') {
+            if ($user->canAction('approved_scm_transfer_in')) {
+                // Area Manager can see material requests from users in their area
+                $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
+                    $subQuery->where(function ($areaQuery) use ($userAreaId) {
+                        // Check if created_by user has direct area_id that matches
+                        $areaQuery->where('area_id', $userAreaId);
                     });
-                } else {
-                    // Regular user can only see material requests from their store location
-                    $query->whereHas('createdBy', function ($subQuery) use ($userStoreId) {
-                        $subQuery->where('store_location_id', $userStoreId);
-                    });
-                }
+                });
+            } else {
+                // Regular user can only see material requests from their store location
+                $query->whereHas('createdBy', function ($subQuery) use ($userStoreId) {
+                    $subQuery->where('store_location_id', $userStoreId);
+                });
             }
+        }
 
         // Search functionality
         if ($request->has('search') && $request->search) {
@@ -421,6 +421,10 @@ class TransferInController extends Controller
 
     public function reject(Request $request, $transfer_in_id)
     {
+        $validated = $request->validate([
+            'rejected_reason' => 'required|string'
+        ]);
+
         $user = $request->user();
         if (!$user->canAction('rejected_transfer_in')) {
             return response()->json(['message' => 'Unauthorized'], 401);
@@ -437,7 +441,8 @@ class TransferInController extends Controller
         try {
             $transferIn->update([
                 'rejected_by_id' => $user->employee_id,
-                'rejected_at' => now()
+                'rejected_at' => now(),
+                'rejected_reason' => $request->rejected_reason
             ]);
 
             return response()->json([

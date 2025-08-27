@@ -312,6 +312,10 @@ class DirectPurchaseController extends Controller
 
     public function reject(Request $request, $id)
     {
+        $validated = $request->validate([
+            'rejected_reason' => 'required|string'
+        ]);
+
         $user = $request->user();
         if (!$user->canAction('rejected_direct_purchase')) {
             return response()->json(['message' => 'Unauthorized'], 403);
@@ -327,6 +331,7 @@ class DirectPurchaseController extends Controller
             'status' => 'reject',
             'rejected_by_id' => $user->employee_id,
             'rejected_at' => now(),
+            'rejected_reason' => $request->rejected_reason
         ]);
 
         return response()->json([
