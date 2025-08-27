@@ -34,6 +34,7 @@ class DirectPurchaseResource extends JsonResource
             'approved_acc_at' => $this->approved_acc_at,
             'rejected_by_id' => $this->rejected_by_id,
             'rejected_at' => $this->rejected_at,
+            'rejected_reason' => $this->rejected_reason
         ];
     }
 }

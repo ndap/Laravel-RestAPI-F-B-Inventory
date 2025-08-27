@@ -335,7 +335,7 @@ class MaterialRequestController extends Controller
     public function reject(Request $request, $material_request_id)
     {
         $request->validate([
-            'rejected_reason' => 'required'
+            'rejected_reason' => 'required|string'
         ]);
 
 

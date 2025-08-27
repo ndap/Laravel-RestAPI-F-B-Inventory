@@ -31,6 +31,7 @@ return new class extends Migration
             $table->timestamp('approved_acc_at')->nullable();
             $table->string('rejected_by_id')->nullable();
             $table->timestamp('rejected_at')->nullable();
+            $table->text('rejected_reason')->nullable();
             $table->boolean('isInterface')->default(false);
 
             $table->foreign('expense_id')->references('expense_id')->on('expenses');
