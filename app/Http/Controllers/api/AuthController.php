@@ -24,45 +24,24 @@ class AuthController extends Controller
     /**
      * Register a new user
      * 
-     * @param RegisterUserRequest $request
      * @return \Illuminate\Http\JsonResponse
      */
-    public function register(RegisterUserRequest $request)
+    public function register(Request $request)
     {
-        $data = $request->validated();
+        $validated = $request->validate([
+            'full_name' => 'required|string|max:255',
+            'employee_id' => 'required|string|unique:users,employee_id',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:6',
+            'phone' => 'nullable|string|max:20',
+            'photo_profile' => 'nullable|string|max:255',
+        ]);
 
-        // Map position string to position_id
-        if (isset($data['position'])) {
-            $position = Position::where('position_name', $data['position'])->first();
-            if ($position) {
-                $data['position_id'] = $position->position_id;
-            }
-            unset($data['position']); // Remove position string from data
-        }
-
-        // Map store location string to store_location_id
-        if (isset($data['store_location']) && !empty($data['store_location'])) {
-            $storeLocation = StoreLocation::where('store_name', $data['store_location'])->first();
-            if ($storeLocation) {
-                $data['store_location_id'] = $storeLocation->store_location_id;
-            }
-            unset($data['store_location']); // Remove store_location string from data
-        }
-
-        // Map area string to area_id
-        if (isset($data['area']) && !empty($data['area'])) {
-            $area = Area::where('area_name', $data['area'])->first();
-            if ($area) {
-                $data['area_id'] = $area->area_id;
-            }
-            unset($data['area']); // Remove area string from data
-        }
-
-        $data['password'] = Hash::make($data['password']);
-        $data['isActive'] = false;
+        $validated['password'] = Hash::make($validated['password']);
+        $validated['isActive'] = false;
 
         try {
-            $user = User::create($data);
+            $user = User::create($validated);
             return response()->json([
                 'success' => true,
                 'message' => 'Registration successful',
