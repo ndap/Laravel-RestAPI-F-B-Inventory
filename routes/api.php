@@ -5,6 +5,7 @@ use App\Http\Controllers\api\DirectPurchaseController;
 use App\Http\Controllers\api\ExpenseController;
 use App\Http\Controllers\api\GRPOController;
 use App\Http\Controllers\api\ItemController;
+use App\Http\Controllers\api\RawMaterialController;
 use App\Http\Controllers\api\TransactionTypeController;
 use App\Http\Controllers\api\UoMController;
 use App\Http\Controllers\api\WasteController;
@@ -236,5 +237,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('purchase-orders')->group(function () {
         Route::get('/', [PurchaseOrderController::class, 'index']);
         Route::get('/{id}', [PurchaseOrderController::class, 'show']);
-    });
+});
+
+    Route::prefix('raw-materials')->group(function () {
+        Route::get('/', [RawMaterialController::class, 'index']);
+        Route::get('/{id}', [RawMaterialController::class, 'show']);
+        Route::post('/add', [RawMaterialController::class, 'store']);
+        Route::put('/{id}/update', [RawMaterialController::class, 'update']);
+});
+
 });

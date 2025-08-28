@@ -12,6 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Validator;
 
 class UserController extends Controller
 {
@@ -153,64 +155,105 @@ class UserController extends Controller
     /**
      * Update current user's own profile
      */
-    public function updateProfile(UpdateProfileRequest $request)
+    public function updateProfile(Request $request)
     {
-        try {
-            $user = $request->user();
-            $data = $request->validated();
+        $user = $request->user();
 
-            // Handle photo_profile upload (jika ada file)
-            if ($request->hasFile('photo_profile')) {
-                // Hapus file lama jika ada dan bukan null
-                if ($user->photo_profile) {
-                    Storage::disk('public')->delete($user->photo_profile);
+        $validator = Validator::make($request->all(), [
+            'full_name' => 'sometimes|string|max:255',
+            'email' => [
+                'sometimes',
+                'email',
+                Rule::unique('users', 'email')->ignore($user->employee_id, 'employee_id')
+            ],
+            'phone' => 'sometimes|nullable|string|max:20',
+            'photo_profile' => [
+                'sometimes',
+                function ($attribute, $value, $fail) use ($request) {
+                    if ($request->hasFile('photo_profile')) {
+                        $file = $request->file('photo_profile');
+                        if (!$file->isValid() || !in_array($file->extension(), ['jpg', 'jpeg', 'png', 'webp', 'gif'])) {
+                            $fail('Photo profile harus berupa file gambar (jpg, jpeg, png, webp, gif).');
+                        }
+                        if ($file->getSize() > 5 * 1024 * 1024) {
+                            $fail('Photo profile maksimal 5MB.');
+                        }
+                    } else if (!is_null($value) && !is_string($value)) {
+                        $fail('Photo profile harus berupa file gambar.');
+                    }
                 }
-                $file = $request->file('photo_profile');
-                $filename = 'profile_' . $user->employee_id . '_' . time() . '.' . $file->getClientOriginalExtension();
-                $path = $file->storeAs('profile-photos', $filename, 'public');
-                $data['photo_profile'] = $path;
-            }
+            ],
+        ], [
+            'full_name.string' => 'Nama lengkap harus berupa teks.',
+            'full_name.max' => 'Nama lengkap maksimal 255 karakter.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah digunakan oleh user lain.',
+            'phone.string' => 'Nomor telepon harus berupa teks.',
+            'phone.max' => 'Nomor telepon maksimal 20 karakter.',
+        ]);
 
-            // Tambahkan updated_at
-            $data['updated_at'] = now();
-
-            $user->update($data);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Profile updated successfully',
-                'data' => new UserResource($user->fresh())
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update profile: ' . $e->getMessage()
-            ], 500);
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
         }
+
+        $validated = $validator->validated();
+
+        // Proses update profile user
+        $user->update($validated);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Profile updated',
+            'data' => new UserResource($user)
+        ]);
     }
 
     /**
      * Change current user's own password
      */
-    public function changePassword(ChangePasswordRequest $request)
+    public function changePassword(Request $request)
     {
-        try {
-            $user = $request->user();
+        $user = $request->user();
 
-            // Update password
-            $user->update([
-                'password' => Hash::make($request->new_password),
-                'updated_at' => now()
-            ]);
+        $validator = Validator::make($request->all(), [
+            'current_password' => 'required|string',
+            'new_password' => 'required|string|min:6|different:current_password',
+            'confirm_password' => 'required|string|same:new_password',
+        ], [
+            'current_password.required' => 'Password saat ini harus diisi.',
+            'current_password.string' => 'Password saat ini harus berupa teks.',
+            'new_password.required' => 'Password baru harus diisi.',
+            'new_password.string' => 'Password baru harus berupa teks.',
+            'new_password.min' => 'Password baru minimal 6 karakter.',
+            'new_password.different' => 'Password baru harus berbeda dengan password saat ini.',
+            'confirm_password.required' => 'Konfirmasi password harus diisi.',
+            'confirm_password.string' => 'Konfirmasi password harus berupa teks.',
+            'confirm_password.same' => 'Konfirmasi password harus sama dengan password baru.',
+        ]);
+
+        // Custom validation: cek current password
+        $validator->after(function ($validator) use ($request, $user) {
+            if (!Hash::check($request->current_password, $user->password)) {
+                $validator->errors()->add('current_password', 'Password saat ini tidak sesuai.');
+            }
+        });
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        try {
+            $user->password = Hash::make($request->new_password);
+            $user->save();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Password changed successfully'
+                'message' => 'Password berhasil diubah.'
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to change password: ' . $e->getMessage()
+                'message' => 'Gagal mengubah password: ' . $e->getMessage()
             ], 500);
         }
     }
