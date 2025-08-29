@@ -187,6 +187,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{id}', [StoreLocationController::class, 'show']);
         Route::put('/{id}/update', [StoreLocationController::class, 'update']);
         Route::put('/{id}/deactivate', [StoreLocationController::class, 'deactivate']);
+        Route::put('/{id}/activate', [StoreLocationController::class, 'storeLocationActivate']);
     });
 
     Route::prefix('profile-image')->group(function () {
@@ -231,7 +232,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{id}/update', [GRPOController::class, 'update']);
         Route::post('/{id}/approve-sc', [GRPOController::class, 'approveSC']);
         Route::post('/{id}/reject', [GRPOController::class, 'reject']);
-});
+    });
 
     Route::prefix('purchase-orders')->group(function () {
         Route::get('/', [PurchaseOrderController::class, 'index']);
