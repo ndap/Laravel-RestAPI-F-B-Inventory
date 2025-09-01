@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\api;
 
-use App\Http\Controllers\Controller;
-use App\Http\Resources\MaterialRequestResource;
-use App\Http\Resources\MaterialRequestSumResource;
-use App\Models\MaterialRequest;
-use App\Models\MaterialRequestSummarize;
+use App\Models\User;
 use App\Models\MRSumTrans;
 use Illuminate\Http\Request;
+use App\Models\MaterialRequest;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Models\MaterialRequestSummarize;
+use App\Notifications\ApproveNotification;
+use App\Http\Resources\MaterialRequestResource;
+use App\Http\Resources\MaterialRequestSumResource;
 
 class MaterialRequestSumController extends Controller
 {
@@ -167,6 +169,29 @@ class MaterialRequestSumController extends Controller
             }
 
             DB::commit();
+
+            // Notify approvers by role and area (role: approved_proc_material_request_summarize)
+            $areaIdForNotification = $materialSum->createdBy ? $materialSum->createdBy->area_id : $user->area_id;
+
+            $approvers = User::whereHas('position.actions', function ($q) {
+                $q->where('roles.role_name', 'approved_proc_material_request_summarize')
+                    ->where('position_role_trans.is_allowed', true);
+            })->where(function ($q) use ($areaIdForNotification) {
+                // Approvers with Area "All" get all notifications
+                $q->whereHas('area', function ($qa) {
+                    $qa->where('area_name', 'All');
+                })->orWhere('area_id', $areaIdForNotification);
+            })->get();
+
+            foreach ($approvers as $approver) {
+                $approver->notify(new ApproveNotification(
+                    $materialSum,
+                    'This material request summary need procurement approval',
+                    'Material Request Summary Need Approval',
+                    '/material-request-summaries/' . $materialSum->material_request_sum_id
+                ));
+            }
+
             return response()->json([
                 'message' => "You've been summarize this proposal.",
                 'data' => new MaterialRequestSumResource($materialSum),
@@ -434,6 +459,17 @@ class MaterialRequestSumController extends Controller
             'approved_proc_at' => now(),
             'status' => 'approved proc'
         ]);
+
+        // Notify the user who created the transfer out
+        if ($materialSum->createdBy) {
+            $materialSum->createdBy->notify(new ApproveNotification(
+                $materialSum,
+                'Your material request summary has been approved by Area Manager',
+                'Material Request Summary Approved',
+                '/material-request-summaries/' . $materialSum->material_request_sum_id,
+                ['approver_name' => $user->full_name, 'approval_level' => 'Area Manager'],
+            ));
+        }
 
         return response()->json([
             'message' => "You've been approved this proposal",

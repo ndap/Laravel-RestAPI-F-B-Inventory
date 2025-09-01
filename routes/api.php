@@ -1,31 +1,32 @@
 <?php
 
-use App\Http\Controllers\api\AttachmentController;
-use App\Http\Controllers\api\DirectPurchaseController;
-use App\Http\Controllers\api\ExpenseController;
-use App\Http\Controllers\api\GRPOController;
-use App\Http\Controllers\api\ItemController;
-use App\Http\Controllers\api\TransactionTypeController;
-use App\Http\Controllers\api\UoMController;
-use App\Http\Controllers\api\WasteController;
-use App\Http\Controllers\api\WasteReasonController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\api\UoMController;
 use App\Http\Controllers\api\AreaController;
 use App\Http\Controllers\api\AuthController;
+use App\Http\Controllers\api\GRPOController;
+use App\Http\Controllers\api\ItemController;
 use App\Http\Controllers\api\RoleController;
 use App\Http\Controllers\api\UserController;
+use App\Http\Controllers\api\WasteController;
 use App\Http\Controllers\api\SeederController;
+use App\Http\Controllers\api\ExpenseController;
 use App\Http\Controllers\api\PositionController;
-use App\Http\Controllers\api\ProfileImageController;
-use App\Http\Controllers\api\PasswordResetController;
-use App\Http\Controllers\api\StoreLocationController;
-use App\Http\Controllers\Api\MaterialRequestController;
-use App\Http\Controllers\api\MaterialRequestSumController;
-use App\Http\Controllers\api\PurchaseOrderController;
+use App\Http\Controllers\api\AttachmentController;
+use App\Http\Controllers\api\TransferInController;
 use App\Http\Controllers\api\StockOpnameController;
 use App\Http\Controllers\api\TransferOutController;
-use App\Http\Controllers\api\TransferInController;
+use App\Http\Controllers\api\WasteReasonController;
+use App\Http\Controllers\api\NotificationController;
+use App\Http\Controllers\api\ProfileImageController;
+use App\Http\Controllers\api\PasswordResetController;
+use App\Http\Controllers\api\PurchaseOrderController;
+use App\Http\Controllers\api\StoreLocationController;
+use App\Http\Controllers\api\DirectPurchaseController;
+use App\Http\Controllers\Api\MaterialRequestController;
+use App\Http\Controllers\api\TransactionTypeController;
+use App\Http\Controllers\api\MaterialRequestSumController;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -237,5 +238,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('purchase-orders')->group(function () {
         Route::get('/', [PurchaseOrderController::class, 'index']);
         Route::get('/{id}', [PurchaseOrderController::class, 'show']);
+    });
+
+    Route::prefix('notifications')->group(function () {
+        Route::get('/', [NotificationController::class, 'index']);
+        Route::get('/unread', [NotificationController::class, 'unRead']);
+        Route::get('/{id}/read', [NotificationController::class, 'read']);
+        Route::get('/read-all', [NotificationController::class, 'readAll']);
+        Route::delete('/{id}/delete', [NotificationController::class, 'delete']);
+        Route::delete('/delete-all', [NotificationController::class, 'deleteAll']);
     });
 });

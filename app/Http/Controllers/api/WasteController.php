@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\api;
 
+use App\Models\User;
 use App\Models\Waste;
 use App\Models\WasteDetail;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Dotenv\Store\File\Reader;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\WasteResource;
-use Dotenv\Store\File\Reader;
+use App\Notifications\ApproveNotification;
 
 class WasteController extends Controller
 {
@@ -169,6 +171,28 @@ class WasteController extends Controller
             ]);
 
             DB::commit();
+
+            // Notify approvers by role and area (role: approved_am_waste)
+            $areaIdForNotification = $waste->createdBy ? $waste->createdBy->area_id : $user->area_id;
+
+            $approvers = User::whereHas('position.actions', function ($q) {
+                $q->where('roles.role_name', 'approved_am_waste')
+                    ->where('position_role_trans.is_allowed', true);
+            })->where(function ($q) use ($areaIdForNotification) {
+                // Approvers with Area "All" get all notifications
+                $q->whereHas('area', function ($qa) {
+                    $qa->where('area_name', 'All');
+                })->orWhere('area_id', $areaIdForNotification);
+            })->get();
+
+            foreach ($approvers as $approver) {
+                $approver->notify(new ApproveNotification(
+                    $waste,
+                    'This waste need area manager approval',
+                    'Waste Need Approval',
+                    '/wastes/' . $waste->waste_id
+                ));
+            }
             return response()->json([
                 'message' => 'Waste created',
                 'data' => new WasteResource($waste->fresh([
@@ -269,6 +293,39 @@ class WasteController extends Controller
             'rejected_reason' => null,
         ]);
 
+        // Notify the user who created the waste
+        if ($waste->createdBy) {
+            $waste->createdBy->notify(new ApproveNotification(
+                $waste,
+                'Your waste has been approved by Area Manager',
+                'Waste Approved',
+                '/wastes/' . $waste->waste_id,
+                ['approver_name' => $user->full_name, 'approval_level' => 'Area Manager'],
+            ));
+        }
+
+        // Notify approvers by role and area (role: approved_acc_waste)
+        $areaIdForNotification = $waste->createdBy ? $waste->createdBy->area_id : $user->area_id;
+
+        $approvers = User::whereHas('position.actions', function ($q) {
+            $q->where('roles.role_name', 'approved_acc_waste')
+                ->where('position_role_trans.is_allowed', true);
+        })->where(function ($q) use ($areaIdForNotification) {
+            // Approvers with Area "All" get all notifications
+            $q->whereHas('area', function ($qa) {
+                $qa->where('area_name', 'All');
+            })->orWhere('area_id', $areaIdForNotification);
+        })->get();
+
+        foreach ($approvers as $approver) {
+            $approver->notify(new ApproveNotification(
+                $waste,
+                'This waste need accounting approval',
+                'Waste Need Approval',
+                '/wastes/' . $waste->waste_id
+            ));
+        }
+
         return response()->json([
             'message' => 'Approved by Area Manager',
             'data' => new WasteResource($waste->fresh([
@@ -303,6 +360,17 @@ class WasteController extends Controller
             'rejected_at' => null,
             'rejected_reason' => null,
         ]);
+
+        // Notify the user who created the waste
+        if ($waste->createdBy) {
+            $waste->createdBy->notify(new ApproveNotification(
+                $waste,
+                'Your waste has been approved by Accounting',
+                'Waste Approved',
+                '/wastes/' . $waste->waste_id,
+                ['approver_name' => $user->full_name, 'approval_level' => 'Accounting'],
+            ));
+        }
 
         return response()->json([
             'message' => 'Approved by ACC',

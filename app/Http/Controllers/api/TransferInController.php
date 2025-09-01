@@ -2,21 +2,23 @@
 
 namespace App\Http\Controllers\api;
 
+use Exception;
+use App\Models\User;
 use App\Models\Attachment;
 use App\Models\TransferIn;
 use App\Models\TransferOut;
 use Illuminate\Http\Request;
 use App\Models\StoreLocation;
+use App\Models\TIAttachTrans;
 use App\Models\TOAttachTrans;
 use App\Models\TransferInDetail;
+use App\Models\TransferOutDetail;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\TransferInResource;
 use Illuminate\Support\Facades\Storage;
+use App\Http\Resources\TransferInResource;
+use App\Notifications\ApproveNotification;
 use App\Http\Resources\TransferOutResource;
-use App\Models\TIAttachTrans;
-use App\Models\TransferOutDetail;
-use Exception;
 
 class TransferInController extends Controller
 {
@@ -231,6 +233,28 @@ class TransferInController extends Controller
             ]);
 
             DB::commit();
+
+            // Notify approvers by role and area (role: approved_scm_transfer_in)
+            $areaIdForNotification = $transferIn->createdBy ? $transferIn->createdBy->area_id : $user->area_id;
+
+            $approvers = User::whereHas('position.actions', function ($q) {
+                $q->where('roles.role_name', 'approved_scm_transfer_in')
+                    ->where('position_role_trans.is_allowed', true);
+            })->where(function ($q) use ($areaIdForNotification) {
+                // Approvers with Area "All" get all notifications
+                $q->whereHas('area', function ($qa) {
+                    $qa->where('area_name', 'All');
+                })->orWhere('area_id', $areaIdForNotification);
+            })->get();
+
+            foreach ($approvers as $approver) {
+                $approver->notify(new ApproveNotification(
+                    $transferIn,
+                    'This transfer in need supply chain management approval',
+                    'Transfer In Need Approval',
+                    '/transfer-ins/' . $transferIn->transfer_in_id
+                ));
+            }
             return response()->json([
                 'message' => 'Transfer in successfully created',
                 'data' => new TransferInResource($transferIn)
@@ -406,9 +430,20 @@ class TransferInController extends Controller
                 'approved_scm_at' => now()
             ]);
 
+            // Notify the user who created the transfer in
+            if ($transferIn->createdBy) {
+                $transferIn->createdBy->notify(new ApproveNotification(
+                    $transferIn,
+                    'Your transfer in has been approved by Supply Chain Management',
+                    'Transfer In Approved',
+                    '/transfer-ins/' . $transferIn->transfer_in_id,
+                    ['approver_name' => $user->full_name, 'approval_level' => 'Supply Chain Management'],
+                ));
+            }
+
             return response()->json([
                 'status' => 'success',
-                'message' => 'Transfer Out approved successfully'
+                'message' => 'Transfer In approved successfully'
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -434,7 +469,7 @@ class TransferInController extends Controller
         if ($transferIn->approved_scm_by_id || $transferIn->rejected_by_id) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Transfer Out is already approved or rejected'
+                'message' => 'Transfer In is already approved or rejected'
             ], 400);
         }
 
@@ -447,7 +482,7 @@ class TransferInController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'message' => 'Transfer Out rejected successfully'
+                'message' => 'Transfer In rejected successfully'
             ]);
         } catch (\Exception $e) {
             return response()->json([

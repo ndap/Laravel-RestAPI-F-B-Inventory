@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers\api;
 
+use App\Models\GRPO;
+use App\Models\User;
+use App\Models\Attachment;
+use App\Models\GRPODetail;
+use Illuminate\Support\Str;
+use Illuminate\Http\Request;
+use App\Models\PurchaseOrder;
+use App\Models\GRPOAttachTrans;
+use Illuminate\Support\Facades\DB;
+use App\Models\PurchaseOrderDetail;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\GRPOResource;
-use App\Models\GRPO;
-use App\Models\GRPODetail;
-use App\Models\GRPOAttachTrans;
-use App\Models\PurchaseOrder;
-use App\Models\PurchaseOrderDetail;
-use App\Models\Attachment;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
+use App\Notifications\ApproveNotification;
 
 class GRPOController extends Controller
 {
@@ -36,22 +38,22 @@ class GRPOController extends Controller
         $userAreaName = $user->area ? $user->area->area_name : null;
 
         // Apply area filtering based on user permissions and area
-            if ($userAreaName !== 'All') {
-                if ($user->canAction('approved_sc_grpo')) {
-                    // Area Manager can see material requests from users in their area
-                    $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
-                        $subQuery->where(function ($areaQuery) use ($userAreaId) {
-                            // Check if created_by user has direct area_id that matches
-                            $areaQuery->where('area_id', $userAreaId);
-                        });
+        if ($userAreaName !== 'All') {
+            if ($user->canAction('approved_sc_grpo')) {
+                // Area Manager can see material requests from users in their area
+                $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
+                    $subQuery->where(function ($areaQuery) use ($userAreaId) {
+                        // Check if created_by user has direct area_id that matches
+                        $areaQuery->where('area_id', $userAreaId);
                     });
-                } else {
-                    // Regular user can only see material requests from their store location
-                    $query->whereHas('createdBy', function ($subQuery) use ($userStoreId) {
-                        $subQuery->where('store_location_id', $userStoreId);
-                    });
-                }
+                });
+            } else {
+                // Regular user can only see material requests from their store location
+                $query->whereHas('createdBy', function ($subQuery) use ($userStoreId) {
+                    $subQuery->where('store_location_id', $userStoreId);
+                });
             }
+        }
 
         // Search functionality
         if ($request->has('search') && $request->search) {
@@ -240,6 +242,28 @@ class GRPOController extends Controller
             }
 
             DB::commit();
+
+            // Notify approvers by role and area (role: approved_sc_grpo)
+            $areaIdForNotification = $grpo->createdBy ? $grpo->createdBy->area_id : $user->area_id;
+
+            $approvers = User::whereHas('position.actions', function ($q) {
+                $q->where('roles.role_name', 'approved_sc_grpo')
+                    ->where('position_role_trans.is_allowed', true);
+            })->where(function ($q) use ($areaIdForNotification) {
+                // Approvers with Area "All" get all notifications
+                $q->whereHas('area', function ($qa) {
+                    $qa->where('area_name', 'All');
+                })->orWhere('area_id', $areaIdForNotification);
+            })->get();
+
+            foreach ($approvers as $approver) {
+                $approver->notify(new ApproveNotification(
+                    $grpo,
+                    'This GRPO need supply chain approval',
+                    'GRPO Need Approval',
+                    '/grpos/' . $grpo->grpo_id
+                ));
+            }
             return response()->json([
                 'message' => 'GRPO created',
                 'data' => new GRPOResource($grpo->fresh([
@@ -407,6 +431,17 @@ class GRPOController extends Controller
             'rejected_sc_at' => null,
             'rejected_reason' => null,
         ]);
+
+        // Notify the user who created the transfer out
+        if ($grpo->createdBy) {
+            $grpo->createdBy->notify(new ApproveNotification(
+                $grpo,
+                'Your GRPO has been approved by Supply Chain',
+                'GRPO Approved',
+                '/grpos/' . $grpo->grpo_id,
+                ['approver_name' => $user->full_name, 'approval_level' => 'Supply Chain'],
+            ));
+        }
 
         return response()->json([
             'message' => 'GRPO approved by Supply Chain',
