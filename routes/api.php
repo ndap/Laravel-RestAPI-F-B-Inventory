@@ -27,6 +27,7 @@ use App\Http\Controllers\api\DirectPurchaseController;
 use App\Http\Controllers\Api\MaterialRequestController;
 use App\Http\Controllers\api\TransactionTypeController;
 use App\Http\Controllers\api\MaterialRequestSumController;
+use App\Http\Controllers\api\RawMaterialController;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -37,9 +38,9 @@ Route::post('/verify-token', [PasswordResetController::class, 'verifyToken']); /
 Route::post('/reset-password', [PasswordResetController::class, 'resetPassword']);
 
 // Public endpoints for dropdown data
-Route::get('/areas', [AreaController::class, 'index']);
-Route::get('/store-locations', [StoreLocationController::class, 'index']);
-Route::get('/positions', [PositionController::class, 'index']);
+Route::get('/areas/dropdown', [AreaController::class, 'index']);
+Route::get('/store-locations/dropdown', [StoreLocationController::class, 'index']);
+Route::get('/positions/dropdown', [PositionController::class, 'index']);
 
 // Auth routes
 Route::middleware('auth:sanctum')->group(function () {
@@ -248,4 +249,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{id}/delete', [NotificationController::class, 'delete']);
         Route::delete('/delete-all', [NotificationController::class, 'deleteAll']);
     });
+
+    Route::prefix('raw-materials')->group(function () {
+        Route::get('/', [RawMaterialController::class, 'index']);
+        Route::get('/{id}', [RawMaterialController::class, 'show']);
+        Route::post('/add', [RawMaterialController::class, 'store']);
+        Route::put('/{id}/update', [RawMaterialController::class, 'update']);
+    });
+
 });

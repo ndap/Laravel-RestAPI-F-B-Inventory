@@ -79,6 +79,9 @@ class RoleSeeder extends Seeder
             'edit_grpo',
             'approved_sc_grpo',
             'rejected_sc_grpo',
+            'create_raw_material',
+            'edit_raw_material',
+            'view_raw_material',
         ];
 
         foreach ($actions as $action) {
