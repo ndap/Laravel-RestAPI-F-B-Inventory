@@ -15,6 +15,7 @@ use App\Models\PurchaseOrderDetail;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\GRPOResource;
 use App\Notifications\ApproveNotification;
+use App\Notifications\RejectNotification;
 
 class GRPOController extends Controller
 {
@@ -261,7 +262,7 @@ class GRPOController extends Controller
                     $grpo,
                     'This GRPO need supply chain approval',
                     'GRPO Need Approval',
-                    '/grpos/' . $grpo->grpo_id
+                    '/api/grpos/' . $grpo->grpo_id
                 ));
             }
             return response()->json([
@@ -438,7 +439,7 @@ class GRPOController extends Controller
                 $grpo,
                 'Your GRPO has been approved by Supply Chain',
                 'GRPO Approved',
-                '/grpos/' . $grpo->grpo_id,
+                '/api/grpos/' . $grpo->grpo_id,
                 ['approver_name' => $user->full_name, 'approval_level' => 'Supply Chain'],
             ));
         }
@@ -483,6 +484,16 @@ class GRPOController extends Controller
             'approved_sc_by_id' => null,
             'approved_sc_at' => null,
         ]);
+
+        if ($grpo->createdBy) {
+            $grpo->createdBy->notify(new RejectNotification(
+                $grpo,
+                'Your grpo has been rejected by ' . ($user->position ? $user->position->position_name : ''),
+                'GRPO Rejected',
+                '/api/grpos/' . $grpo->grpo_id,
+                ['rejected_by_name' => $user->full_name, 'rejected_level' => $user->position ? $user->position->position_name : '']
+            ));
+        }
 
         return response()->json([
             'message' => 'GRPO rejected',

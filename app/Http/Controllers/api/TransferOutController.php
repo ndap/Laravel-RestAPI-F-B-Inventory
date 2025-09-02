@@ -11,6 +11,7 @@ use App\Models\Attachment;
 use App\Models\Item;
 use App\Models\User;
 use App\Notifications\ApproveNotification;
+use App\Notifications\RejectNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -240,7 +241,7 @@ class TransferOutController extends Controller
                     $transferOut,
                     'This transfer out need area manager approval',
                     'Transfer Out Need Approval',
-                    '/transfer-outs/' . $transferOut->transfer_out_id
+                    '/api/transfer-outs/' . $transferOut->transfer_out_id
                 ));
             }
 
@@ -506,7 +507,7 @@ class TransferOutController extends Controller
                     $transferOut,
                     'Your transfer out has been approved by Area Manager',
                     'Transfer Out Approved',
-                    '/transfer-outs/' . $transferOut->transfer_out_id,
+                    '/api/transfer-outs/' . $transferOut->transfer_out_id,
                     ['approver_name' => $user->full_name, 'approval_level' => 'Area Manager'],
                 ));
             }
@@ -555,6 +556,16 @@ class TransferOutController extends Controller
                 'rejected_by_id' => $user->employee_id,
                 'rejected_at' => now()
             ]);
+
+            if ($transferOut->createdBy) {
+                $transferOut->createdBy->notify(new RejectNotification(
+                    $transferOut,
+                    'Your transfer out has been rejected by ' . ($user->position ? $user->position->position_name : ''),
+                    'Transfer Out Rejected',
+                    '/api/transfer-outs/' . $transferOut->transfer_out_id,
+                    ['rejected_by_name' => $user->full_name, 'rejected_level' => $user->position ? $user->position->position_name : '']
+                ));
+            }
 
             return response()->json([
                 'status' => 'success',

@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Http\Resources\TransferInResource;
 use App\Notifications\ApproveNotification;
 use App\Http\Resources\TransferOutResource;
+use App\Notifications\RejectNotification;
 
 class TransferInController extends Controller
 {
@@ -252,7 +253,7 @@ class TransferInController extends Controller
                     $transferIn,
                     'This transfer in need supply chain management approval',
                     'Transfer In Need Approval',
-                    '/transfer-ins/' . $transferIn->transfer_in_id
+                    '/api/transfer-ins/' . $transferIn->transfer_in_id
                 ));
             }
             return response()->json([
@@ -436,7 +437,7 @@ class TransferInController extends Controller
                     $transferIn,
                     'Your transfer in has been approved by Supply Chain Management',
                     'Transfer In Approved',
-                    '/transfer-ins/' . $transferIn->transfer_in_id,
+                    '/api/transfer-ins/' . $transferIn->transfer_in_id,
                     ['approver_name' => $user->full_name, 'approval_level' => 'Supply Chain Management'],
                 ));
             }
@@ -479,6 +480,16 @@ class TransferInController extends Controller
                 'rejected_at' => now(),
                 'rejected_reason' => $request->rejected_reason
             ]);
+
+            if ($transferIn->createdBy) {
+                $transferIn->createdBy->notify(new RejectNotification(
+                    $transferIn,
+                    'Your transfer in has been rejected by ' . ($user->position ? $user->position->position_name : ''),
+                    'Transfer In Rejected',
+                    '/api/transfer-ins/' . $transferIn->transfer_in_id,
+                    ['rejected_by_name' => $user->full_name, 'rejected_level' => $user->position ? $user->position->position_name : '']
+                ));
+            }
 
             return response()->json([
                 'status' => 'success',

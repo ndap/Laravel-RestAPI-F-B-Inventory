@@ -12,6 +12,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DirectPurchaseDetail;
 use App\Notifications\ApproveNotification;
 use App\Http\Resources\DirectPurchaseResource;
+use App\Notifications\RejectNotification;
 
 class DirectPurchaseController extends Controller
 {
@@ -221,7 +222,7 @@ class DirectPurchaseController extends Controller
                     $directPurchase,
                     'This direct purchase need area manager approval',
                     'Direct Purchase Need Approval',
-                    '/direct-purchases/' . $directPurchase->direct_purchase_id
+                    '/api/direct-purchases/' . $directPurchase->direct_purchase_id
                 ));
             }
 
@@ -281,7 +282,7 @@ class DirectPurchaseController extends Controller
                 $directPurchase,
                 'Your direct purchase has been approved by Area Manager',
                 'Direct Purchase Approved',
-                '/direct-purchases/' . $directPurchase->direct_purchase_id,
+                '/api/direct-purchases/' . $directPurchase->direct_purchase_id,
                 ['approver_name' => $user->full_name, 'approval_level' => 'Area Manager'],
             ));
         }
@@ -304,7 +305,7 @@ class DirectPurchaseController extends Controller
                 $directPurchase,
                 'This direct purchase need supply chain management approval',
                 'Direct Purchase Need Supply Chain Management Approval',
-                '/direct-purchases/' . $directPurchase->direct_purchase_id
+                '/api/direct-purchases/' . $directPurchase->direct_purchase_id
             ));
         }
 
@@ -340,7 +341,7 @@ class DirectPurchaseController extends Controller
                 $directPurchase,
                 'Your direct purchase has been approved by Supply Chain Management',
                 'Direct Purchase Approved',
-                '/direct-purchases/' . $directPurchase->direct_purchase_id,
+                '/api/direct-purchases/' . $directPurchase->direct_purchase_id,
                 ['approver_name' => $user->full_name, 'approval_level' => 'Area Manager'],
             ));
         }
@@ -363,7 +364,7 @@ class DirectPurchaseController extends Controller
                 $directPurchase,
                 'This direct purchase need accounting approval',
                 'Direct Purchase Need Accounting Approval',
-                '/direct-purchases/' . $directPurchase->direct_purchase_id
+                '/api/direct-purchases/' . $directPurchase->direct_purchase_id
             ));
         }
 
@@ -400,7 +401,7 @@ class DirectPurchaseController extends Controller
                 $directPurchase,
                 'Your direct purchase has been approved by Accounting',
                 'Direct Purchase Approved',
-                '/direct-purchases/' . $directPurchase->direct_purchase_id,
+                '/api/direct-purchases/' . $directPurchase->direct_purchase_id,
                 ['approver_name' => $user->full_name, 'approval_level' => 'Area Manager'],
             ));
         }
@@ -434,6 +435,16 @@ class DirectPurchaseController extends Controller
             'rejected_at' => now(),
             'rejected_reason' => $validated['rejected_reason'],
         ]);
+
+        if ($directPurchase->createdBy) {
+            $directPurchase->createdBy->notify(new RejectNotification(
+                $directPurchase,
+                'Your direct purchase has been rejected by ' . ($user->position ? $user->position->position_name : ''),
+                'Direct Purchase Rejected',
+                '/api/direct-purchases/' . $directPurchase->direct_purchase_id,
+                ['rejected_by_name' => $user->full_name, 'rejected_level' => $user->position ? $user->position->position_name : '']
+            ));
+        }
 
         return response()->json([
             'message' => 'Direct purchase rejected',

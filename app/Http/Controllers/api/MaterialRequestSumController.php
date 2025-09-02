@@ -9,6 +9,7 @@ use App\Models\MaterialRequest;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\MaterialRequestSummarize;
+use App\Notifications\RejectNotification;
 use App\Notifications\ApproveNotification;
 use App\Http\Resources\MaterialRequestResource;
 use App\Http\Resources\MaterialRequestSumResource;
@@ -188,7 +189,7 @@ class MaterialRequestSumController extends Controller
                     $materialSum,
                     'This material request summary need procurement approval',
                     'Material Request Summary Need Approval',
-                    '/material-request-summaries/' . $materialSum->material_request_sum_id
+                    '/api/material-request-sum/' . $materialSum->material_request_sum_id
                 ));
             }
 
@@ -466,7 +467,7 @@ class MaterialRequestSumController extends Controller
                 $materialSum,
                 'Your material request summary has been approved by Area Manager',
                 'Material Request Summary Approved',
-                '/material-request-summaries/' . $materialSum->material_request_sum_id,
+                '/api/material-request-sum/' . $materialSum->material_request_sum_id,
                 ['approver_name' => $user->full_name, 'approval_level' => 'Area Manager'],
             ));
         }
@@ -506,6 +507,16 @@ class MaterialRequestSumController extends Controller
             'rejected_remarks' => $request->rejected_remarks,
             'status' => 'rejected'
         ]);
+
+        if ($materialSum->createdBy) {
+            $materialSum->createdBy->notify(new RejectNotification(
+                $materialSum,
+                'Your material request summary has been rejected by Procurement',
+                'Material Request Summary Rejected',
+                '/api/material-request-sum/' . $materialSum->material_request_sum_id,
+                ['rejected_by_name' => $user->full_name, 'rejected_level' => 'Procurement']
+            ));
+        }
 
         return response()->json([
             'message' => "You've been rejected this proposal",

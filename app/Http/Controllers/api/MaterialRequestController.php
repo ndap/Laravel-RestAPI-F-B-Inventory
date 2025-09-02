@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
-use App\Http\Resources\MaterialRequestResource;
-use App\Models\Item;
-use App\Models\MaterialRequest;
-use App\Models\User;
-use App\Notifications\ApproveNotification;
-use App\Services\NotificationService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Exception;
+use App\Models\Item;
+use App\Models\User;
+use Illuminate\Http\Request;
+use App\Models\MaterialRequest;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Services\NotificationService;
+use App\Notifications\RejectNotification;
+use App\Notifications\ApproveNotification;
+use App\Http\Resources\MaterialRequestResource;
 
 class MaterialRequestController extends Controller
 {
@@ -181,7 +182,7 @@ class MaterialRequestController extends Controller
                     $materialRequest,
                     'This material request need area manager approval',
                     'Material Request Need Approval',
-                    '/material-requests/' . $materialRequest->material_request_id
+                    '/api/material-requests/' . $materialRequest->material_request_id
                 ));
             }
 
@@ -357,7 +358,7 @@ class MaterialRequestController extends Controller
                 $materialRequest,
                 'Your material request has been approved by Area Manager',
                 'Material Request Approved',
-                '/material-requests/' . $materialRequest->material_request_id,
+                '/api/material-requests/' . $materialRequest->material_request_id,
                 ['approver_name' => $user->full_name, 'approval_level' => 'Area Manager']
             ));
         }
@@ -398,6 +399,16 @@ class MaterialRequestController extends Controller
             'rejected_reason' => $request->rejected_reason,
             'status' => 'rejected'
         ]);
+
+        if ($materialRequest->createdBy) {
+            $materialRequest->createdBy->notify(new RejectNotification(
+                $materialRequest,
+                'Your material request has been rejected by Area Manager',
+                'Material Request Rejected',
+                '/api/material-requests/' . $materialRequest->material_request_id,
+                ['rejected_by_name' => $user->full_name, 'rejected_level' => 'Area Manager']
+            ));
+        }
 
         return response()->json([
             'message' => "You've been rejected this proposal.",

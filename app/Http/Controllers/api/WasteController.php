@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\WasteResource;
 use App\Notifications\ApproveNotification;
+use App\Notifications\RejectNotification;
 
 class WasteController extends Controller
 {
@@ -190,7 +191,7 @@ class WasteController extends Controller
                     $waste,
                     'This waste need area manager approval',
                     'Waste Need Approval',
-                    '/wastes/' . $waste->waste_id
+                    '/api/wastes/' . $waste->waste_id
                 ));
             }
             return response()->json([
@@ -299,7 +300,7 @@ class WasteController extends Controller
                 $waste,
                 'Your waste has been approved by Area Manager',
                 'Waste Approved',
-                '/wastes/' . $waste->waste_id,
+                '/api/wastes/' . $waste->waste_id,
                 ['approver_name' => $user->full_name, 'approval_level' => 'Area Manager'],
             ));
         }
@@ -322,7 +323,7 @@ class WasteController extends Controller
                 $waste,
                 'This waste need accounting approval',
                 'Waste Need Approval',
-                '/wastes/' . $waste->waste_id
+                '/api/wastes/' . $waste->waste_id
             ));
         }
 
@@ -367,7 +368,7 @@ class WasteController extends Controller
                 $waste,
                 'Your waste has been approved by Accounting',
                 'Waste Approved',
-                '/wastes/' . $waste->waste_id,
+                '/api/wastes/' . $waste->waste_id,
                 ['approver_name' => $user->full_name, 'approval_level' => 'Accounting'],
             ));
         }
@@ -411,6 +412,16 @@ class WasteController extends Controller
             'approved_acc_by_id' => null,
             'approved_acc_at' => null,
         ]);
+
+        if ($waste->createdBy) {
+            $waste->createdBy->notify(new RejectNotification(
+                $waste,
+                'Your waste has been rejected by ' . ($user->position ? $user->position->position_name : ''),
+                'Waste Rejected',
+                '/api/wastes/' . $waste->waste_id,
+                ['rejected_by_name' => $user->full_name, 'rejected_level' => $user->position ? $user->position->position_name : '']
+            ));
+        }
 
         return response()->json([
             'message' => 'Waste rejected',
