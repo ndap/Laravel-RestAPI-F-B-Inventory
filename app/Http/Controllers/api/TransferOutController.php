@@ -3,15 +3,20 @@
 namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\TransferOutResource;
 use App\Models\TransferOut;
 use App\Models\TransferOutDetail;
 use App\Models\TOAttachTrans;
 use App\Models\Attachment;
-use App\Http\Resources\TransferOutResource;
+use App\Models\Item;
+use App\Models\User;
+use App\Notifications\ApproveNotification;
+use App\Notifications\RejectNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Exception;
 
 class TransferOutController extends Controller
 {
@@ -217,6 +222,28 @@ class TransferOutController extends Controller
             DB::commit();
 
             $transferOut->load(['transferOutDetail', 'transferOutAttachTrans', 'sourceLocation', 'destinationLocation', 'createdBy']);
+
+            // Notify approvers by role and area (role: approved_am_material_request)
+            $areaIdForNotification = $transferOut->createdBy ? $transferOut->createdBy->area_id : $user->area_id;
+
+            $approvers = User::whereHas('position.actions', function ($q) {
+                $q->where('roles.role_name', 'approved_am_transfer_out')
+                    ->where('position_role_trans.is_allowed', true);
+            })->where(function ($q) use ($areaIdForNotification) {
+                // Approvers with Area "All" get all notifications
+                $q->whereHas('area', function ($qa) {
+                    $qa->where('area_name', 'All');
+                })->orWhere('area_id', $areaIdForNotification);
+            })->get();
+
+            foreach ($approvers as $approver) {
+                $approver->notify(new ApproveNotification(
+                    $transferOut,
+                    'This transfer out need area manager approval',
+                    'Transfer Out Need Approval',
+                    '/api/transfer-outs/' . $transferOut->transfer_out_id
+                ));
+            }
 
             return response()->json([
                 'status' => 'success',
@@ -474,6 +501,17 @@ class TransferOutController extends Controller
                 'approved_am_at' => now()
             ]);
 
+            // Notify the user who created the transfer out
+            if ($transferOut->createdBy) {
+                $transferOut->createdBy->notify(new ApproveNotification(
+                    $transferOut,
+                    'Your transfer out has been approved by Area Manager',
+                    'Transfer Out Approved',
+                    '/api/transfer-outs/' . $transferOut->transfer_out_id,
+                    ['approver_name' => $user->full_name, 'approval_level' => 'Area Manager'],
+                ));
+            }
+
             return response()->json([
                 'status' => 'success',
                 'message' => 'Transfer Out approved successfully'
@@ -518,6 +556,16 @@ class TransferOutController extends Controller
                 'rejected_by_id' => $user->employee_id,
                 'rejected_at' => now()
             ]);
+
+            if ($transferOut->createdBy) {
+                $transferOut->createdBy->notify(new RejectNotification(
+                    $transferOut,
+                    'Your transfer out has been rejected by ' . ($user->position ? $user->position->position_name : ''),
+                    'Transfer Out Rejected',
+                    '/api/transfer-outs/' . $transferOut->transfer_out_id,
+                    ['rejected_by_name' => $user->full_name, 'rejected_level' => $user->position ? $user->position->position_name : '']
+                ));
+            }
 
             return response()->json([
                 'status' => 'success',

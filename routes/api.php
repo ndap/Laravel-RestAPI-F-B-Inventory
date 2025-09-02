@@ -1,32 +1,33 @@
 <?php
 
-use App\Http\Controllers\api\AttachmentController;
-use App\Http\Controllers\api\DirectPurchaseController;
-use App\Http\Controllers\api\ExpenseController;
-use App\Http\Controllers\api\GRPOController;
-use App\Http\Controllers\api\ItemController;
-use App\Http\Controllers\api\RawMaterialController;
-use App\Http\Controllers\api\TransactionTypeController;
-use App\Http\Controllers\api\UoMController;
-use App\Http\Controllers\api\WasteController;
-use App\Http\Controllers\api\WasteReasonController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\api\UoMController;
 use App\Http\Controllers\api\AreaController;
 use App\Http\Controllers\api\AuthController;
+use App\Http\Controllers\api\GRPOController;
+use App\Http\Controllers\api\ItemController;
 use App\Http\Controllers\api\RoleController;
 use App\Http\Controllers\api\UserController;
+use App\Http\Controllers\api\WasteController;
 use App\Http\Controllers\api\SeederController;
+use App\Http\Controllers\api\ExpenseController;
 use App\Http\Controllers\api\PositionController;
-use App\Http\Controllers\api\ProfileImageController;
-use App\Http\Controllers\api\PasswordResetController;
-use App\Http\Controllers\api\StoreLocationController;
-use App\Http\Controllers\Api\MaterialRequestController;
-use App\Http\Controllers\api\MaterialRequestSumController;
-use App\Http\Controllers\api\PurchaseOrderController;
+use App\Http\Controllers\api\AttachmentController;
+use App\Http\Controllers\api\TransferInController;
 use App\Http\Controllers\api\StockOpnameController;
 use App\Http\Controllers\api\TransferOutController;
-use App\Http\Controllers\api\TransferInController;
+use App\Http\Controllers\api\WasteReasonController;
+use App\Http\Controllers\api\NotificationController;
+use App\Http\Controllers\api\ProfileImageController;
+use App\Http\Controllers\api\PasswordResetController;
+use App\Http\Controllers\api\PurchaseOrderController;
+use App\Http\Controllers\api\StoreLocationController;
+use App\Http\Controllers\api\DirectPurchaseController;
+use App\Http\Controllers\Api\MaterialRequestController;
+use App\Http\Controllers\api\TransactionTypeController;
+use App\Http\Controllers\api\MaterialRequestSumController;
+use App\Http\Controllers\api\RawMaterialController;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -188,6 +189,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{id}', [StoreLocationController::class, 'show']);
         Route::put('/{id}/update', [StoreLocationController::class, 'update']);
         Route::put('/{id}/deactivate', [StoreLocationController::class, 'deactivate']);
+        Route::put('/{id}/activate', [StoreLocationController::class, 'storeLocationActivate']);
     });
 
     Route::prefix('profile-image')->group(function () {
@@ -232,18 +234,27 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{id}/update', [GRPOController::class, 'update']);
         Route::post('/{id}/approve-sc', [GRPOController::class, 'approveSC']);
         Route::post('/{id}/reject', [GRPOController::class, 'reject']);
-});
+    });
 
     Route::prefix('purchase-orders')->group(function () {
         Route::get('/', [PurchaseOrderController::class, 'index']);
         Route::get('/{id}', [PurchaseOrderController::class, 'show']);
-});
+    });
+
+    Route::prefix('notifications')->group(function () {
+        Route::get('/', [NotificationController::class, 'index']);
+        Route::get('/unread', [NotificationController::class, 'unRead']);
+        Route::get('/{id}/read', [NotificationController::class, 'read']);
+        Route::get('/read-all', [NotificationController::class, 'readAll']);
+        Route::delete('/{id}/delete', [NotificationController::class, 'delete']);
+        Route::delete('/delete-all', [NotificationController::class, 'deleteAll']);
+    });
 
     Route::prefix('raw-materials')->group(function () {
         Route::get('/', [RawMaterialController::class, 'index']);
         Route::get('/{id}', [RawMaterialController::class, 'show']);
         Route::post('/add', [RawMaterialController::class, 'store']);
         Route::put('/{id}/update', [RawMaterialController::class, 'update']);
-});
+    });
 
 });

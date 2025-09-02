@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\api;
 
+use App\Models\User;
 use App\Models\Attachment;
 use Illuminate\Http\Request;
 use App\Models\DirAttachTrans;
@@ -9,7 +10,9 @@ use App\Models\DirectPurchase;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\DirectPurchaseDetail;
+use App\Notifications\ApproveNotification;
 use App\Http\Resources\DirectPurchaseResource;
+use App\Notifications\RejectNotification;
 
 class DirectPurchaseController extends Controller
 {
@@ -200,6 +203,29 @@ class DirectPurchaseController extends Controller
             }
 
             DB::commit();
+
+            // Notify approvers by role and area (role: approved_am_material_request)
+            $areaIdForNotification = $directPurchase->createdBy ? $directPurchase->createdBy->area_id : $user->area_id;
+
+            $approvers = User::whereHas('position.actions', function ($q) {
+                $q->where('roles.role_name', 'approved_am_direct_purchase')
+                    ->where('position_role_trans.is_allowed', true);
+            })->where(function ($q) use ($areaIdForNotification) {
+                // Approvers with Area "All" get all notifications
+                $q->whereHas('area', function ($qa) {
+                    $qa->where('area_name', 'All');
+                })->orWhere('area_id', $areaIdForNotification);
+            })->get();
+
+            foreach ($approvers as $approver) {
+                $approver->notify(new ApproveNotification(
+                    $directPurchase,
+                    'This direct purchase need area manager approval',
+                    'Direct Purchase Need Approval',
+                    '/api/direct-purchases/' . $directPurchase->direct_purchase_id
+                ));
+            }
+
             return response()->json([
                 'message' => 'Direct purchase created',
                 'data' => new DirectPurchaseResource($directPurchase->fresh([
@@ -250,6 +276,38 @@ class DirectPurchaseController extends Controller
             'rejected_by_id' => null,
             'rejected_at' => null,
         ]);
+        // Notify the user who created the transfer out
+        if ($directPurchase->createdBy) {
+            $directPurchase->createdBy->notify(new ApproveNotification(
+                $directPurchase,
+                'Your direct purchase has been approved by Area Manager',
+                'Direct Purchase Approved',
+                '/api/direct-purchases/' . $directPurchase->direct_purchase_id,
+                ['approver_name' => $user->full_name, 'approval_level' => 'Area Manager'],
+            ));
+        }
+
+        // Notify approvers by role and area (role: approved_scm_direct_purchase)
+        $areaIdForNotification = $directPurchase->createdBy ? $directPurchase->createdBy->area_id : $user->area_id;
+
+        $approvers = User::whereHas('position.actions', function ($q) {
+            $q->where('roles.role_name', 'approved_scm_direct_purchase')
+                ->where('position_role_trans.is_allowed', true);
+        })->where(function ($q) use ($areaIdForNotification) {
+            // Approvers with Area "All" get all notifications
+            $q->whereHas('area', function ($qa) {
+                $qa->where('area_name', 'All');
+            })->orWhere('area_id', $areaIdForNotification);
+        })->get();
+
+        foreach ($approvers as $approver) {
+            $approver->notify(new ApproveNotification(
+                $directPurchase,
+                'This direct purchase need supply chain management approval',
+                'Direct Purchase Need Supply Chain Management Approval',
+                '/api/direct-purchases/' . $directPurchase->direct_purchase_id
+            ));
+        }
 
         return response()->json([
             'message' => 'Approved by Area Manager',
@@ -276,6 +334,39 @@ class DirectPurchaseController extends Controller
             'rejected_by_id' => null,
             'rejected_at' => null,
         ]);
+
+        // Notify the user who created the transfer out
+        if ($directPurchase->createdBy) {
+            $directPurchase->createdBy->notify(new ApproveNotification(
+                $directPurchase,
+                'Your direct purchase has been approved by Supply Chain Management',
+                'Direct Purchase Approved',
+                '/api/direct-purchases/' . $directPurchase->direct_purchase_id,
+                ['approver_name' => $user->full_name, 'approval_level' => 'Area Manager'],
+            ));
+        }
+
+        // Notify approvers by role and area (role: approved_acc_direct_purchase)
+        $areaIdForNotification = $directPurchase->createdBy ? $directPurchase->createdBy->area_id : $user->area_id;
+
+        $approvers = User::whereHas('position.actions', function ($q) {
+            $q->where('roles.role_name', 'approved_acc_direct_purchase')
+                ->where('position_role_trans.is_allowed', true);
+        })->where(function ($q) use ($areaIdForNotification) {
+            // Approvers with Area "All" get all notifications
+            $q->whereHas('area', function ($qa) {
+                $qa->where('area_name', 'All');
+            })->orWhere('area_id', $areaIdForNotification);
+        })->get();
+
+        foreach ($approvers as $approver) {
+            $approver->notify(new ApproveNotification(
+                $directPurchase,
+                'This direct purchase need accounting approval',
+                'Direct Purchase Need Accounting Approval',
+                '/api/direct-purchases/' . $directPurchase->direct_purchase_id
+            ));
+        }
 
         return response()->json([
             'message' => 'Approved by SCM',
@@ -304,6 +395,17 @@ class DirectPurchaseController extends Controller
             'rejected_at' => null,
         ]);
 
+        // Notify the user who created the direct purchase
+        if ($directPurchase->createdBy) {
+            $directPurchase->createdBy->notify(new ApproveNotification(
+                $directPurchase,
+                'Your direct purchase has been approved by Accounting',
+                'Direct Purchase Approved',
+                '/api/direct-purchases/' . $directPurchase->direct_purchase_id,
+                ['approver_name' => $user->full_name, 'approval_level' => 'Area Manager'],
+            ));
+        }
+
         return response()->json([
             'message' => 'Approved by ACC (Final)',
             'data' => new DirectPurchaseResource($directPurchase->fresh())
@@ -331,8 +433,18 @@ class DirectPurchaseController extends Controller
             'status' => 'reject',
             'rejected_by_id' => $user->employee_id,
             'rejected_at' => now(),
-            'rejected_reason' => $request->rejected_reason
+            'rejected_reason' => $validated['rejected_reason'],
         ]);
+
+        if ($directPurchase->createdBy) {
+            $directPurchase->createdBy->notify(new RejectNotification(
+                $directPurchase,
+                'Your direct purchase has been rejected by ' . ($user->position ? $user->position->position_name : ''),
+                'Direct Purchase Rejected',
+                '/api/direct-purchases/' . $directPurchase->direct_purchase_id,
+                ['rejected_by_name' => $user->full_name, 'rejected_level' => $user->position ? $user->position->position_name : '']
+            ));
+        }
 
         return response()->json([
             'message' => 'Direct purchase rejected',
