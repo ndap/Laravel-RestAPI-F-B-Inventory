@@ -14,6 +14,7 @@ class Item extends Model
     protected $fillable = [
         'item_id',
         'item_name',
+        'uom_id',
         'isActive',
         'created_at',
         'updated_at',
@@ -22,6 +23,18 @@ class Item extends Model
     public function itemUoMTypeTrans()
     {
         return $this->hasOne(ItemUoMTypeTrans::class, 'item_id', 'item_id');
+    }
+
+    // Alias agar kompatibel dengan pemanggilan di controller: 'uomTypeTrans'
+    public function uomTypeTrans()
+    {
+        return $this->hasOne(ItemUoMTypeTrans::class, 'item_id', 'item_id');
+    }
+
+    // Relasi ke UoM sesuai kebutuhan controller
+    public function uom()
+    {
+        return $this->belongsTo(UoM::class, 'uom_id', 'uom_id');
     }
 
     public function materialRequestDetail(): HasOne

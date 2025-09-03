@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('items', function (Blueprint $table) {
             $table->string('item_id')->primary()->unique();
             $table->string('item_name');
-            $table->boolean('isActive');
+            $table->boolean('isActive')->default(true);
             $table->timestamp('created_at');
             $table->timestamp('updated_at')->nullable();
         });

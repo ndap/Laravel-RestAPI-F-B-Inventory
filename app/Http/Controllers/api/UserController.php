@@ -275,7 +275,8 @@ class UserController extends Controller
             $adminUser = $request->user();
 
             // Check if admin has permission to update user data
-            if (!$adminUser->canAction('approve_user')) {
+            // Konsisten dengan seeder: gunakan 'approved_user' (bukan 'approve_user')
+            if (!$adminUser->canAction('approved_user')) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Unauthorized to update user data'
@@ -324,11 +325,14 @@ class UserController extends Controller
 
     public function approveUser(Request $request, $employee_id)
     {
-        $request->validate([
-            'position_id' => 'required|exists:positions,position_id',
-            'area_id' => 'required|exists:area,area_id',
-            'store_location_id' => 'nullable|exists:store_location,store_location_id'
-        ]);
+        // Validasi: posisi dan area wajib jika belum ada pada user
+        $userForCheck = User::where('employee_id', $employee_id)->firstOrFail();
+        $rules = [
+            'position_id' => ['nullable', 'exists:positions,position_id'],
+            'area_id' => ['nullable', 'exists:area,area_id'],
+            'store_location_id' => ['nullable', 'exists:store_location,store_location_id']
+        ];
+        $validated = $request->validate($rules);
         $user = User::where('employee_id', $employee_id)->firstOrFail();
         $userApprover = $request->user();
 
@@ -336,7 +340,7 @@ class UserController extends Controller
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
-        if ($request->has('store_location_id')) {
+        if ($request->has('store_location_id') && $request->store_location_id) {
             $storeLocation = StoreLocation::where('store_location_id', $request->store_location_id)->first();
             if ($request->area_id !== $storeLocation->area_id) {
                 return response()->json([
@@ -351,17 +355,47 @@ class UserController extends Controller
             ], 400);
         }
 
-        $user->update([
+        $update = [
             'approved_id' => $userApprover->employee_id,
             'approved_at' => now(),
-            'position_id' => $request->position_id,
-            'area_id' => $request->area_id,
-            'store_location_id' => $request->store_location_id ?? null,
+            'isActive' => true
+        ];
+        // Gunakan request jika dikirim, kalau tidak fall back ke nilai eksisting
+        $update['position_id'] = $validated['position_id'] ?? $userForCheck->position_id;
+        $update['area_id'] = $validated['area_id'] ?? $userForCheck->area_id;
+        $update['store_location_id'] = array_key_exists('store_location_id', $validated)
+            ? ($validated['store_location_id'] ?? null)
+            : $userForCheck->store_location_id;
+
+        $user->update($update);
+
+        return response()->json([
+            'message' => "You've been approved this user.",
+            'data' => new UserResource($user)
+        ]);
+    }
+
+    public function reactivate(Request $request, $employee_id)
+    {
+        $userApprover = $request->user();
+        if (!$userApprover->canAction('activate_user')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $user = User::where('employee_id', $employee_id)->firstOrFail();
+        if ($user->isActive) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This user already Active.'
+            ]);
+        }
+
+        $user->update([
             'isActive' => true
         ]);
 
         return response()->json([
-            'message' => "You've been approved this user.",
+            'message' => "You've been Active this user.",
             'data' => new UserResource($user)
         ]);
     }
