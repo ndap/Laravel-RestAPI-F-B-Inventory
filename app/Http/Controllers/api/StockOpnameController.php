@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\StockOpnameResource;
+use app\Http\Controllers\api\TaskController;
 
 class StockOpnameController extends Controller
 {
@@ -167,10 +168,14 @@ class StockOpnameController extends Controller
             }
 
             DB::commit();
+
+            // Tambahkan baris ini agar task stock opname otomatis diupdate
+            TaskController::createStockOpnameTasks();
+
             return response()->json([
-                'message' => 'Successfully created stock opname',
+                'message' => 'Stock opname created successfully',
                 'data' => new StockOpnameResource($stockOpname)
-            ]);
+            ], 201);
         } catch (Exception $e) {
             DB::rollBack();
             return response()->json([

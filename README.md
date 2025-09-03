@@ -1,61 +1,136 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Belakang Haus - Inventory Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A comprehensive inventory management system built with Laravel framework for managing materials, purchases, transfers, and waste management.
 
-## About Laravel
+## About This Project
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Belakang Haus is a robust inventory management application designed to handle complex warehouse operations including:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+-   *Material Management*: Raw materials, items, and unit of measure tracking
+-   *Purchase Management*: Purchase orders, direct purchases, and GRPO (Goods Receipt Purchase Order)
+-   *Transfer Operations*: Transfer in/out with detailed tracking
+-   *Waste Management*: Waste tracking and reason management
+-   *Stock Operations*: Stock opname (inventory counting) and location management
+-   *User Management*: Role-based access control with position management
+-   *Notification System*: Real-time notifications for approvals and rejections
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Features
 
-## Learning Laravel
+-   *Multi-location Support*: Manage multiple store locations and areas
+-   *Role-based Access Control*: Comprehensive user permission system
+-   *File Attachments*: Support for document attachments across transactions
+-   *Real-time Notifications*: Instant notifications for workflow approvals
+-   *Comprehensive Reporting*: Material request summaries and calculations
+-   *Audit Trail*: Complete transaction history and tracking
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Technology Stack
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+-   *Backend*: Laravel 12.x (PHP 8.2+)
+-   *Database*: SQL server
+-   *Frontend*: Flutter
+-   *Authentication*: Laravel Sanctum
+-   *File Storage*: Laravel Filesystem with public/private storage
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Database Setup
 
-## Laravel Sponsors
+### Notifications Table Modification
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+To ensure proper notification functionality, execute the following SQL query:
 
-### Premium Partners
+sql
+use your_database_name;
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+DROP INDEX notifications_notifiable_type_notifiable_id_index ON notifications;
+
+ALTER TABLE notifications
+ALTER COLUMN notifiable_id nvarchar(50) NOT NULL;
+
+CREATE INDEX notifications_notifiable_type_notifiable_id_index
+ON notifications (notifiable_type, notifiable_id);
+
+
+This modification:
+
+-   Removes the existing composite index
+-   Changes the notifiable_id column to nvarchar(50) for better compatibility
+-   Recreates the composite index for optimal query performance
+
+## Installation
+
+1. *Clone the repository*
+
+    bash
+    git clone [repository-url]
+    cd belakang_haus
+    
+
+2. *Install dependencies*
+
+    bash
+    composer install
+    npm install
+    
+
+3. *Environment setup*
+
+    bash
+    cp .env.example .env
+    php artisan key:generate
+    
+
+4. *Database configuration*
+
+    - Update .env file with your database credentials
+    - Run the notifications table modification query above
+    - Execute migrations: php artisan migrate
+    - Seed the database: php artisan db:seed
+
+5. *Storage setup*
+
+    bash
+    php artisan storage:link
+    
+
+6. *Start the application*
+    bash
+    php artisan serve
+    npm run dev
+    
+
+## Key Models
+
+-   *User*: User management with position and role associations
+-   *Item*: Product catalog with UoM and category management
+-   *MaterialRequest*: Material requisition workflow
+-   *PurchaseOrder*: Purchase order management
+-   *TransferIn/TransferOut*: Inventory transfer operations
+-   *StockOpname*: Inventory counting and reconciliation
+-   *Waste*: Waste tracking and reporting
+
+## API Endpoints
+
+The system provides RESTful API endpoints for:
+
+-   User authentication and management
+-   Material request operations
+-   Purchase order management
+-   Transfer operations
+-   Stock operations
+-   Waste management
+-   File uploads and attachments
 
 ## Contributing
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is proprietary software. All rights reserved.
+
+## Support
+
+For technical support or questions, please contact the development team.
