@@ -61,6 +61,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{employee_id}/approve-user', [UserController::class, 'approveUser']);
         Route::put('/{employee_id}/deactivate', [UserController::class, 'deactivate']);
         Route::delete('/{employee_id}/reject', [UserController::class, 'rejected']);
+        Route::put('/{employee_id}/reactivate', [UserController::class, 'userActivate']);
     });
 
     // Role
@@ -256,5 +257,4 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/add', [RawMaterialController::class, 'store']);
         Route::put('/{id}/update', [RawMaterialController::class, 'update']);
     });
-
 });

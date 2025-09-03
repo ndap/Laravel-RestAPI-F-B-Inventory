@@ -275,7 +275,7 @@ class UserController extends Controller
             $adminUser = $request->user();
 
             // Check if admin has permission to update user data
-            if (!$adminUser->canAction('approve_user')) {
+            if (!$adminUser->canAction('approved_user')) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Unauthorized to update user data'
@@ -407,6 +407,34 @@ class UserController extends Controller
 
         return response()->json([
             'message' => "You've been inActive this user.",
+            'data' => new UserResource($user)
+        ]);
+    }
+
+    public function userActivate(Request $request, $employee_id)
+    {
+        $userApprover = $request->user();
+
+        if (!$userApprover->canAction('approved_user')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $user = User::findOrFail($employee_id);
+        if ($user->approved_id != null && $user->isActive) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This user already Active.'
+            ]);
+        }
+
+        $user->update([
+            'approved_id' => $userApprover->employee_id,
+            'approved_at' => now(),
+            'isActive' => true
+        ]);
+
+        return response()->json([
+            'message' => 'You Activate this user.',
             'data' => new UserResource($user)
         ]);
     }
