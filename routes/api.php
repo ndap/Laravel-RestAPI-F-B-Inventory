@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\api\TaskController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\api\UoMController;
@@ -52,6 +53,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/update', [UserController::class, 'updateProfile']);
         Route::put('/change-password', [UserController::class, 'changePassword']);
         Route::delete('/logout', [AuthController::class, 'logout']);
+    });
+
+    // Task
+    Route::prefix('tasks')->group(function () {
+        Route::get('/', [TaskController::class, 'index']);
+        Route::post('/{task_id}/complete', [TaskController::class, 'complete']); // opsional
     });
 
     // User management (admin)
