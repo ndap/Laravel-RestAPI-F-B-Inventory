@@ -19,7 +19,7 @@ class ApproverUserSeeder extends Seeder
             'email' => 'kucing@haus.com',
             'password' => Hash::make('12345678'),
             'phone' => '081234567890',
-            'position_id' => 'PST-002',
+            'position_id' => 'PST-003',
             'store_location_id' => null,
             'area_id' => 'AREA-004',
             'isActive' => true,

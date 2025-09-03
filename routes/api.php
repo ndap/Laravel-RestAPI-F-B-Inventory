@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\api\TaskController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\api\UoMController;
@@ -54,6 +55,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/logout', [AuthController::class, 'logout']);
     });
 
+    // Task
+    Route::prefix('tasks')->group(function () {
+        Route::get('/', [TaskController::class, 'index']);
+        Route::post('/{task_id}/complete', [TaskController::class, 'complete']); // opsional
+    });
+
     // User management (admin)
     Route::prefix('users')->group(function () {
         Route::get('/{employee_id}', [UserController::class, 'show']);
@@ -62,6 +69,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{employee_id}/deactivate', [UserController::class, 'deactivate']);
         Route::put('/{employee_id}/reactivate', [UserController::class, 'reactivate']);
         Route::delete('/{employee_id}/reject', [UserController::class, 'rejected']);
+        Route::put('/{employee_id}/reactivate', [UserController::class, 'userActivate']);
     });
 
     // Role

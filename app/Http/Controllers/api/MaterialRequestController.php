@@ -13,6 +13,7 @@ use App\Services\NotificationService;
 use App\Notifications\RejectNotification;
 use App\Notifications\ApproveNotification;
 use App\Http\Resources\MaterialRequestResource;
+use App\Http\Controllers\api\TaskController;
 
 class MaterialRequestController extends Controller
 {
@@ -186,6 +187,8 @@ class MaterialRequestController extends Controller
                 ));
             }
 
+            TaskController::createMaterialRequestTask($materialRequest);
+
             return response()->json([
                 'message' => 'Material request created successfully',
                 'data' => new MaterialRequestResource($materialRequest)
@@ -351,6 +354,9 @@ class MaterialRequestController extends Controller
             'approved_am_at' => now(),
             'status' => 'approved area manager'
         ]);
+
+        // Tambahkan baris ini agar task otomatis dihapus
+        TaskController::createMaterialRequestTask($materialRequest);
 
         // Notify the user who created the material request
         if ($materialRequest->createdBy) {
