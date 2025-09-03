@@ -67,6 +67,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{employee_id}/update-data', [UserController::class, 'updateUserData']);
         Route::put('/{employee_id}/approve-user', [UserController::class, 'approveUser']);
         Route::put('/{employee_id}/deactivate', [UserController::class, 'deactivate']);
+        Route::put('/{employee_id}/reactivate', [UserController::class, 'reactivate']);
         Route::delete('/{employee_id}/reject', [UserController::class, 'rejected']);
         Route::put('/{employee_id}/reactivate', [UserController::class, 'userActivate']);
     });
