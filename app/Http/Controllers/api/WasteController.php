@@ -149,27 +149,28 @@ class WasteController extends Controller
         $validated = $request->validate([
             'waste_date' => 'required|date',
             'remarks' => 'required|string',
-            'detail.item_id' => 'required|exists:items,item_id',
-            'detail.quantity' => 'required|numeric|min:1',
-            'detail.waste_reason_id' => 'required|exists:waste_reasons,waste_reason_id',
+            'details' => 'required|array|min:1',
+            'details.*.item_id' => 'required|exists:items,item_id',
+            'details.*.quantity' => 'required|integer|min:1',
+            'details.*.waste_reason_id' => 'required|exists:waste_reasons,waste_reason_id',
         ]);
 
         DB::beginTransaction();
         try {
             $waste = Waste::create([
-                'waste_id' => (string) Str::uuid(),
                 'waste_date' => $request->waste_date,
                 'created_by_id' => $user->employee_id,
                 'remarks' => $request->remarks,
             ]);
 
+            foreach ($request->details as $detail) {
             WasteDetail::create([
-                'waste_detail_id' => (string) Str::uuid(),
                 'waste_id' => $waste->waste_id,
-                'item_id' => $request->detail['item_id'],
-                'quantity' => $request->detail['quantity'],
-                'waste_reason_id' => $request->detail['waste_reason_id'],
-            ]);
+                'item_id' => $detail['item_id'],
+                'quantity' => $detail['quantity'],
+                'waste_reason_id' => $detail['waste_reason_id'],
+                ]);
+            }
 
             DB::commit();
 
@@ -217,9 +218,10 @@ class WasteController extends Controller
         $validated = $request->validate([
             'waste_date' => 'sometimes|date',
             'remarks' => 'sometimes|string',
-            'detail.item_id' => 'sometimes|exists:items,item_id',
-            'detail.quantity' => 'sometimes|numeric|min:1',
-            'detail.waste_reason_id' => 'sometimes|exists:waste_reasons,waste_reason_id',
+            'details' => 'sometimes|array|min:1',
+            'details.*.item_id' => 'sometimes|exists:items,item_id',
+            'details.*.quantity' => 'sometimes|numeric|min:1',
+            'details.*.waste_reason_id' => 'sometimes|exists:waste_reasons,waste_reason_id',
         ]);
 
         $waste = Waste::findOrFail($id);
@@ -230,12 +232,12 @@ class WasteController extends Controller
             if ($request->has('remarks')) $waste->remarks = $request->remarks;
             $waste->save();
 
-            if ($request->has('detail')) {
+            if ($request->has('details')) {
                 $detail = $waste->wasteDetail;
                 if ($detail) {
-                    if (isset($request->detail['item_id'])) $detail->item_id = $request->detail['item_id'];
-                    if (isset($request->detail['quantity'])) $detail->quantity = $request->detail['quantity'];
-                    if (isset($request->detail['waste_reason_id'])) $detail->waste_reason_id = $request->detail['waste_reason_id'];
+                    if (isset($request->details['item_id'])) $detail->item_id = $request->details['item_id'];
+                    if (isset($request->details['quantity'])) $detail->quantity = $request->details['quantity'];
+                    if (isset($request->details['waste_reason_id'])) $detail->waste_reason_id = $request->details['waste_reason_id'];
                     $detail->save();
                 }
             }
