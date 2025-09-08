@@ -18,7 +18,7 @@ class TransactionTypeController extends Controller
             $search = $request->search;
             $query->where(function ($searchQuery) use ($search) {
                 $searchQuery->where('transaction_type_id', 'like', '%' . $search . '%')
-                    ->orWhere('transaction_type_name', 'like', '%' . $search . '%');
+                    ->orWhere('type_name', 'like', '%' . $search . '%');
             });
         }
 
@@ -69,11 +69,12 @@ class TransactionTypeController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $validated = $request->validate([
-            'transaction_type_name' => 'required|string|unique:transaction_types,transaction_type_name',
+            'transaction_type_name' => 'required|string|unique:transaction_types,type_name',
         ]);
 
         $type = TransactionType::create([
-            'transaction_type_name' => $request->transaction_type_name,
+            'type_name' => $request->transaction_type_name,
+            'isActive' => true,
         ]);
 
         return response()->json([
@@ -91,10 +92,10 @@ class TransactionTypeController extends Controller
         $type = TransactionType::findOrFail($id);
 
         $validated = $request->validate([
-            'transaction_type_name' => 'required|string|unique:transaction_types,transaction_type_name,' . $type->transaction_type_id . ',transaction_type_id',
+            'transaction_type_name' => 'required|string|unique:transaction_types,type_name,' . $type->transaction_type_id . ',transaction_type_id',
         ]);
 
-        $type->transaction_type_name = $request->transaction_type_name;
+        $type->type_name = $request->transaction_type_name;
         $type->save();
 
         return response()->json([

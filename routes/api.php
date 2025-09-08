@@ -29,6 +29,7 @@ use App\Http\Controllers\Api\MaterialRequestController;
 use App\Http\Controllers\api\TransactionTypeController;
 use App\Http\Controllers\api\MaterialRequestSumController;
 use App\Http\Controllers\api\RawMaterialController;
+use App\Http\Controllers\api\ItemUoMTypeTransController;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -105,6 +106,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/add', [ItemController::class, 'store']);
         Route::get('/{id}', [ItemController::class, 'show']);
         Route::put('/{id}/update', [ItemController::class, 'update']);
+    });
+
+    // Item UoM Type Trans
+    Route::prefix('item-uom-type-trans')->group(function () {
+        Route::get('/', [ItemUoMTypeTransController::class, 'index']);
+        Route::post('/add', [ItemUoMTypeTransController::class, 'store']);
+        Route::get('/{id}', [ItemUoMTypeTransController::class, 'show']);
+        Route::put('/{id}/update', [ItemUoMTypeTransController::class, 'update']);
+        Route::delete('/{id}/delete', [ItemUoMTypeTransController::class, 'destroy']);
     });
 
     // Transaction Type
