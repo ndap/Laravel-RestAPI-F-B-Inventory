@@ -323,79 +323,108 @@ class UserController extends Controller
 
     public function approveUser(Request $request, $employee_id)
     {
-        // Validasi: posisi dan area wajib jika belum ada pada user
-        $userForCheck = User::where('employee_id', $employee_id)->firstOrFail();
-        $rules = [
-            'position_id' => ['nullable', 'exists:positions,position_id'],
-            'area_id' => ['nullable', 'exists:area,area_id'],
-            'store_location_id' => ['nullable', 'exists:store_location,store_location_id']
-        ];
-        $validated = $request->validate($rules);
-        $user = User::where('employee_id', $employee_id)->firstOrFail();
-        $userApprover = $request->user();
+        try {
+            // Validasi: posisi dan area wajib jika belum ada pada user
+            $userForCheck = User::where('employee_id', $employee_id)->firstOrFail();
+            $rules = [
+                'position_id' => ['nullable', 'exists:positions,position_id'],
+                'area_id' => ['nullable', 'exists:area,area_id'],
+                'store_location_id' => ['nullable', 'exists:store_location,store_location_id']
+            ];
+            $validated = $request->validate($rules);
+            $user = User::where('employee_id', $employee_id)->firstOrFail();
+            $userApprover = $request->user();
 
-        if (!$userApprover->canAction('approved_user')) {
-            return response()->json(['message' => 'Unauthorized'], 401);
-        }
-
-        if ($request->has('store_location_id') && $request->store_location_id) {
-            $storeLocation = StoreLocation::where('store_location_id', $request->store_location_id)->first();
-            if ($request->area_id !== $storeLocation->area_id) {
+            if (!$userApprover->canAction('approved_user')) {
                 return response()->json([
-                    'message' => 'Area did not match.'
+                    'success' => false,
+                    'message' => 'Anda tidak memiliki permission untuk approve user. Hanya IT Head Office dan Area Manager yang dapat approve user.'
+                ], 403);
+            }
+
+            if ($request->has('store_location_id') && $request->store_location_id) {
+                $storeLocation = StoreLocation::where('store_location_id', $request->store_location_id)->first();
+                if ($request->area_id !== $storeLocation->area_id) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Area tidak sesuai dengan store location yang dipilih.'
+                    ], 400);
+                }
+            }
+
+            if ($user->approved_id != null) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User ini sudah memiliki approval sebelumnya.'
                 ], 400);
             }
-        }
 
-        if ($user->approved_id != null) {
+            $update = [
+                'approved_id' => $userApprover->employee_id,
+                'approved_at' => now(),
+                'isActive' => true
+            ];
+            // Gunakan request jika dikirim, kalau tidak fall back ke nilai eksisting
+            $update['position_id'] = $validated['position_id'] ?? $userForCheck->position_id;
+            $update['area_id'] = $validated['area_id'] ?? $userForCheck->area_id;
+            $update['store_location_id'] = array_key_exists('store_location_id', $validated)
+                ? ($validated['store_location_id'] ?? null)
+                : $userForCheck->store_location_id;
+
+            $user->update($update);
+
             return response()->json([
-                'message' => 'This user already have approval.'
-            ], 400);
+                'success' => true,
+                'message' => "User berhasil di-approve.",
+                'data' => new UserResource($user)
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data tidak valid: ' . implode(', ', $e->validator->errors()->all())
+            ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat approve user: ' . $e->getMessage()
+            ], 500);
         }
-
-        $update = [
-            'approved_id' => $userApprover->employee_id,
-            'approved_at' => now(),
-            'isActive' => true
-        ];
-        // Gunakan request jika dikirim, kalau tidak fall back ke nilai eksisting
-        $update['position_id'] = $validated['position_id'] ?? $userForCheck->position_id;
-        $update['area_id'] = $validated['area_id'] ?? $userForCheck->area_id;
-        $update['store_location_id'] = array_key_exists('store_location_id', $validated)
-            ? ($validated['store_location_id'] ?? null)
-            : $userForCheck->store_location_id;
-
-        $user->update($update);
-
-        return response()->json([
-            'message' => "You've been approved this user.",
-            'data' => new UserResource($user)
-        ]);
     }
 
     public function reactivate(Request $request, $employee_id)
     {
-        $userApprover = $request->user();
-        if (!$userApprover->canAction('activate_user')) {
-            return response()->json(['message' => 'Unauthorized'], 401);
-        }
+        try {
+            $userApprover = $request->user();
+            if (!$userApprover->canAction('approved_user')) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Anda tidak memiliki permission untuk reactivate user. Hanya IT Head Office dan Area Manager yang dapat reactivate user.'
+                ], 403);
+            }
 
-        $user = User::where('employee_id', $employee_id)->firstOrFail();
-        if ($user->isActive) {
+            $user = User::where('employee_id', $employee_id)->firstOrFail();
+            if ($user->isActive) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User ini sudah dalam status active.'
+                ], 400);
+            }
+
+            $user->update([
+                'isActive' => true
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => "User berhasil di-reactivate.",
+                'data' => new UserResource($user)
+            ]);
+        } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'This user already Active.'
-            ]);
+                'message' => 'Terjadi kesalahan saat reactivate user: ' . $e->getMessage()
+            ], 500);
         }
-
-        $user->update([
-            'isActive' => true
-        ]);
-
-        return response()->json([
-            'message' => "You've been Active this user.",
-            'data' => new UserResource($user)
-        ]);
     }
 
     public function rejected(Request $request, $employee_id)
@@ -420,27 +449,38 @@ class UserController extends Controller
 
     public function deactivate(Request $request, $employee_id)
     {
-        $userApprover = $request->user();
-        if (!$userApprover->canAction('deactivate_user')) {
-            return response()->json(['message' => 'Unauthorized'], 401);
-        }
+        try {
+            $userApprover = $request->user();
+            if (!$userApprover->canAction('deactivate_user')) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Anda tidak memiliki permission untuk deactivate user. Hanya IT Head Office dan Area Manager yang dapat deactivate user.'
+                ], 403);
+            }
 
-        $user = User::findOrFail($employee_id);
-        if ($user->approved_id != null && !$user->isActive) {
+            $user = User::findOrFail($employee_id);
+            if (!$user->isActive) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User ini sudah dalam status inactive.'
+                ], 400);
+            }
+
+            $user->update([
+                'isActive' => false
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => "User berhasil di-deactivate.",
+                'data' => new UserResource($user)
+            ]);
+        } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'This user already InActive.'
-            ]);
+                'message' => 'Terjadi kesalahan saat deactivate user: ' . $e->getMessage()
+            ], 500);
         }
-
-        $user->update([
-            'isActive' => false
-        ]);
-
-        return response()->json([
-            'message' => "You've been inActive this user.",
-            'data' => new UserResource($user)
-        ]);
     }
 
     public function userActivate(Request $request, $employee_id)
