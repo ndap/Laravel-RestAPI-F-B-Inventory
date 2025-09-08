@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('uom_id');
             $table->string('item_id');
             $table->string('transaction_type_id');
-            $table->boolean('isActive')->default(true);
+            $table->boolean('isActive');
             $table->timestamp('created_at');
             $table->timestamp('updated_at')->nullable();
 
