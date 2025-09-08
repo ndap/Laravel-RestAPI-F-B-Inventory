@@ -18,7 +18,7 @@ class TransactionType extends Model
 
     public function itemUoMTypeTrans()
     {
-        return $this->hasOne(ItemUoMTypeTrans::class, 'transaction_type_id', 'transaction_type_id');
+        return $this->hasMany(ItemUoMTypeTrans::class, 'transaction_type_id', 'transaction_type_id');
     }
 
     protected static function boot()

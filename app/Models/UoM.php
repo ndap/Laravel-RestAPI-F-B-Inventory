@@ -23,7 +23,7 @@ class UoM extends Model
 
     public function itemUoMTypeTrans()
     {
-        return $this->hasOne(ItemUoMTypeTrans::class, 'uom_id', 'uom_id');
+        return $this->hasMany(ItemUoMTypeTrans::class, 'uom_id', 'uom_id');
     }
 
     protected static function boot()
