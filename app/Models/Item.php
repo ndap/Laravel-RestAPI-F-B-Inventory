@@ -57,6 +57,11 @@ class Item extends Model
         return $this->hasOne(TransferInDetail::class, 'item_id', 'item_id');
     }
 
+    public function wasteDetail()
+    {
+        return $this->hasOne(WasteDetail::class, 'item_id', 'item_id');
+    }
+
     public function purchaseOrderDetail()
     {
         return $this->hasOne(PurchaseOrderDetail::class, 'item_id', 'item_id');
@@ -65,6 +70,11 @@ class Item extends Model
     public function GRPODetail()
     {
         return $this->hasOne(GRPODetail::class, 'item_id', 'item_id');
+    }
+
+    public function rawMaterial()
+    {
+        return $this->hasOne(RawMaterial::class, 'item_id', 'item_id');
     }
 
     protected static function boot()
