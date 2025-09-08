@@ -100,6 +100,9 @@ class PositionRoleSeeder extends Seeder
 
         // Area Manager permissions - can approve users and manage material requests
         $areaManagerPermissions = [
+            $approvedUserRole, // Add user approval permission for Area Manager
+            $rejectedUserRole, // Add user rejection permission for Area Manager
+            $deactivateUserRole, // Add user deactivation permission for Area Manager
             $createMaterialRequestRole,
             $editMaterialRequestRole,
             $deleteMaterialRequestRole,
