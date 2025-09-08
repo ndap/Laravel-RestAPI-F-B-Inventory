@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             PositionSeeder::class,
             PositionRoleSeeder::class,
             ApproverUserSeeder::class,
+            OutletUserSeeder::class,
             UoMSeeder::class,
             TransactionTypeSeeder::class,
             ItemSeeder::class,
@@ -34,6 +35,8 @@ class DatabaseSeeder extends Seeder
             MaterialRequestSeeder::class, // Fourth - Material Requests must exist before Details
             MaterialRequestDetailSeeder::class, // Fifth - Details depend on Material Requests and Items
             PurchaseOrderSeeder::class, // Sixth - Purchase Orders depend on Items
+            DirectPurchaseSeeder::class,
+            DirectPurchaseDetailSeeder::class,
         ]);
     }
 }
