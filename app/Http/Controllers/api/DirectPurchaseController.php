@@ -19,7 +19,8 @@ class DirectPurchaseController extends Controller
     public function index(Request $request)
     {
         $query = DirectPurchase::with([
-            'directPurchaseDetail.item',
+            'directPurchaseDetail.item.itemUoMTypeTrans.uom',
+            'directPurchaseDetail.item.itemUoMTypeTrans.transactionType',
             'dirAttachTrans.attachment',
             'expense',
             'storeLocation',
@@ -229,7 +230,8 @@ class DirectPurchaseController extends Controller
             return response()->json([
                 'message' => 'Direct purchase created',
                 'data' => new DirectPurchaseResource($directPurchase->fresh([
-                    'directPurchaseDetail',
+                    'directPurchaseDetail.item.itemUoMTypeTrans.uom',
+                    'directPurchaseDetail.item.itemUoMTypeTrans.transactionType',
                     'dirAttachTrans.attachment',
                     'expense',
                     'storeLocation',
@@ -245,7 +247,8 @@ class DirectPurchaseController extends Controller
     public function show($direct_purchase_id)
     {
         $directPurchase = DirectPurchase::with([
-            'directPurchaseDetail.item',
+            'directPurchaseDetail.item.itemUoMTypeTrans.uom',
+            'directPurchaseDetail.item.itemUoMTypeTrans.transactionType',
             'dirAttachTrans.attachment',
             'expense',
             'storeLocation',
@@ -311,7 +314,14 @@ class DirectPurchaseController extends Controller
 
         return response()->json([
             'message' => 'Approved by Area Manager',
-            'data' => new DirectPurchaseResource($directPurchase->fresh())
+            'data' => new DirectPurchaseResource($directPurchase->fresh([
+                'directPurchaseDetail.item.itemUoMTypeTrans.uom',
+                'directPurchaseDetail.item.itemUoMTypeTrans.transactionType',
+                'dirAttachTrans.attachment',
+                'expense',
+                'storeLocation',
+                'createdBy'
+            ]))
         ]);
     }
 
@@ -370,7 +380,14 @@ class DirectPurchaseController extends Controller
 
         return response()->json([
             'message' => 'Approved by SCM',
-            'data' => new DirectPurchaseResource($directPurchase->fresh())
+            'data' => new DirectPurchaseResource($directPurchase->fresh([
+                'directPurchaseDetail.item.itemUoMTypeTrans.uom',
+                'directPurchaseDetail.item.itemUoMTypeTrans.transactionType',
+                'dirAttachTrans.attachment',
+                'expense',
+                'storeLocation',
+                'createdBy'
+            ]))
         ]);
     }
 
@@ -408,7 +425,14 @@ class DirectPurchaseController extends Controller
 
         return response()->json([
             'message' => 'Approved by ACC (Final)',
-            'data' => new DirectPurchaseResource($directPurchase->fresh())
+            'data' => new DirectPurchaseResource($directPurchase->fresh([
+                'directPurchaseDetail.item.itemUoMTypeTrans.uom',
+                'directPurchaseDetail.item.itemUoMTypeTrans.transactionType',
+                'dirAttachTrans.attachment',
+                'expense',
+                'storeLocation',
+                'createdBy'
+            ]))
         ]);
     }
 
@@ -448,7 +472,14 @@ class DirectPurchaseController extends Controller
 
         return response()->json([
             'message' => 'Direct purchase rejected',
-            'data' => new DirectPurchaseResource($directPurchase->fresh())
+            'data' => new DirectPurchaseResource($directPurchase->fresh([
+                'directPurchaseDetail.item.itemUoMTypeTrans.uom',
+                'directPurchaseDetail.item.itemUoMTypeTrans.transactionType',
+                'dirAttachTrans.attachment',
+                'expense',
+                'storeLocation',
+                'createdBy'
+            ]))
         ]);
     }
 
@@ -545,7 +576,8 @@ class DirectPurchaseController extends Controller
             return response()->json([
                 'message' => 'Direct purchase updated',
                 'data' => new DirectPurchaseResource($directPurchase->fresh([
-                    'directPurchaseDetail',
+                    'directPurchaseDetail.item.itemUoMTypeTrans.uom',
+                    'directPurchaseDetail.item.itemUoMTypeTrans.transactionType',
                     'dirAttachTrans.attachment',
                     'expense',
                     'storeLocation',
