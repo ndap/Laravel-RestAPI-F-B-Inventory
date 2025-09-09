@@ -17,7 +17,7 @@ class WasteDetailResource extends JsonResource
         return [
             'waste_detail_id' => $this->waste_detail_id,
             'waste_id' => $this->waste_id,
-            'item_id' => $this->item_id,
+            'item_id' => new ItemResource($this->item),
             'quantity' => $this->quantity,
             'waste_reason' => new WasteReasonResource($this->wasteReason),
         ];
