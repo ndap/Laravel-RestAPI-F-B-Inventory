@@ -86,6 +86,7 @@ class WasteReasonController extends Controller
             'isActive' => $request->input('isActive', true),
         ]);
 
+        
         return response()->json([
             'message' => 'Waste reason created',
             'data' => new WasteReasonResource($reason->fresh(['createdBy']))

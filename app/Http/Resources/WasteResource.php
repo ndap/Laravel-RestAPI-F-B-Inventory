@@ -19,7 +19,7 @@ class WasteResource extends JsonResource
             'waste_id' => $this->waste_id,
             'waste_date' => $this->waste_date,
             'remarks' => $this->remarks,
-            'created_by' => $this->createdBy ? $this->createdBy->full_name : null,
+            'created_by' => new UserResource($this->createdBy),    
             'approved_am_by' => $this->approved_am_by_id,
             'approved_am_at' => $this->approved_am_at,
             'approved_acc_by' => $this->approved_acc_by_id,

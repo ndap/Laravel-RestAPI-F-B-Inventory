@@ -68,8 +68,8 @@ class PositionRoleSeeder extends Seeder
         $createWaste = Role::where('role_name', 'create_waste')->first();
         $editWaste = Role::where('role_name', 'edit_waste')->first();
         $deleteWaste = Role::where('role_name', 'delete_waste')->first();
-        $approvedAmWaste = Role::where('role_name', 'approve_am_waste')->first();
-        $approvedAccWaste = Role::where('role_name', 'approve_acc_waste')->first();
+        $approvedAmWaste = Role::where('role_name', 'approved_am_waste')->first();
+        $approvedAccWaste = Role::where('role_name', 'approved_acc_waste')->first();
         $rejectedWaste = Role::where('role_name', 'rejected_waste')->first();
         $createTransferOut = Role::where('role_name', 'create_transfer_out')->first();
         $editTransferOut = Role::where('role_name', 'edit_transfer_out')->first();
