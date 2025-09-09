@@ -21,7 +21,7 @@ class Item extends Model
 
     public function itemUoMTypeTrans()
     {
-        return $this->hasOne(ItemUoMTypeTrans::class, 'item_id', 'item_id');
+        return $this->hasMany(ItemUoMTypeTrans::class, 'item_id', 'item_id');
     }
 
     public function materialRequestDetail(): HasOne

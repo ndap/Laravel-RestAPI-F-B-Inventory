@@ -11,7 +11,7 @@ class ItemController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Item::with(['uomTypeTrans', 'uom']);
+        $query = Item::with(['itemUoMTypeTrans.uom', 'itemUoMTypeTrans.transactionType']);
 
         // Search functionality
         if ($request->has('search') && $request->search) {
@@ -19,15 +19,10 @@ class ItemController extends Controller
             $query->where(function ($searchQuery) use ($search) {
                 $searchQuery->where('item_id', 'like', '%' . $search . '%')
                     ->orWhere('item_name', 'like', '%' . $search . '%')
-                    ->orWhereHas('uom', function ($uomQuery) use ($search) {
+                    ->orWhereHas('itemUoMTypeTrans.uom', function ($uomQuery) use ($search) {
                         $uomQuery->where('uom_name', 'like', '%' . $search . '%');
                     });
             });
-        }
-
-        // Filter by uom_id
-        if ($request->has('uom_id') && $request->uom_id) {
-            $query->where('uom_id', $request->uom_id);
         }
 
         // Filter by isActive
@@ -66,7 +61,7 @@ class ItemController extends Controller
 
     public function show(Request $request, $id)
     {
-        $item = Item::with(['uomTypeTrans', 'uom'])->findOrFail($id);
+        $item = Item::with(['itemUoMTypeTrans.uom', 'itemUoMTypeTrans.transactionType'])->findOrFail($id);
         return new ItemResource($item);
     }
 
@@ -78,17 +73,16 @@ class ItemController extends Controller
         }
         $validated = $request->validate([
             'item_name' => 'required|string|unique:items,item_name',
-            'uom_id' => 'required|exists:uom_s,uom_id',
         ]);
 
         $item = Item::create([
             'item_name' => $request->item_name,
-            'uom_id' => $request->uom_id,
+            'isActive' => true,
         ]);
 
         return response()->json([
             'message' => 'Item created',
-            'data' => new ItemResource($item->load(['uomTypeTrans', 'uom']))
+            'data' => new ItemResource($item->load(['itemUoMTypeTrans.uom', 'itemUoMTypeTrans.transactionType']))
         ]);
     }
 
@@ -102,16 +96,14 @@ class ItemController extends Controller
 
         $validated = $request->validate([
             'item_name' => 'required|string|unique:items,item_name,' . $item->item_id . ',item_id',
-            'uom_id' => 'required|exists:uom_s,uom_id',
         ]);
 
         $item->item_name = $request->item_name;
-        $item->uom_id = $request->uom_id;
         $item->save();
 
         return response()->json([
             'message' => 'Item updated',
-            'data' => new ItemResource($item->load(['uomTypeTrans', 'uom']))
+            'data' => new ItemResource($item->load(['itemUoMTypeTrans.uom', 'itemUoMTypeTrans.transactionType']))
         ]);
     }
 }

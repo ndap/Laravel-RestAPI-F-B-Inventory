@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('uom_s', function (Blueprint $table) {
             $table->string('uom_id')->primary()->unique();
             $table->string('uom_name');
-            $table->boolean('isActive');
+            $table->boolean('isActive')->default(true);
             $table->timestamp('created_at');
             $table->timestamp('updated_at')->nullable();
         });

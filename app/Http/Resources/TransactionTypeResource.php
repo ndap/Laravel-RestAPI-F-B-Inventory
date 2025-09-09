@@ -16,6 +16,7 @@ class TransactionTypeResource extends JsonResource
     {
         return [
             "transaction_type_id" => $this->transaction_type_id,
+            "transaction_type_name" => $this->type_name,
             "type_name" => $this->type_name,
             "isActive" => $this->isActive,
         ];
