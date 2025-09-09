@@ -30,6 +30,7 @@ use App\Http\Controllers\api\TransactionTypeController;
 use App\Http\Controllers\api\MaterialRequestSumController;
 use App\Http\Controllers\api\RawMaterialController;
 use App\Http\Controllers\api\ItemUoMTypeTransController;
+use App\Http\Controllers\api\AuthRefreshController;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -48,6 +49,13 @@ Route::get('/positions/dropdown', [PositionController::class, 'index']);
 Route::middleware('auth:sanctum')->group(function () {
     // User data endpoint
     Route::get('/user', [UserController::class, 'getCurrentUser']);
+
+    // Token management endpoints
+    Route::prefix('auth')->group(function () {
+        Route::post('/refresh', [AuthRefreshController::class, 'refresh']);
+        Route::get('/validate', [AuthRefreshController::class, 'validate']);
+        Route::get('/info', [AuthRefreshController::class, 'info']);
+    });
 
     // Profile management
     Route::prefix('profile')->group(function () {
