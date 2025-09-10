@@ -15,7 +15,7 @@ class MaterialRequestDetailResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'item' => new ItemResource($this->items),
+            'item' => new ItemResource($this->item),
             'quantity' => $this->quantity,
         ];
     }

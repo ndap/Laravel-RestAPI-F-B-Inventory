@@ -13,6 +13,7 @@ use App\Notifications\RejectNotification;
 use App\Notifications\ApproveNotification;
 use App\Http\Resources\MaterialRequestResource;
 use App\Http\Resources\MaterialRequestSumResource;
+use Illuminate\Support\Facades\Log;
 
 class MaterialRequestSumController extends Controller
 {
@@ -20,7 +21,8 @@ class MaterialRequestSumController extends Controller
     {
         try {
             $query = MaterialRequestSummarize::with([
-                'materialRequestSumTrans.materialRequest',
+                'materialRequestSumTrans.materialRequest.createdBy',
+                'materialRequestSumTrans.materialRequest.materialRequestDetail.item',
                 'approvedProcBy',
                 'rejectedProcBy',
                 'createdBy'
@@ -209,91 +211,153 @@ class MaterialRequestSumController extends Controller
 
     public function availableMaterialRequest(Request $request)
     {
-        $user = $request->user();
+        try {
+            Log::info('Available Material Request Endpoint Hit');
+            $user = $request->user();
 
-        // Get the area_id from user's direct area_id or from store_location->area_id
-        $userAreaId = $user->area_id;
+            // Get the area_id from user's direct area_id or from store_location->area_id
+            $userAreaId = $user->area_id;
 
-        // If user doesn't have direct area_id, get it from store_location
-        if (!$userAreaId && $user->store_location_id) {
-            $userAreaId = $user->storeLocation->area_id ?? null;
-        }
+            // If user doesn't have direct area_id, get it from store_location
+            if (!$userAreaId && $user->store_location_id) {
+                $userAreaId = $user->storeLocation->area_id ?? null;
+            }
 
-        // Check if user has area with area_name 'All' - if so, show all approved material requests
-        $userAreaName = null;
-        if ($userAreaId) {
-            $userAreaName = $user->area ? $user->area->area_name : null;
-        } elseif ($user->store_location_id && $user->storeLocation && $user->storeLocation->area) {
-            $userAreaName = $user->storeLocation->area->area_name;
-        }
+            // Check if user has area with area_name 'All' - if so, show all approved material requests
+            $userAreaName = null;
+            if ($userAreaId) {
+                $userAreaName = $user->area ? $user->area->area_name : null;
+            } elseif ($user->store_location_id && $user->storeLocation && $user->storeLocation->area) {
+                $userAreaName = $user->storeLocation->area->area_name;
+            }
 
-        // Start building the query
-        $query = MaterialRequest::where('status', 'approved area manager')
-            ->where('isSubmission', false); // Only show material requests that haven't been summarized
+            // Start building the query with eager loading
+            $query = MaterialRequest::with([
+                'materialRequestDetail.item',
+                'createdBy',
+                'approvedAreaManagerBy',
+                'rejectedBy'
+            ])->where('status', 'approved area manager')
+                ->where('isSubmission', false); // Only show material requests that haven't been summarized
 
-        // If user doesn't have 'All' area, apply area filtering
-        if ($userAreaName !== 'All') {
-            $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
-                $subQuery->where(function ($areaQuery) use ($userAreaId) {
-                    // Check if created_by user has direct area_id that matches
-                    $areaQuery->where('area_id', $userAreaId)
-                        // Or check if created_by user has store_location with matching area_id
-                        ->orWhereHas('storeLocation', function ($storeQuery) use ($userAreaId) {
-                            $storeQuery->where('area_id', $userAreaId);
+            // Debug: Check if there are any material requests that match our criteria
+            $matchingCriteria = MaterialRequest::where('status', 'approved area manager')
+                ->where('isSubmission', false)
+                ->count();
+            Log::info('Material Requests matching criteria: ' . $matchingCriteria);
+
+            // Debug: Check all statuses to see what's available
+            $allStatuses = MaterialRequest::select('status')->distinct()->pluck('status');
+            Log::info('All Material Request Statuses: ' . $allStatuses->toJson());
+
+            // Debug: Check isSubmission values
+            $withSubmission = MaterialRequest::where('isSubmission', true)->count();
+            $withoutSubmission = MaterialRequest::where('isSubmission', false)->count();
+            Log::info('Material Requests with isSubmission=true: ' . $withSubmission);
+            Log::info('Material Requests with isSubmission=false: ' . $withoutSubmission);
+
+            // If no data found, return empty result with debug info
+            if ($matchingCriteria == 0) {
+                Log::info('No material requests found matching criteria. Returning empty result.');
+                Log::info('Debug info - All statuses: ' . $allStatuses->toJson());
+                Log::info('Debug info - isSubmission true: ' . $withSubmission . ', false: ' . $withoutSubmission);
+                return response()->json([
+                    'data' => [],
+                    'pagination' => [
+                        'current_page' => 1,
+                        'last_page' => 1,
+                        'per_page' => $request->get('per_page', 15),
+                        'total' => 0,
+                    ],
+                    'debug_info' => [
+                        'matching_criteria' => $matchingCriteria,
+                        'all_statuses' => $allStatuses->toArray(),
+                        'isSubmission_true' => $withSubmission,
+                        'isSubmission_false' => $withoutSubmission,
+                    ]
+                ]);
+            }
+
+            // If user doesn't have 'All' area, apply area filtering
+            if ($userAreaName !== 'All') {
+                $query->whereHas('createdBy', function ($subQuery) use ($userAreaId) {
+                    $subQuery->where(function ($areaQuery) use ($userAreaId) {
+                        // Check if created_by user has direct area_id that matches
+                        $areaQuery->where('area_id', $userAreaId)
+                            // Or check if created_by user has store_location with matching area_id
+                            ->orWhereHas('storeLocation', function ($storeQuery) use ($userAreaId) {
+                                $storeQuery->where('area_id', $userAreaId);
+                            });
+                    });
+                });
+            }
+
+            // Apply search filter if provided
+            if ($request->has('search') && $request->search) {
+                $search = $request->search;
+                $query->where(function ($searchQuery) use ($search) {
+                    $searchQuery->where('material_request_id', 'like', '%' . $search . '%')
+                        ->orWhere('reason', 'like', '%' . $search . '%')
+                        ->orWhereHas('createdBy', function ($userQuery) use ($search) {
+                            $userQuery->where('full_name', 'like', '%' . $search . '%');
                         });
                 });
-            });
+            }
+
+            // Apply date range filter if provided
+            if ($request->has('start_date') && $request->start_date) {
+                $query->where('requested_date', '>=', $request->start_date);
+            }
+
+            if ($request->has('end_date') && $request->end_date) {
+                $query->where('requested_date', '<=', $request->end_date);
+            }
+
+            // Apply status filter if provided
+            if ($request->has('status') && $request->status) {
+                $query->where('status', $request->status);
+            }
+
+            // Apply sorting
+            $sortBy = $request->get('sort_by', 'created_at');
+            $sortOrder = $request->get('sort_order', 'desc');
+            $query->orderBy($sortBy, $sortOrder);
+
+            // Apply pagination
+            $perPage = $request->get('per_page', 15);
+            $materialRequest = $query->paginate($perPage);
+
+            // Debug: Log the result
+            Log::info('Available Material Request Result: ' . $materialRequest->total() . ' records found');
+
+            return response()->json([
+                'data' => MaterialRequestResource::collection($materialRequest),
+                'pagination' => [
+                    'current_page' => $materialRequest->currentPage(),
+                    'last_page' => $materialRequest->lastPage(),
+                    'per_page' => $materialRequest->perPage(),
+                    'total' => $materialRequest->total(),
+                ]
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Available Material Request Error: ' . $e->getMessage());
+            Log::error('Available Material Request Stack Trace: ' . $e->getTraceAsString());
+            return response()->json([
+                'message' => 'Failed to load available material requests: ' . $e->getMessage()
+            ], 500);
         }
-
-        // Apply search filter if provided
-        if ($request->has('search') && $request->search) {
-            $search = $request->search;
-            $query->where(function ($searchQuery) use ($search) {
-                $searchQuery->where('material_request_id', 'like', '%' . $search . '%')
-                    ->orWhere('reason', 'like', '%' . $search . '%')
-                    ->orWhereHas('createdBy', function ($userQuery) use ($search) {
-                        $userQuery->where('full_name', 'like', '%' . $search . '%');
-                    });
-            });
-        }
-
-        // Apply date range filter if provided
-        if ($request->has('start_date') && $request->start_date) {
-            $query->where('requested_date', '>=', $request->start_date);
-        }
-
-        if ($request->has('end_date') && $request->end_date) {
-            $query->where('requested_date', '<=', $request->end_date);
-        }
-
-        // Apply status filter if provided
-        if ($request->has('status') && $request->status) {
-            $query->where('status', $request->status);
-        }
-
-        // Apply sorting
-        $sortBy = $request->get('sort_by', 'created_at');
-        $sortOrder = $request->get('sort_order', 'desc');
-        $query->orderBy($sortBy, $sortOrder);
-
-        // Apply pagination
-        $perPage = $request->get('per_page', 15);
-        $materialRequest = $query->paginate($perPage);
-
-        return response()->json([
-            'data' => MaterialRequestResource::collection($materialRequest),
-            'pagination' => [
-                'current_page' => $materialRequest->currentPage(),
-                'last_page' => $materialRequest->lastPage(),
-                'per_page' => $materialRequest->perPage(),
-                'total' => $materialRequest->total(),
-            ]
-        ]);
     }
 
     public function show($material_request_sum_id)
     {
-        $materialSum = MaterialRequestSummarize::findOrFail($material_request_sum_id);
+        $materialSum = MaterialRequestSummarize::with([
+            'materialRequestSumTrans.materialRequest.createdBy',
+            'materialRequestSumTrans.materialRequest.materialRequestDetail.item',
+            'approvedProcBy',
+            'rejectedProcBy',
+            'createdBy'
+        ])->findOrFail($material_request_sum_id);
+
         return response()->json([
             'data' => new MaterialRequestSumResource($materialSum)
         ]);

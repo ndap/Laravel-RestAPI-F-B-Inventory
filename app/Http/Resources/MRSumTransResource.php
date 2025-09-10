@@ -17,7 +17,10 @@ class MRSumTransResource extends JsonResource
         return [
             'mr_sum_trans_id' => $this->mr_sum_trans_id,
             'material_request_sum_id' => $this->material_request_sum_id,
-            'material_request_id' => $this->material_request_id
+            'material_request_id' => $this->material_request_id,
+            'material_request' => $this->whenLoaded('materialRequest', function () {
+                return new MaterialRequestResource($this->materialRequest);
+            })
         ];
     }
 }

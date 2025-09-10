@@ -17,11 +17,12 @@ class MaterialRequestResource extends JsonResource
         return [
             'material_request_id' => $this->material_request_id,
             'requested_date' => $this->requested_date,
+            'requestedDate' => $this->requested_date,
             'due_date' => $this->due_date,
             'reason' => $this->reason,
             'status' => $this->status,
             'details' => MaterialRequestDetailResource::collection($this->materialRequestDetail),
-            'created_by_id' => new UserResource($this->createdBy),
+            'createdBy' => new UserResource($this->createdBy),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'approved_AM_by_id' => new UserResource($this->approvedAreaManagerBy),

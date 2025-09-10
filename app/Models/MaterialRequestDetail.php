@@ -8,9 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class MaterialRequestDetail extends Model
 {
 
-    protected $primaryKey ='material_request_detail_id';
+    protected $primaryKey = 'material_request_detail_id';
     public $incrementing = false;
-    protected $keyType ='string';
+    protected $keyType = 'string';
 
     protected $fillable = [
         'material_request_detail_id',
@@ -24,7 +24,7 @@ class MaterialRequestDetail extends Model
         return $this->belongsTo(MaterialRequest::class, 'material_request_id', 'material_request_id');
     }
 
-    public function items(): BelongsTo
+    public function item(): BelongsTo
     {
         return $this->belongsTo(Item::class, 'item_id', 'item_id');
     }

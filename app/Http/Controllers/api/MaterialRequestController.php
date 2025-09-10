@@ -31,8 +31,8 @@ class MaterialRequestController extends Controller
 
             // Start building the query
             $query = MaterialRequest::with([
-                'materialRequestDetail.items.itemUoMTypeTrans.uom',
-                'materialRequestDetail.items.itemUoMTypeTrans.transactionType',
+                'materialRequestDetail.item.itemUoMTypeTrans.uom',
+                'materialRequestDetail.item.itemUoMTypeTrans.transactionType',
                 'createdBy.area',
                 'createdBy.storeLocation',
                 'approvedAreaManagerBy',
@@ -160,8 +160,8 @@ class MaterialRequestController extends Controller
             DB::commit();
 
             $materialRequest->load([
-                'materialRequestDetail.items.itemUoMTypeTrans.uom',
-                'materialRequestDetail.items.itemUoMTypeTrans.transactionType',
+                'materialRequestDetail.item.itemUoMTypeTrans.uom',
+                'materialRequestDetail.item.itemUoMTypeTrans.transactionType',
                 'createdBy'
             ]);
 
@@ -205,8 +205,8 @@ class MaterialRequestController extends Controller
     {
         try {
             $materialRequest = MaterialRequest::with([
-                'materialRequestDetail.items.itemUoMTypeTrans.uom',
-                'materialRequestDetail.items.itemUoMTypeTrans.transactionType',
+                'materialRequestDetail.item.itemUoMTypeTrans.uom',
+                'materialRequestDetail.item.itemUoMTypeTrans.transactionType',
                 'createdBy',
                 'approvedAreaManagerBy',
                 'rejectedBy'
@@ -280,8 +280,8 @@ class MaterialRequestController extends Controller
             DB::commit();
 
             $materialRequest->load([
-                'materialRequestDetail.items.itemUoMTypeTrans.uom',
-                'materialRequestDetail.items.itemUoMTypeTrans.transactionType',
+                'materialRequestDetail.item.itemUoMTypeTrans.uom',
+                'materialRequestDetail.item.itemUoMTypeTrans.transactionType',
                 'createdBy'
             ]);
 
