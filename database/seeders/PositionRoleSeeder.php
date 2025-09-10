@@ -19,9 +19,10 @@ class PositionRoleSeeder extends Seeder
         $areaManagerPosition = Position::where('position_name', 'Area Manager')->first();
         $userOutletPosition = Position::where('position_name', 'User Outlet')->first();
         $itHeadOfficePosition = Position::where('position_name', 'IT Head Office')->first();
-        $accounting = Position::where('position_name', 'accounting')->first();
+        $accountingPosition = Position::where('position_name', 'accounting')->first();
         $procurementPosition = Position::where('position_name', 'Procurement')->first();
         $supplyChainManagementPosition = Position::where('position_name', 'Supply Chain Management')->first();
+        $supplyChangePosition = Position::where('position_name', 'Supply Change')->first();
 
         // Get action-based roles
         $approvedUserRole = Role::where('role_name', 'approved_user')->first();
@@ -161,6 +162,42 @@ class PositionRoleSeeder extends Seeder
                 if ($role) {
                     PositionRoleTrans::create([
                         'position_id' => $userOutletPosition->position_id,
+                        'role_id' => $role->role_id,
+                        'is_allowed' => true
+                    ]);
+                }
+            }
+        }
+
+        $accountingPermissions = [
+            $approvedAccDirectPurchase,
+            $approvedAccWaste,
+            $rejectedDirectPurchase,
+            $rejectedWaste
+        ];
+
+        if ($accountingPosition) {
+            foreach ($accountingPermissions as $role) {
+                if ($role) {
+                    PositionRoleTrans::create([
+                        'position_id' => $accountingPosition->position_id,
+                        'role_id' => $role->role_id,
+                        'is_allowed' => true
+                    ]);
+                }
+            }
+        }
+
+        $supplyChangePermissions = [
+            $approvedScGrpoRole,
+            $rejectedScGrpoRole,
+        ];
+
+        if ($supplyChangePosition) {
+            foreach ($supplyChangePermissions as $role) {
+                if ($role) {
+                    PositionRoleTrans::create([
+                        'position_id' => $supplyChangePosition->position_id,
                         'role_id' => $role->role_id,
                         'is_allowed' => true
                     ]);
