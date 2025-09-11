@@ -22,31 +22,8 @@ class ItemUoMTypeTransResource extends JsonResource
             'isActive' => $this->isActive,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
-            
-            // Nested relationships
-            'uom' => $this->whenLoaded('uom', function () {
-                return [
-                    'uom_id' => $this->uom->uom_id,
-                    'uom_name' => $this->uom->uom_name,
-                    'isActive' => $this->uom->isActive,
-                ];
-            }),
-            
-            'item' => $this->whenLoaded('item', function () {
-                return [
-                    'item_id' => $this->item->item_id,
-                    'item_name' => $this->item->item_name,
-                    'isActive' => $this->item->isActive,
-                ];
-            }),
-            
-            'transaction_type' => $this->whenLoaded('transactionType', function () {
-                return [
-                    'transaction_type_id' => $this->transactionType->transaction_type_id,
-                    'transaction_type_name' => $this->transactionType->type_name,
-                    'isActive' => $this->transactionType->isActive,
-                ];
-            }),
+            'uom' => new UomResource($this->uom),
+            'transaction_type' => new TransactionTypeResource($this->transactionType),
         ];
     }
 }
