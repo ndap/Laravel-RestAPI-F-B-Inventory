@@ -42,9 +42,9 @@ class DirectPurchase extends Model
         return $this->hasMany(DirectPurchaseDetail::class, 'direct_purchase_id', 'direct_purchase_id');
     }
 
-    public function dirAttachTrans(): HasOne
+    public function dirAttachTrans(): HasMany
     {
-        return $this->hasOne(DirAttachTrans::class, 'direct_purchase_id', 'direct_purchase_id');
+        return $this->hasMany(DirAttachTrans::class, 'direct_purchase_id', 'direct_purchase_id');
     }
 
     public function createdBy(): BelongsTo

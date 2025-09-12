@@ -19,7 +19,7 @@ class PositionRoleSeeder extends Seeder
         $areaManagerPosition = Position::where('position_name', 'Area Manager')->first();
         $userOutletPosition = Position::where('position_name', 'User Outlet')->first();
         $itHeadOfficePosition = Position::where('position_name', 'IT Head Office')->first();
-        $accountingPosition = Position::where('position_name', 'accounting')->first();
+        $accountingPosition = Position::where('position_name', 'Accounting')->first();
         $procurementPosition = Position::where('position_name', 'Procurement')->first();
         $supplyChainManagementPosition = Position::where('position_name', 'Supply Chain Management')->first();
         $supplyChangePosition = Position::where('position_name', 'Supply Change')->first();
