@@ -572,6 +572,14 @@ class MaterialRequestSumController extends Controller
             'status' => 'rejected'
         ]);
 
+        $materialRequestId = MRSumTrans::where('material_request_sum_id', $materialSum->material_request_sum_id)->pluck('material_request_id')->toArray();
+        if (!empty($materialRequestId)) {
+            MaterialRequest::whereIn('material_request_id', $materialRequestId)->update([
+                'isSubmission' => false,
+                'status' => 'approved area manager'
+            ]);
+        }
+
         if ($materialSum->createdBy) {
             $materialSum->createdBy->notify(new RejectNotification(
                 $materialSum,
