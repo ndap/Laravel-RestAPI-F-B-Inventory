@@ -25,7 +25,9 @@ class DirectPurchaseResource extends JsonResource
             'status' => $this->status,
             'isInterface' => $this->isInterface,
             'details' => DirectPurchaseDetailResource::collection($this->directPurchaseDetail),
-            'attachment' => $this->dirAttachTrans ? new AttachmentResource($this->dirAttachTrans->attachment) : null,
+            'attachments' => $this->dirAttachTrans->map(function ($dirAttach) {
+                return new AttachmentResource($dirAttach->attachment);
+            }),
             'approved_am_by' => $this->approved_am_by_id,
             'approved_am_at' => $this->approved_am_at,
             'approved_scm_by' => $this->approved_scm_by_id,
@@ -34,7 +36,8 @@ class DirectPurchaseResource extends JsonResource
             'approved_acc_at' => $this->approved_acc_at,
             'rejected_by_id' => $this->rejected_by_id,
             'rejected_at' => $this->rejected_at,
-            'rejected_reason' => $this->rejected_reason
+            'rejected_reason' => $this->rejected_reason,
+            'rejected_by_name' => $this->rejectedBy ? $this->rejectedBy->full_name : null
         ];
     }
 }
