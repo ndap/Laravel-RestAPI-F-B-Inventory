@@ -167,7 +167,8 @@ class TransferOutController extends Controller
             'details' => 'required|array|min:1',
             'details.*.item_id' => 'required|exists:items,item_id',
             'details.*.transfer_qty' => 'required|integer|min:1',
-            'attachment_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120'
+            'attachment_files' => 'nullable|array',
+            'attachment_files.*' => 'file|mimes:jpg,jpeg,png,pdf|max:5120'
         ]);
 
         $user = $request->user();
@@ -200,23 +201,25 @@ class TransferOutController extends Controller
                 ]);
             }
 
-            // Handle attachment if provided
-            if ($request->hasFile('attachment_file')) {
-                $file = $request->file('attachment_file');
-                $ext = $file->getClientOriginalExtension();
-                $fileName = 'transfer_out_' . $transferOut->transfer_out_id . '_' . time() . '.' . $ext;
-                $filePath = $file->storeAs('attachments/transfer_out', $fileName, 'public');
+            // Handle multiple attachments if provided
+            if ($request->hasFile('attachment_files')) {
+                $files = $request->file('attachment_files');
+                foreach ($files as $file) {
+                    $ext = $file->getClientOriginalExtension();
+                    $fileName = 'transfer_out_' . $transferOut->transfer_out_id . '_' . time() . '_' . uniqid() . '.' . $ext;
+                    $filePath = $file->storeAs('attachments/transfer_out', $fileName, 'public');
 
-                $attachment = Attachment::create([
-                    'attachment_name' => $fileName,
-                    'attachment_path' => $filePath,
-                    'attachment_url' => Storage::url($filePath)
-                ]);
+                    $attachment = Attachment::create([
+                        'attachment_name' => $fileName,
+                        'attachment_path' => $filePath,
+                        'attachment_url' => Storage::url($filePath)
+                    ]);
 
-                TOAttachTrans::create([
-                    'transfer_out_id' => $transferOut->transfer_out_id,
-                    'attachment_id' => $attachment->attachment_id
-                ]);
+                    TOAttachTrans::create([
+                        'transfer_out_id' => $transferOut->transfer_out_id,
+                        'attachment_id' => $attachment->attachment_id
+                    ]);
+                }
             }
 
             DB::commit();
@@ -304,7 +307,8 @@ class TransferOutController extends Controller
             'details' => 'sometimes|required|array|min:1',
             'details.*.item_id' => 'required|exists:items,item_id',
             'details.*.transfer_qty' => 'required|integer|min:1',
-            'attachment_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120'
+            'attachment_files' => 'nullable|array',
+            'attachment_files.*' => 'file|mimes:jpg,jpeg,png,pdf|max:5120'
         ]);
 
         if ($validator->fails()) {
@@ -357,35 +361,39 @@ class TransferOutController extends Controller
                 }
             }
 
-            // Handle new attachment if provided
-            if ($request->hasFile('attachment_file')) {
-                // Delete existing attachment
-                $existingAttachment = TOAttachTrans::where('transfer_out_id', $transferOut->transfer_out_id)->first();
-                if ($existingAttachment) {
-                    $attachment = Attachment::find($existingAttachment->attachment_id);
+            // Handle new attachments if provided (replace all)
+            if ($request->hasFile('attachment_files')) {
+                // Delete existing attachments
+                $existingAttachments = TOAttachTrans::where('transfer_out_id', $transferOut->transfer_out_id)->get();
+                foreach ($existingAttachments as $existing) {
+                    $attachment = Attachment::find($existing->attachment_id);
                     if ($attachment) {
-                        Storage::disk('public')->delete($attachment->attachment_path);
+                        if ($attachment->attachment_path && Storage::disk('public')->exists($attachment->attachment_path)) {
+                            Storage::disk('public')->delete($attachment->attachment_path);
+                        }
                         $attachment->delete();
                     }
-                    $existingAttachment->delete();
+                    $existing->delete();
                 }
 
-                // Upload new attachment
-                $file = $request->file('attachment_file');
-                $ext = $file->getClientOriginalExtension();
-                $fileName = 'transfer_out_' . $transferOut->transfer_out_id . '_' . time() . '.' . $ext;
-                $filePath = $file->storeAs('attachments/transfer_out', $fileName, 'public');
+                // Upload new attachments
+                $files = $request->file('attachment_files');
+                foreach ($files as $file) {
+                    $ext = $file->getClientOriginalExtension();
+                    $fileName = 'transfer_out_' . $transferOut->transfer_out_id . '_' . time() . '_' . uniqid() . '.' . $ext;
+                    $filePath = $file->storeAs('attachments/transfer_out', $fileName, 'public');
 
-                $attachment = Attachment::create([
-                    'attachment_name' => $fileName,
-                    'attachment_path' => $filePath,
-                    'attachment_url' => Storage::url($filePath)
-                ]);
+                    $attachment = Attachment::create([
+                        'attachment_name' => $fileName,
+                        'attachment_path' => $filePath,
+                        'attachment_url' => Storage::url($filePath)
+                    ]);
 
-                TOAttachTrans::create([
-                    'transfer_out_id' => $transferOut->transfer_out_id,
-                    'attachment_id' => $attachment->attachment_id
-                ]);
+                    TOAttachTrans::create([
+                        'transfer_out_id' => $transferOut->transfer_out_id,
+                        'attachment_id' => $attachment->attachment_id
+                    ]);
+                }
             }
 
             DB::commit();

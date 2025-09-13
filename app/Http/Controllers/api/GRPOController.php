@@ -157,7 +157,8 @@ class GRPOController extends Controller
             'details.*.item_id' => 'required|exists:items,item_id',
             'details.*.quantity' => 'required|integer|min:1',
             'details.*.purchase_order_detail_id' => 'required|exists:purchase_order_details,purchase_order_detail_id',
-            'attachment_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120'
+            'attachment_files' => 'nullable|array',
+            'attachment_files.*' => 'file|mimes:jpg,jpeg,png,pdf|max:5120'
         ]);
 
         // Ambil data PO
@@ -212,24 +213,26 @@ class GRPOController extends Controller
                 $poDetail->save();
             }
 
-            // Handle attachment
-            if ($request->hasFile('attachment_file')) {
-                $file = $request->file('attachment_file');
-                $ext = $file->getClientOriginalExtension();
-                $filename = 'grpo_' . $grpo->grpo_id . '_' . time() . '.' . $ext;
-                $path = $file->storeAs('grpo', $filename, 'public');
-                $url = url('storage/' . $path);
+            // Handle multiple attachments
+            if ($request->hasFile('attachment_files')) {
+                $files = $request->file('attachment_files');
+                foreach ($files as $file) {
+                    $ext = $file->getClientOriginalExtension();
+                    $filename = 'grpo_' . $grpo->grpo_id . '_' . time() . '_' . uniqid() . '.' . $ext;
+                    $path = $file->storeAs('grpo', $filename, 'public');
+                    $url = url('storage/' . $path);
 
-                $attachment = Attachment::create([
-                    'attachment_name' => $filename,
-                    'attachment_path' => $path,
-                    'attachment_url' => $url,
-                ]);
+                    $attachment = Attachment::create([
+                        'attachment_name' => $filename,
+                        'attachment_path' => $path,
+                        'attachment_url' => $url,
+                    ]);
 
-                GRPOAttachTrans::create([
-                    'grpo_id' => $grpo->grpo_id,
-                    'attachment_id' => $attachment->attachment_id
-                ]);
+                    GRPOAttachTrans::create([
+                        'grpo_id' => $grpo->grpo_id,
+                        'attachment_id' => $attachment->attachment_id
+                    ]);
+                }
             }
 
             // Cek jika semua remaining_qty di PO Detail sudah 0, ubah status PO jadi completed
@@ -304,7 +307,8 @@ class GRPOController extends Controller
             'details.*.item_id' => 'required_with:details|exists:items,item_id',
             'details.*.quantity' => 'required_with:details|integer|min:1',
             'details.*.purchase_order_detail_id' => 'required|exists:purchase_order_details,purchase_order_detail_id',
-            'attachment_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120'
+            'attachment_files' => 'nullable|array',
+            'attachment_files.*' => 'file|mimes:jpg,jpeg,png,pdf|max:5120'
         ]);
 
         DB::beginTransaction();
@@ -364,32 +368,40 @@ class GRPOController extends Controller
                 }
             }
 
-            // Handle attachment upload (replace)
-            if ($request->hasFile('attachment_file')) {
-                $grpoAttach = $grpo->GRPOAttachTrans()->first();
-                if ($grpoAttach) {
+            // Handle attachments upload (replace all)
+            if ($request->hasFile('attachment_files')) {
+                // Delete all existing attachments
+                $existingAttaches = $grpo->GRPOAttachTrans()->get();
+                foreach ($existingAttaches as $grpoAttach) {
                     $attachment = $grpoAttach->attachment;
                     if ($attachment) {
+                        if ($attachment->attachment_path && \Storage::disk('public')->exists($attachment->attachment_path)) {
+                            \Storage::disk('public')->delete($attachment->attachment_path);
+                        }
                         $attachment->delete();
                     }
                     $grpoAttach->delete();
                 }
-                $file = $request->file('attachment_file');
-                $ext = $file->getClientOriginalExtension();
-                $filename = 'grpo_' . $grpo->grpo_id . '_' . time() . '.' . $ext;
-                $path = $file->storeAs('grpo', $filename, 'public');
-                $url = url('storage/' . $path);
 
-                $attachment = Attachment::create([
-                    'attachment_name' => $filename,
-                    'attachment_path' => $path,
-                    'attachment_url' => $url,
-                ]);
+                // Upload new attachments
+                $files = $request->file('attachment_files');
+                foreach ($files as $file) {
+                    $ext = $file->getClientOriginalExtension();
+                    $filename = 'grpo_' . $grpo->grpo_id . '_' . time() . '_' . uniqid() . '.' . $ext;
+                    $path = $file->storeAs('grpo', $filename, 'public');
+                    $url = url('storage/' . $path);
 
-                GRPOAttachTrans::create([
-                    'grpo_id' => $grpo->grpo_id,
-                    'attachment_id' => $attachment->attachment_id
-                ]);
+                    $attachment = Attachment::create([
+                        'attachment_name' => $filename,
+                        'attachment_path' => $path,
+                        'attachment_url' => $url,
+                    ]);
+
+                    GRPOAttachTrans::create([
+                        'grpo_id' => $grpo->grpo_id,
+                        'attachment_id' => $attachment->attachment_id
+                    ]);
+                }
             }
 
             DB::commit();
