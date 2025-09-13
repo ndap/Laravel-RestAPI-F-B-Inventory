@@ -214,7 +214,7 @@ class GRPOController extends Controller
                 $poDetail->save();
             }
 
-            // Handle multiple attachments
+            // Handle multiple attachment uploads
             if ($request->hasFile('attachment_files')) {
                 $files = $request->file('attachment_files');
                 foreach ($files as $file) {
@@ -369,19 +369,19 @@ class GRPOController extends Controller
                 }
             }
 
-            // Handle attachments upload (replace all)
+            // Handle multiple attachment uploads (replace all)
             if ($request->hasFile('attachment_files')) {
-                // Delete all existing attachments
                 $existingAttaches = $grpo->GRPOAttachTrans()->get();
                 foreach ($existingAttaches as $grpoAttach) {
                     $attachment = $grpoAttach->attachment;
+                    $grpoAttach->delete();
+
                     if ($attachment) {
                         if ($attachment->attachment_path && Storage::disk('public')->exists($attachment->attachment_path)) {
                             Storage::disk('public')->delete($attachment->attachment_path);
                         }
                         $attachment->delete();
                     }
-                    $grpoAttach->delete();
                 }
 
                 // Upload new attachments

@@ -201,7 +201,7 @@ class TransferOutController extends Controller
                 ]);
             }
 
-            // Handle multiple attachments if provided
+            // Handle multiple attachment uploads if provided
             if ($request->hasFile('attachment_files')) {
                 $files = $request->file('attachment_files');
                 foreach ($files as $file) {
@@ -361,19 +361,19 @@ class TransferOutController extends Controller
                 }
             }
 
-            // Handle new attachments if provided (replace all)
+            // Handle multiple attachment uploads (replace all)
             if ($request->hasFile('attachment_files')) {
-                // Delete existing attachments
                 $existingAttachments = TOAttachTrans::where('transfer_out_id', $transferOut->transfer_out_id)->get();
                 foreach ($existingAttachments as $existing) {
                     $attachment = Attachment::find($existing->attachment_id);
+                    $existing->delete();
+
                     if ($attachment) {
                         if ($attachment->attachment_path && Storage::disk('public')->exists($attachment->attachment_path)) {
                             Storage::disk('public')->delete($attachment->attachment_path);
                         }
                         $attachment->delete();
                     }
-                    $existing->delete();
                 }
 
                 // Upload new attachments
