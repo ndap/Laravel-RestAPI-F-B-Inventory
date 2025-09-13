@@ -59,9 +59,9 @@ class Item extends Model
         return $this->hasOne(GRPODetail::class, 'item_id', 'item_id');
     }
 
-    public function rawMaterial()
+    public function rawMaterialItem()
     {
-        return $this->hasOne(RawMaterial::class, 'item_id', 'item_id');
+        return $this->hasOne(RawMaterialItem::class, 'item_id', 'item_id');
     }
 
     protected static function boot()

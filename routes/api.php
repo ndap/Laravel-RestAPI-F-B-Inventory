@@ -31,6 +31,7 @@ use App\Http\Controllers\api\MaterialRequestSumController;
 use App\Http\Controllers\api\RawMaterialController;
 use App\Http\Controllers\api\ItemUoMTypeTransController;
 use App\Http\Controllers\api\AuthRefreshController;
+use App\Http\Controllers\api\MaterialProductController;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -284,5 +285,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{id}', [RawMaterialController::class, 'show']);
         Route::post('/add', [RawMaterialController::class, 'store']);
         Route::put('/{id}/update', [RawMaterialController::class, 'update']);
+    });
+
+    Route::prefix('material-products')->group(function () {
+        Route::get('/', [MaterialProductController::class, 'index']);
+        Route::post('/add', [MaterialProductController::class, 'store']);
+        Route::get('/{id}', [MaterialProductController::class, 'show']);
+        Route::put('/{id}/update', [MaterialProductController::class, 'update']);
+        Route::delete('/{id}/delete', [MaterialProductController::class, 'destroy']);
     });
 });

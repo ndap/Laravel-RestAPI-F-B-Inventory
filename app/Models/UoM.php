@@ -26,6 +26,16 @@ class UoM extends Model
         return $this->hasMany(ItemUoMTypeTrans::class, 'uom_id', 'uom_id');
     }
 
+    public function rawMaterialItem()
+    {
+        return $this->hasOne(RawMaterialItem::class, 'uom_id', 'uom_id');
+    }
+
+    public function materialProduct()
+    {
+        return $this->hasOne(MaterialProduct::class, 'uom_id', 'uom_id');
+    }
+
     protected static function boot()
     {
         parent::boot();
