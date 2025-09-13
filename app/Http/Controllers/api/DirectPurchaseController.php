@@ -512,8 +512,8 @@ class DirectPurchaseController extends Controller
             'details.*.quantity' => 'required_with:details|integer|min:1',
             'details.*.item_price' => 'required_with:details|numeric|min:0',
             'notes' => 'nullable|string',
-            'attachment_files' => 'nullable|array',            // <-- fixed: allow array
-            'attachment_files.*' => 'file|mimes:jpg,jpeg,png|max:5120' // <-- each file rule
+            'attachment_files' => 'nullable|array',
+            'attachment_files.*' => 'file|mimes:jpg,jpeg,png|max:5120'
         ]);
 
         DB::beginTransaction();

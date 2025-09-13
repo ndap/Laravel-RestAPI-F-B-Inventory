@@ -14,8 +14,9 @@ use Illuminate\Support\Facades\DB;
 use App\Models\PurchaseOrderDetail;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\GRPOResource;
-use App\Notifications\ApproveNotification;
+use Illuminate\Support\Facades\Storage;
 use App\Notifications\RejectNotification;
+use App\Notifications\ApproveNotification;
 
 class GRPOController extends Controller
 {
@@ -375,8 +376,8 @@ class GRPOController extends Controller
                 foreach ($existingAttaches as $grpoAttach) {
                     $attachment = $grpoAttach->attachment;
                     if ($attachment) {
-                        if ($attachment->attachment_path && \Storage::disk('public')->exists($attachment->attachment_path)) {
-                            \Storage::disk('public')->delete($attachment->attachment_path);
+                        if ($attachment->attachment_path && Storage::disk('public')->exists($attachment->attachment_path)) {
+                            Storage::disk('public')->delete($attachment->attachment_path);
                         }
                         $attachment->delete();
                     }
