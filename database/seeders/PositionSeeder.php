@@ -19,7 +19,8 @@ class PositionSeeder extends Seeder
             'Area Manager',
             'Procurement',
             'Supply Chain Management',
-            'Supply Change'
+            'Supply Change',
+            'Accounting'
         ];
 
         foreach ($positions as $name) {

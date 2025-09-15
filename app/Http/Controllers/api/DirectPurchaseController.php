@@ -13,6 +13,7 @@ use App\Models\DirectPurchaseDetail;
 use App\Notifications\ApproveNotification;
 use App\Http\Resources\DirectPurchaseResource;
 use App\Notifications\RejectNotification;
+use App\Http\Controllers\api\TaskController;
 
 class DirectPurchaseController extends Controller
 {
@@ -227,6 +228,9 @@ class DirectPurchaseController extends Controller
                 ));
             }
 
+            $directPurchase->load('createdBy'); // pastikan relasi sudah di-load
+            TaskController::createApprovalTask($directPurchase, 'Area Manager', null, $directPurchase->createdBy);
+
             return response()->json([
                 'message' => 'Direct purchase created',
                 'data' => new DirectPurchaseResource($directPurchase->fresh([
@@ -312,6 +316,12 @@ class DirectPurchaseController extends Controller
             ));
         }
 
+        $directPurchase->load('createdBy');
+        // Hapus task approval untuk Area Manager yang sudah selesai
+        TaskController::removeApprovalTask($directPurchase, 'Area Manager');
+        // Buat task approval untuk Accounting
+        TaskController::createApprovalTask($directPurchase, 'Supply Chain Management', null, $directPurchase->createdBy);
+
         return response()->json([
             'message' => 'Approved by Area Manager',
             'data' => new DirectPurchaseResource($directPurchase->fresh([
@@ -378,6 +388,12 @@ class DirectPurchaseController extends Controller
             ));
         }
 
+        $directPurchase->load('createdBy');
+        // Hapus task approval untuk Area Manager yang sudah selesai
+        TaskController::removeApprovalTask($directPurchase, 'Supply Chain Management');
+        // Buat task approval untuk Accounting
+        TaskController::createApprovalTask($directPurchase, 'Accounting', null, $directPurchase->createdBy);
+
         return response()->json([
             'message' => 'Approved by SCM',
             'data' => new DirectPurchaseResource($directPurchase->fresh([
@@ -422,6 +438,8 @@ class DirectPurchaseController extends Controller
                 ['approver_name' => $user->full_name, 'approval_level' => 'Area Manager'],
             ));
         }
+
+        TaskController::removeApprovalTask($directPurchase, 'Accounting');
 
         return response()->json([
             'message' => 'Approved by ACC (Final)',
@@ -469,6 +487,10 @@ class DirectPurchaseController extends Controller
                 ['rejected_by_name' => $user->full_name, 'rejected_level' => $user->position ? $user->position->position_name : '']
             ));
         }
+
+        TaskController::removeApprovalTask($directPurchase, 'Area Manager');
+        TaskController::removeApprovalTask($directPurchase, 'Supply Chain Management');
+        TaskController::removeApprovalTask($directPurchase, 'Accounting');
 
         return response()->json([
             'message' => 'Direct purchase rejected',
