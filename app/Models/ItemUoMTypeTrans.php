@@ -49,7 +49,7 @@ class ItemUoMTypeTrans extends Model
                 ->first();
 
             if ($latestItemUoMTrans) {
-                $lastNumber = (int) substr($latestItemUoMTrans->iut_trans_id, -3);
+                $lastNumber = (int) substr($latestItemUoMTrans->iut_trans_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

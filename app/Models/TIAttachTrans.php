@@ -39,7 +39,7 @@ class TIAttachTrans extends Model
                 ->first();
 
             if ($latestTransferIn) {
-                $lastNumber = (int) substr($latestTransferIn->ti_attach_trans_id, -3);
+                $lastNumber = (int) substr($latestTransferIn->ti_attach_trans_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

@@ -42,7 +42,7 @@ class MaterialCalculate extends Model
                 ->first();
 
             if ($latestMaterialCalculate) {
-                $lastNumber = (int) substr($latestMaterialCalculate->material_calculate_id, -3);
+                $lastNumber = (int) substr($latestMaterialCalculate->material_calculate_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

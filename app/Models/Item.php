@@ -77,7 +77,7 @@ class Item extends Model
                 ->first();
 
             if ($latestItem) {
-                $lastNumber = (int) substr($latestItem->item_id, -3);
+                $lastNumber = (int) substr($latestItem->item_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

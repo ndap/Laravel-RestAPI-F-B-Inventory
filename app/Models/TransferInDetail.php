@@ -40,7 +40,7 @@ class TransferInDetail extends Model
                 ->first();
 
             if ($latestTransferIn) {
-                $lastNumber = (int) substr($latestTransferIn->transfer_in_detail_id, -3);
+                $lastNumber = (int) substr($latestTransferIn->transfer_in_detail_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

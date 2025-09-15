@@ -39,7 +39,7 @@ class GRPOAttachTrans extends Model
                 ->first();
 
             if ($latestGRPO) {
-                $lastNumber = (int) substr($latestGRPO->grpo_attach_trans_id, -3);
+                $lastNumber = (int) substr($latestGRPO->grpo_attach_trans_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

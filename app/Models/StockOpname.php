@@ -62,7 +62,7 @@ class StockOpname extends Model
                 ->first();
 
             if ($latestStockOpname) {
-                $lastNumber = (int) substr($latestStockOpname->stock_opname_id, -3);
+                $lastNumber = (int) substr($latestStockOpname->stock_opname_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

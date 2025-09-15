@@ -39,7 +39,7 @@ class UoM extends Model
                 ->first();
 
             if ($latestUom) {
-                $lastNumber = (int) substr($latestUom->uom_id, -3);
+                $lastNumber = (int) substr($latestUom->uom_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

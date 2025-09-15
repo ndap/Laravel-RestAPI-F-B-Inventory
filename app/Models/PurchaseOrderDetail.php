@@ -41,7 +41,7 @@ class PurchaseOrderDetail extends Model
                 ->first();
 
             if ($latestPurchaseOrder) {
-                $lastNumber = (int) substr($latestPurchaseOrder->purchase_order_detail_id, -3);
+                $lastNumber = (int) substr($latestPurchaseOrder->purchase_order_detail_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

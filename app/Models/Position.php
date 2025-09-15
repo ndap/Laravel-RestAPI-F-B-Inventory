@@ -76,7 +76,7 @@ class Position extends Model
                 ->first();
 
             if ($latestPosition) {
-                $lastNumber = (int) substr($latestPosition->position_id, -3);
+                $lastNumber = (int) substr($latestPosition->position_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;
