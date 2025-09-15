@@ -45,7 +45,7 @@ class GRPOAttachTrans extends Model
                 $nextNumber = 1;
             }
 
-            $model->grpo_attach_trans_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->grpo_attach_trans_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

@@ -88,7 +88,7 @@ class TransferIn extends Model
                 $nextNumber = 1;
             }
 
-            $model->transfer_in_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->transfer_in_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

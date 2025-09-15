@@ -46,7 +46,7 @@ class TransferInDetail extends Model
                 $nextNumber = 1;
             }
 
-            $model->transfer_in_detail_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->transfer_in_detail_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

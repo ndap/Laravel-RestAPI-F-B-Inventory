@@ -83,7 +83,7 @@ class Item extends Model
                 $nextNumber = 1;
             }
 
-            $model->item_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->item_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

@@ -55,7 +55,7 @@ class ItemUoMTypeTrans extends Model
                 $nextNumber = 1;
             }
 
-            $model->iut_trans_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->iut_trans_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

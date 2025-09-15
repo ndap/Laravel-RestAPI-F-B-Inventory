@@ -47,7 +47,7 @@ class MRSumTrans extends Model
                 $nextNumber = 1;
             }
 
-            $model->mr_sum_trans_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->mr_sum_trans_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

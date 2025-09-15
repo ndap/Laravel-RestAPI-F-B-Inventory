@@ -45,7 +45,7 @@ class TIAttachTrans extends Model
                 $nextNumber = 1;
             }
 
-            $model->ti_attach_trans_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->ti_attach_trans_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

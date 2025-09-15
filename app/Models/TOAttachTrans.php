@@ -45,7 +45,7 @@ class TOAttachTrans extends Model
                 $nextNumber = 1;
             }
 
-            $model->to_attach_trans_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->to_attach_trans_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

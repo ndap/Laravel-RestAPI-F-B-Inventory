@@ -55,7 +55,7 @@ class UoM extends Model
                 $nextNumber = 1;
             }
 
-            $model->uom_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->uom_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

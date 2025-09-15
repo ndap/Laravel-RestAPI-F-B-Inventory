@@ -82,7 +82,7 @@ class Position extends Model
                 $nextNumber = 1;
             }
 
-            $model->position_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->position_id = $prefix . sprintf('%05d', $nextNumber);
             $model->created_at = now();
             $model->updated_at = null;
         });

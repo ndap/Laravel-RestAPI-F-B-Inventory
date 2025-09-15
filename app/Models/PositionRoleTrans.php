@@ -46,7 +46,7 @@ class PositionRoleTrans extends Model
                 $nextNumber = 1;
             }
 
-            $model->pr_trans_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->pr_trans_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }
