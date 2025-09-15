@@ -454,4 +454,46 @@ class MaterialRequestController extends Controller
             'data' => new MaterialRequestResource($materialRequest)
         ]);
     }
+
+    public function decline(Request $request, $material_request_id)
+    {
+        $request->validate([
+            'rejected_reason' => 'required|string'
+        ]);
+
+
+        $materialRequest = MaterialRequest::findOrFail($material_request_id);
+        if ($materialRequest->rejected_by_id != null || $materialRequest->rejected_at != null) {
+            return response()->json([
+                'message' => 'This proposal has rejected.'
+            ], 422);
+        }
+
+        $user = $request->user();
+        if (!$user->canAction('rejected_material_request')) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $materialRequest->update([
+            'rejected_by_id' => $user->employee_id,
+            'rejected_at' => now(),
+            'rejected_reason' => $request->rejected_reason,
+            'status' => 'declined'
+        ]);
+
+        if ($materialRequest->createdBy) {
+            $materialRequest->createdBy->notify(new RejectNotification(
+                $materialRequest,
+                'Your material request has been declined by Area Manager',
+                'Material Request Declined',
+                '/api/material-requests/' . $materialRequest->material_request_id,
+                ['declined_by_name' => $user->full_name, 'declined_level' => 'Area Manager']
+            ));
+        }
+
+        return response()->json([
+            'message' => "You've been declined this proposal.",
+            'data' => new MaterialRequestResource($materialRequest)
+        ]);
+    }
 }

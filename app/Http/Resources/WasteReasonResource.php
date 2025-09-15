@@ -20,6 +20,8 @@ class WasteReasonResource extends JsonResource
             'isActive' => $this->isActive,
             'created_by' => $this->createdBy ? $this->createdBy->full_name : null,
             'updated_by' => $this->updatedBy ? $this->updatedBy->full_name : null,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 }

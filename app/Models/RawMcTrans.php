@@ -12,29 +12,22 @@ class RawMcTrans extends Model
     protected $primaryKey = 'raw_mc_trans_id';
     public $incrementing = false;
     protected $keyType = 'string';
-    
+
     public $timestamps = false;
 
     protected $fillable = [
         'raw_mc_trans_id',
-        'material_calculate_id',
-        'raw_material_id',
-        'quantity',
-        'uom_id',
+        'material_product_id',
+        'raw_material_item_id',
     ];
 
-    public function uom(): BelongsTo
+    public function MaterialProduct(): BelongsTo
     {
-        return $this->belongsTo(UoM::class, 'uom_id', 'uom_id');
+        return $this->BelongsTo(MaterialProduct::class, 'material_product_id', 'material_product_id');
     }
-
-    public function MaterialCalculate(): BelongsTo
+    public function RawMaterialItem(): BelongsTo
     {
-        return $this->BelongsTo(MaterialCalculate::class, 'material_calculate_id', 'material_calculate_id');
-    }
-    public function RawMaterial(): BelongsTo
-    {
-        return $this->BelongsTo(RawMaterial::class, 'raw_material_id', 'raw_material_id');
+        return $this->BelongsTo(RawMaterialItem::class, 'raw_material_item_id', 'raw_material_item_id');
     }
 
     protected static function boot()
@@ -42,21 +35,21 @@ class RawMcTrans extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $prefix = 'W-';
+            $prefix = 'RM-TRANS-';
             $date = now()->format('Ymd');
 
-            $latestWaste = static::where('waste_id', 'like', $prefix . '%')
-                ->orderBy('waste_id', 'desc')
+            $latestRawMaterial = static::where('raw_mc_trans_id', 'like', $prefix . '%')
+                ->orderBy('raw_mc_trans_id', 'desc')
                 ->first();
 
-            if ($latestWaste) {
-                $lastNumber = (int) substr($latestWaste->waste_id, -5);
+            if ($latestRawMaterial) {
+                $lastNumber = (int) substr($latestRawMaterial->raw_mc_trans_id, -3);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;
             }
 
-            $model->waste_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->raw_mc_trans_id = $prefix . sprintf('%03d', $nextNumber);
         });
     }
 }

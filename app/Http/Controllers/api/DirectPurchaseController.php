@@ -10,9 +10,10 @@ use App\Models\DirectPurchase;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\DirectPurchaseDetail;
+use Illuminate\Support\Facades\Storage;
+use App\Notifications\RejectNotification;
 use App\Notifications\ApproveNotification;
 use App\Http\Resources\DirectPurchaseResource;
-use App\Notifications\RejectNotification;
 use App\Http\Controllers\api\TaskController;
 
 class DirectPurchaseController extends Controller
@@ -150,6 +151,7 @@ class DirectPurchaseController extends Controller
             'details.*.quantity' => 'required|integer|min:1',
             'details.*.item_price' => 'required|numeric|min:0',
             'notes' => 'nullable|string',
+            'attachment_files' => 'nullable|array',
             'attachment_files.*' => 'nullable|file|mimes:jpg,jpeg,png|max:5120'
         ]);
 
@@ -532,7 +534,8 @@ class DirectPurchaseController extends Controller
             'details.*.quantity' => 'required_with:details|integer|min:1',
             'details.*.item_price' => 'required_with:details|numeric|min:0',
             'notes' => 'nullable|string',
-            'attachment_files.*' => 'nullable|file|mimes:jpg,jpeg,png|max:5120'
+            'attachment_files' => 'nullable|array',
+            'attachment_files.*' => 'file|mimes:jpg,jpeg,png|max:5120'
         ]);
 
         DB::beginTransaction();
@@ -550,9 +553,7 @@ class DirectPurchaseController extends Controller
             // Update details jika ada
             $total = 0;
             if ($request->has('details')) {
-                // Hapus semua detail lama
                 DirectPurchaseDetail::where('direct_purchase_id', $directPurchase->direct_purchase_id)->delete();
-                // Insert ulang
                 foreach ($request->details as $detail) {
                     $item_total_price = $detail['quantity'] * $detail['item_price'];
                     DirectPurchaseDetail::create([
@@ -569,18 +570,19 @@ class DirectPurchaseController extends Controller
 
             // Handle multiple attachment uploads (replace all)
             if ($request->hasFile('attachment_files')) {
-                // Hapus semua attachment lama jika ada
                 $dirAttaches = $directPurchase->dirAttachTrans;
                 foreach ($dirAttaches as $dirAttach) {
                     $attachment = $dirAttach->attachment;
+                    $dirAttach->delete();
+
                     if ($attachment) {
-                        // Optional: hapus file fisik jika perlu
+                        if ($attachment->attachment_path && Storage::disk('public')->exists($attachment->attachment_path)) {
+                            Storage::disk('public')->delete($attachment->attachment_path);
+                        }
                         $attachment->delete();
                     }
-                    $dirAttach->delete();
                 }
 
-                // Upload file baru
                 $files = $request->file('attachment_files');
                 foreach ($files as $file) {
                     $ext = $file->getClientOriginalExtension();

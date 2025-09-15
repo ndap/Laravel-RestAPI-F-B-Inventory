@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\StockOpnameResource;
-use app\Http\Controllers\api\TaskController;
+use App\Http\Controllers\api\TaskController;
 
 class StockOpnameController extends Controller
 {
@@ -129,6 +129,7 @@ class StockOpnameController extends Controller
             'details' => 'required|array|min:1',
             'details.*.item_id' => 'required|exists:items,item_id',
             'details.*.quantity' => 'required|integer|min:1',
+            'action' => 'sometimes|in:save,submit' // <-- opsi save/submit
         ]);
 
         $user = $request->user();
@@ -147,6 +148,9 @@ class StockOpnameController extends Controller
             }
         }
 
+        $action = $validated['action'] ?? 'save';
+        $status = $action === 'submit' ? 'submitted' : 'draft';
+
         DB::beginTransaction();
         try {
             $stockOpname = StockOpname::create([
@@ -155,7 +159,7 @@ class StockOpnameController extends Controller
                 'store_location_by_id' => $validated['store_location_by_id'],
                 'counted_by_id' => $validated['counted_by_id'],
                 'prepared_by_id' => $user->employee_id,
-                'status' => 'draft',
+                'status' => $status,
                 'created_by_id' => $user->employee_id,
                 'created_at' => now(),
             ]);
@@ -169,7 +173,16 @@ class StockOpnameController extends Controller
 
             DB::commit();
 
-       }
+            return response()->json([
+                'message' => $status === 'submitted' ? 'Stock opname submitted successfully' : 'Stock opname saved as draft',
+                'data' => new StockOpnameResource($stockOpname)
+            ], $status === 'submitted' ? 201 : 201);
+        } catch (Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'message' => $e->getMessage()
+            ], 400);
+        }
     }
 
     public function show($stock_opname_id)
@@ -191,6 +204,7 @@ class StockOpnameController extends Controller
             'details' => 'sometimes|array|min:1',
             'details.*.item_id' => 'sometimes|exists:items,item_id',
             'details.*.quantity' => 'sometimes|integer|min:1',
+            'action' => 'sometimes|in:save,submit' // <-- opsi save/submit pada update
         ]);
 
         $user = $request->user();
@@ -214,8 +228,18 @@ class StockOpnameController extends Controller
         DB::beginTransaction();
         try {
             $stockOpname = StockOpname::findOrFail($stock_opname_id);
-            if ($stockOpname->status === 'completed') {
+            if ($stockOpname->status === 'submitted') {
                 throw new Exception('Cannot update submitted stock opname');
+            }
+
+            // Tentukan status baru hanya jika action dikirim, jika tidak pertahankan status lama
+            $action = $validated['action'] ?? null;
+            if ($action === 'submit') {
+                $newStatus = 'submitted';
+            } elseif ($action === 'save') {
+                $newStatus = 'draft';
+            } else {
+                $newStatus = $stockOpname->status;
             }
 
             $stockOpname->update([
@@ -224,7 +248,7 @@ class StockOpnameController extends Controller
                 'store_location_by_id' => $validated['store_location_by_id'] ?? $stockOpname->store_location_by_id,
                 'counted_by_id' => $validated['counted_by_id'] ?? $stockOpname->counted_by_id,
                 'prepared_by_id' => $validated['prepared_by_id'] ?? $stockOpname->prepared_by_id,
-                'status' => 'draft',
+                'status' => $newStatus,
                 'updated_at' => now()
             ]);
 
@@ -239,8 +263,9 @@ class StockOpnameController extends Controller
             }
 
             DB::commit();
+
             return response()->json([
-                'message' => 'Successfully updated stock opname.',
+                'message' => $newStatus === 'submitted' ? 'Stock opname submitted successfully.' : 'Successfully updated stock opname.',
                 'data' => new StockOpnameResource($stockOpname)
             ]);
         } catch (Exception $e) {
@@ -292,7 +317,7 @@ class StockOpnameController extends Controller
         }
 
         $stockOpname = StockOpname::with('stockOpnameDetail')->findOrFail($stock_opname_id);
-        if ($stockOpname->status === 'completed') {
+        if ($stockOpname->status === 'submitted') {
             throw new Exception('Cannot delete submitted stock opname');
         }
 

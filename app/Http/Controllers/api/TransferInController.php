@@ -170,7 +170,8 @@ class TransferInController extends Controller
             'details.*.item_id' => 'required|exists:items,item_id',
             // 'details.*.transfer_qty' => 'required|integer|min:1',
             'details.*.received_qty' => 'required|integer|min:1',
-            'attachment_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120'
+            'attachment_files' => 'nullable|array',
+            'attachment_files.*' => 'file|mimes:jpg,jpeg,png,pdf|max:5120'
         ]);
 
         $user = $request->user();
@@ -210,23 +211,25 @@ class TransferInController extends Controller
                 ]);
             }
 
-            // Handle attachment if provided
-            if ($request->hasFile('attachment_file')) {
-                $file = $request->file('attachment_file');
-                $ext = $file->getClientOriginalExtension();
-                $fileName = 'transfer_in_' . $transferIn->transfer_in_id . '_' . time() . '.' . $ext;
-                $filePath = $file->storeAs('attachments/transfer_in', $fileName, 'public');
+            // Handle multiple attachment uploads if provided
+            if ($request->hasFile('attachment_files')) {
+                $files = $request->file('attachment_files');
+                foreach ($files as $file) {
+                    $ext = $file->getClientOriginalExtension();
+                    $fileName = 'transfer_in_' . $transferIn->transfer_in_id . '_' . time() . '_' . uniqid() . '.' . $ext;
+                    $filePath = $file->storeAs('attachments/transfer_in', $fileName, 'public');
 
-                $attachment = Attachment::create([
-                    'attachment_name' => $fileName,
-                    'attachment_path' => $filePath,
-                    'attachment_url' => Storage::url($filePath)
-                ]);
+                    $attachment = Attachment::create([
+                        'attachment_name' => $fileName,
+                        'attachment_path' => $filePath,
+                        'attachment_url' => Storage::url($filePath)
+                    ]);
 
-                TIAttachTrans::create([
-                    'transfer_in_id' => $transferIn->transfer_in_id,
-                    'attachment_id' => $attachment->attachment_id
-                ]);
+                    TIAttachTrans::create([
+                        'transfer_in_id' => $transferIn->transfer_in_id,
+                        'attachment_id' => $attachment->attachment_id
+                    ]);
+                }
             }
 
             $transferOut = TransferOut::where('transfer_out_id', $request->transfer_out_id)->first();
@@ -295,7 +298,8 @@ class TransferInController extends Controller
             'details.*.item_id' => 'sometimes|required|exists:items,item_id',
             'details.*.transfer_qty' => 'sometimes|required|integer|min:1',
             'details.*.received_qty' => 'sometimes|required|integer|min:1',
-            'attachment_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120'
+            'attachment_files' => 'nullable|array',
+            'attachment_files.*' => 'file|mimes:jpg,jpeg,png,pdf|max:5120'
         ]);
 
         $user = $request->user();
@@ -347,35 +351,39 @@ class TransferInController extends Controller
                 }
             }
 
-            // Handle new attachment if provided
-            if ($request->hasFile('attachment_file')) {
-                // Delete existing attachment
-                $existingAttachment = TIAttachTrans::where('transfer_in_id', $transferIn->transfer_in_id)->first();
-                if ($existingAttachment) {
-                    $attachment = Attachment::find($existingAttachment->attachment_id);
+            // Handle multiple attachment uploads (replace all)
+            if ($request->hasFile('attachment_files')) {
+                $existingAttachments = TIAttachTrans::where('transfer_in_id', $transferIn->transfer_in_id)->get();
+                foreach ($existingAttachments as $existing) {
+                    $attachment = Attachment::find($existing->attachment_id);
+                    $existing->delete();
+
                     if ($attachment) {
-                        Storage::disk('public')->delete($attachment->attachment_path);
+                        if ($attachment->attachment_path && Storage::disk('public')->exists($attachment->attachment_path)) {
+                            Storage::disk('public')->delete($attachment->attachment_path);
+                        }
                         $attachment->delete();
                     }
-                    $existingAttachment->delete();
                 }
 
-                // Upload new attachment
-                $file = $request->file('attachment_file');
-                $ext = $file->getClientOriginalExtension();
-                $fileName = 'transfer_in_' . $transferIn->transfer_in_id . '_' . time() . '.' . $ext;
-                $filePath = $file->storeAs('attachments/transfer_in', $fileName, 'public');
+                // Upload new attachments
+                $files = $request->file('attachment_files');
+                foreach ($files as $file) {
+                    $ext = $file->getClientOriginalExtension();
+                    $fileName = 'transfer_in_' . $transferIn->transfer_in_id . '_' . time() . '_' . uniqid() . '.' . $ext;
+                    $filePath = $file->storeAs('attachments/transfer_in', $fileName, 'public');
 
-                $attachment = Attachment::create([
-                    'attachment_name' => $fileName,
-                    'attachment_path' => $filePath,
-                    'attachment_url' => Storage::url($filePath)
-                ]);
+                    $attachment = Attachment::create([
+                        'attachment_name' => $fileName,
+                        'attachment_path' => $filePath,
+                        'attachment_url' => Storage::url($filePath)
+                    ]);
 
-                TIAttachTrans::create([
-                    'transfer_in_id' => $transferIn->transfer_in_id,
-                    'attachment_id' => $attachment->attachment_id
-                ]);
+                    TIAttachTrans::create([
+                        'transfer_in_id' => $transferIn->transfer_in_id,
+                        'attachment_id' => $attachment->attachment_id
+                    ]);
+                }
             }
 
             DB::commit();

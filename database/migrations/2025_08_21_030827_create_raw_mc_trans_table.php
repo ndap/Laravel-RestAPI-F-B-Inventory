@@ -13,14 +13,11 @@ return new class extends Migration
     {
         Schema::create('raw_mc_trans', function (Blueprint $table) {
             $table->string('raw_mc_trans_id')->primary()->unique();
-            $table->string('material_calculate_id');
-            $table->string('raw_material_id');
-            $table->integer('quantity');
-            $table->string('uom_id');
+            $table->string('material_product_id');
+            $table->string('raw_material_item_id');
 
-            $table->foreign('material_calculate_id')->references('material_calculate_id')->on('material_calculates');
-            $table->foreign('raw_material_id')->references('raw_material_id')->on('raw_materials');
-            $table->foreign('uom_id')->references('uom_id')->on('uom_s');
+            $table->foreign('material_product_id')->references('material_product_id')->on('material_products');
+            $table->foreign('raw_material_item_id')->references('raw_material_item_id')->on('raw_material_items');
         });
     }
 

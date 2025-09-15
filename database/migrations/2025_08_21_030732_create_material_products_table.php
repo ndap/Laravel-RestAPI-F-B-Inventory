@@ -11,13 +11,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('material_calculates', function (Blueprint $table) {
-            $table->string('material_calculate_id')->primary()->unique();
+        Schema::create('material_products', function (Blueprint $table) {
+            $table->string('material_product_id')->primary()->unique();
             $table->string('material_name');
+            $table->integer('quantity');
             $table->string('uom_id');
+            $table->string('created_by_id');
+            $table->string('updated_by_id')->nullable();
             $table->timestamps();
 
             $table->foreign('uom_id')->references('uom_id')->on('uom_s');
+            $table->foreign('created_by_id')->references('employee_id')->on('users');
+            $table->foreign('updated_by_id')->references('employee_id')->on('users');
         });
     }
 
@@ -26,6 +31,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('material_calculates');
+        Schema::dropIfExists('material_products');
     }
 };

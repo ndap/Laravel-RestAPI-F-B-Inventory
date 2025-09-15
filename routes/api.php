@@ -31,6 +31,7 @@ use App\Http\Controllers\api\MaterialRequestSumController;
 use App\Http\Controllers\api\RawMaterialController;
 use App\Http\Controllers\api\ItemUoMTypeTransController;
 use App\Http\Controllers\api\AuthRefreshController;
+use App\Http\Controllers\api\MaterialProductController;
 
 Route::get('/users', [UserController::class, 'getUser']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -150,25 +151,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{id}/delete', [MaterialRequestController::class, 'destroy']);
         Route::put('/{id}/approve-area-manager', [MaterialRequestController::class, 'approveAreaManager']);
         Route::put('/{id}/reject', [MaterialRequestController::class, 'reject']);
+        Route::put('/{id}/decline', [MaterialRequestController::class, 'decline']);
     });
 
     Route::prefix('material-request-sum')->group(function () {
         Route::get('/', [MaterialRequestSumController::class, 'index']);
         Route::post('/add', [MaterialRequestSumController::class, 'store']);
         Route::get('/available-material-requests', [MaterialRequestSumController::class, 'availableMaterialRequest']);
-        Route::get('/test', function () {
-            return response()->json(['message' => 'Test route works']);
-        });
-        // Route::get('/test-data', function () {
-        //     $count = App\Models\MaterialRequest::where('status', 'approved area manager')->where('isSubmission', false)->count();
-        //     return response()->json([
-        //         'message' => 'Test data endpoint',
-        //         'approved_count' => $count,
-        //         'all_statuses' => App\Models\MaterialRequest::select('status')->distinct()->pluck('status'),
-        //         'isSubmission_true' => App\Models\MaterialRequest::where('isSubmission', true)->count(),
-        //         'isSubmission_false' => App\Models\MaterialRequest::where('isSubmission', false)->count(),
-        //     ]);
-        // });
         Route::get('/{id}', [MaterialRequestSumController::class, 'show']);
         Route::put('/{id}/update', [MaterialRequestSumController::class, 'update']);
         Route::put('/{id}/approve-proc', [MaterialRequestSumController::class, 'approveProc']);
@@ -181,7 +170,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/add', [DirectPurchaseController::class, 'store']);
         Route::get('/', [DirectPurchaseController::class, 'index']);
         Route::get('/{id}', [DirectPurchaseController::class, 'show']);
-        Route::put('/{id}', [DirectPurchaseController::class, 'update']);
+        Route::post('/{id}', [DirectPurchaseController::class, 'update']);
         Route::delete('/{id}', [DirectPurchaseController::class, 'destroy']);
 
         Route::post('/{id}/approve-am', [DirectPurchaseController::class, 'approveAM']);
@@ -251,7 +240,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/', [TransferOutController::class, 'index']);
         Route::post('/add', [TransferOutController::class, 'store']);
         Route::get('/{id}', [TransferOutController::class, 'show']);
-        Route::put('/{id}/update', [TransferOutController::class, 'update']);
+        Route::post('/{id}/update', [TransferOutController::class, 'update']);
         Route::delete('/{id}/delete', [TransferOutController::class, 'destroy']);
         Route::put('/{id}/approve-area-manager', [TransferOutController::class, 'approveAreaManager']);
         Route::put('/{id}/reject', [TransferOutController::class, 'reject']);
@@ -262,7 +251,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/available-transfer-outs', [TransferInController::class, 'availableTransferOut']);
         Route::post('/add', [TransferInController::class, 'store']);
         Route::get('/{id}', [TransferInController::class, 'show']);
-        Route::put('/{id}/update', [TransferInController::class, 'update']);
+        Route::post('/{id}/update', [TransferInController::class, 'update']);
         Route::delete('/{id}/delete', [TransferInController::class, 'destroy']);
         Route::put('/{id}/approve-supply-chain-management', [TransferInController::class, 'approveSCM']);
         Route::put('/{id}/reject', [TransferInController::class, 'reject']);
@@ -272,7 +261,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/', [GRPOController::class, 'index']);
         Route::post('/add', [GRPOController::class, 'store']);
         Route::get('/{id}', [GRPOController::class, 'show']);
-        Route::put('/{id}/update', [GRPOController::class, 'update']);
+        Route::post('/{id}/update', [GRPOController::class, 'update']);
         Route::post('/{id}/approve-sc', [GRPOController::class, 'approveSC']);
         Route::post('/{id}/reject', [GRPOController::class, 'reject']);
     });
@@ -296,5 +285,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{id}', [RawMaterialController::class, 'show']);
         Route::post('/add', [RawMaterialController::class, 'store']);
         Route::put('/{id}/update', [RawMaterialController::class, 'update']);
+    });
+
+    Route::prefix('material-products')->group(function () {
+        Route::get('/', [MaterialProductController::class, 'index']);
+        Route::post('/add', [MaterialProductController::class, 'store']);
+        Route::get('/{id}', [MaterialProductController::class, 'show']);
+        Route::put('/{id}/update', [MaterialProductController::class, 'update']);
+        Route::delete('/{id}/delete', [MaterialProductController::class, 'destroy']);
     });
 });
