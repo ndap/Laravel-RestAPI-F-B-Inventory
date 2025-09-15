@@ -25,7 +25,8 @@ class DirectPurchaseController extends Controller
             'dirAttachTrans.attachment',
             'expense',
             'storeLocation',
-            'createdBy'
+            'createdBy',
+            'rejectedBy'
         ]);
 
         $user = $request->user()->load(['area', 'storeLocation']);
@@ -149,7 +150,7 @@ class DirectPurchaseController extends Controller
             'details.*.quantity' => 'required|integer|min:1',
             'details.*.item_price' => 'required|numeric|min:0',
             'notes' => 'nullable|string',
-            'attachment_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120'
+            'attachment_files.*' => 'nullable|file|mimes:jpg,jpeg,png|max:5120'
         ]);
 
         DB::beginTransaction();
@@ -184,24 +185,26 @@ class DirectPurchaseController extends Controller
             $directPurchase->total_dir_purch = $total;
             $directPurchase->save();
 
-            // Handle attachment upload
-            if ($request->hasFile('attachment_file')) {
-                $file = $request->file('attachment_file');
-                $ext = $file->getClientOriginalExtension();
-                $filename = 'direct_purchase_' . $directPurchase->direct_purchase_id . '_' . time() . '.' . $ext;
-                $path = $file->storeAs('direct-purchase', $filename, 'public');
-                $url = url('storage/' . $path);
+            // Handle multiple attachment uploads
+            if ($request->hasFile('attachment_files')) {
+                $files = $request->file('attachment_files');
+                foreach ($files as $file) {
+                    $ext = $file->getClientOriginalExtension();
+                    $filename = 'direct_purchase_' . $directPurchase->direct_purchase_id . '_' . time() . '_' . uniqid() . '.' . $ext;
+                    $path = $file->storeAs('direct-purchase', $filename, 'public');
+                    $url = url('storage/' . $path);
 
-                $attachment = Attachment::create([
-                    'attachment_name' => $filename,
-                    'attachment_path' => $path,
-                    'attachment_url' => $url,
-                ]);
+                    $attachment = Attachment::create([
+                        'attachment_name' => $filename,
+                        'attachment_path' => $path,
+                        'attachment_url' => $url,
+                    ]);
 
-                DirAttachTrans::create([
-                    'direct_purchase_id' => $directPurchase->direct_purchase_id,
-                    'attachment_id' => $attachment->attachment_id
-                ]);
+                    DirAttachTrans::create([
+                        'direct_purchase_id' => $directPurchase->direct_purchase_id,
+                        'attachment_id' => $attachment->attachment_id
+                    ]);
+                }
             }
 
             DB::commit();
@@ -239,7 +242,8 @@ class DirectPurchaseController extends Controller
                     'dirAttachTrans.attachment',
                     'expense',
                     'storeLocation',
-                    'createdBy'
+                    'createdBy',
+                    'rejectedBy'
                 ]))
             ]);
         } catch (\Exception $e) {
@@ -256,7 +260,8 @@ class DirectPurchaseController extends Controller
             'dirAttachTrans.attachment',
             'expense',
             'storeLocation',
-            'createdBy'
+            'createdBy',
+            'rejectedBy'
         ])->findOrFail($direct_purchase_id);
 
         return response()->json([
@@ -527,7 +532,7 @@ class DirectPurchaseController extends Controller
             'details.*.quantity' => 'required_with:details|integer|min:1',
             'details.*.item_price' => 'required_with:details|numeric|min:0',
             'notes' => 'nullable|string',
-            'attachment_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120'
+            'attachment_files.*' => 'nullable|file|mimes:jpg,jpeg,png|max:5120'
         ]);
 
         DB::beginTransaction();
@@ -562,11 +567,11 @@ class DirectPurchaseController extends Controller
                 $directPurchase->total_dir_purch = $total;
             }
 
-            // Handle attachment upload (replace)
-            if ($request->hasFile('attachment_file')) {
-                // Hapus attachment lama jika ada
-                $dirAttach = $directPurchase->dirAttachTrans;
-                if ($dirAttach) {
+            // Handle multiple attachment uploads (replace all)
+            if ($request->hasFile('attachment_files')) {
+                // Hapus semua attachment lama jika ada
+                $dirAttaches = $directPurchase->dirAttachTrans;
+                foreach ($dirAttaches as $dirAttach) {
                     $attachment = $dirAttach->attachment;
                     if ($attachment) {
                         // Optional: hapus file fisik jika perlu
@@ -574,22 +579,26 @@ class DirectPurchaseController extends Controller
                     }
                     $dirAttach->delete();
                 }
-                $file = $request->file('attachment_file');
-                $ext = $file->getClientOriginalExtension();
-                $filename = 'direct_purchase_' . $directPurchase->direct_purchase_id . '_' . time() . '.' . $ext;
-                $path = $file->storeAs('direct-purchase', $filename, 'public');
-                $url = url('storage/' . $path);
 
-                $attachment = Attachment::create([
-                    'attachment_name' => $filename,
-                    'attachment_path' => $path,
-                    'attachment_url' => $url,
-                ]);
+                // Upload file baru
+                $files = $request->file('attachment_files');
+                foreach ($files as $file) {
+                    $ext = $file->getClientOriginalExtension();
+                    $filename = 'direct_purchase_' . $directPurchase->direct_purchase_id . '_' . time() . '_' . uniqid() . '.' . $ext;
+                    $path = $file->storeAs('direct-purchase', $filename, 'public');
+                    $url = url('storage/' . $path);
 
-                DirAttachTrans::create([
-                    'direct_purchase_id' => $directPurchase->direct_purchase_id,
-                    'attachment_id' => $attachment->attachment_id
-                ]);
+                    $attachment = Attachment::create([
+                        'attachment_name' => $filename,
+                        'attachment_path' => $path,
+                        'attachment_url' => $url,
+                    ]);
+
+                    DirAttachTrans::create([
+                        'direct_purchase_id' => $directPurchase->direct_purchase_id,
+                        'attachment_id' => $attachment->attachment_id
+                    ]);
+                }
             }
 
             $directPurchase->save();
@@ -603,7 +612,8 @@ class DirectPurchaseController extends Controller
                     'dirAttachTrans.attachment',
                     'expense',
                     'storeLocation',
-                    'createdBy'
+                    'createdBy',
+                    'rejectedBy'
                 ]))
             ]);
         } catch (\Exception $e) {
@@ -629,9 +639,9 @@ class DirectPurchaseController extends Controller
         try {
             // Hapus detail
             DirectPurchaseDetail::where('direct_purchase_id', $directPurchase->direct_purchase_id)->delete();
-            // Hapus attachment
-            $dirAttach = $directPurchase->dirAttachTrans;
-            if ($dirAttach) {
+            // Hapus semua attachments
+            $dirAttaches = $directPurchase->dirAttachTrans;
+            foreach ($dirAttaches as $dirAttach) {
                 $attachment = $dirAttach->attachment;
                 if ($attachment) {
                     $attachment->delete();

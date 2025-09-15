@@ -159,16 +159,16 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/test', function () {
             return response()->json(['message' => 'Test route works']);
         });
-        Route::get('/test-data', function () {
-            $count = App\Models\MaterialRequest::where('status', 'approved area manager')->where('isSubmission', false)->count();
-            return response()->json([
-                'message' => 'Test data endpoint',
-                'approved_count' => $count,
-                'all_statuses' => App\Models\MaterialRequest::select('status')->distinct()->pluck('status'),
-                'isSubmission_true' => App\Models\MaterialRequest::where('isSubmission', true)->count(),
-                'isSubmission_false' => App\Models\MaterialRequest::where('isSubmission', false)->count(),
-            ]);
-        });
+        // Route::get('/test-data', function () {
+        //     $count = App\Models\MaterialRequest::where('status', 'approved area manager')->where('isSubmission', false)->count();
+        //     return response()->json([
+        //         'message' => 'Test data endpoint',
+        //         'approved_count' => $count,
+        //         'all_statuses' => App\Models\MaterialRequest::select('status')->distinct()->pluck('status'),
+        //         'isSubmission_true' => App\Models\MaterialRequest::where('isSubmission', true)->count(),
+        //         'isSubmission_false' => App\Models\MaterialRequest::where('isSubmission', false)->count(),
+        //     ]);
+        // });
         Route::get('/{id}', [MaterialRequestSumController::class, 'show']);
         Route::put('/{id}/update', [MaterialRequestSumController::class, 'update']);
         Route::put('/{id}/approve-proc', [MaterialRequestSumController::class, 'approveProc']);

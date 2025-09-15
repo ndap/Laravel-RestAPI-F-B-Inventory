@@ -18,6 +18,7 @@ class PositionSeeder extends Seeder
             'IT Head Office',
             'Area Manager',
             'Procurement',
+            'Accounting',
             'Supply Chain Management',
             'Supply Change',
             'Accounting'

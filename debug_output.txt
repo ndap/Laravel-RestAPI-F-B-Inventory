@@ -1,0 +1,21 @@
+=== DEBUG AREA API PERMISSION ===
+
+1. Checking IT Head Office position...
+   Γ£à IT Head Office position found: PST-002
+
+2. Checking create_area role...
+   Γ£à create_area role found: ROLE-017
+
+3. Checking permission assignment...
+   Γ£à Permission assigned: IT Head Office can create_area
+
+4. Checking users with IT Head Office position...
+   Found 1 users with IT Head Office position:
+   - EMP-001: Rusmono (Active: Yes)
+
+5. Testing canAction for user: Rusmono
+   canAction('create_area'): Γ£à TRUE
+   Position: IT Head Office
+   Position ID: PST-002
+
+=== DEBUG COMPLETE ===
