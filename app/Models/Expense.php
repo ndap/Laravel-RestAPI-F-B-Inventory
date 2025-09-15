@@ -39,7 +39,7 @@ class Expense extends Model
                 ->first();
 
             if ($latestExpense) {
-                $lastNumber = (int) substr($latestExpense->expense_id, -3);
+                $lastNumber = (int) substr($latestExpense->expense_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

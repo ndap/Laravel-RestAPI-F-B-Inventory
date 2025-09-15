@@ -40,7 +40,7 @@ class PositionRoleTrans extends Model
                 ->first();
 
             if ($latestPRT) {
-                $lastNumber = (int) substr($latestPRT->pr_trans_id, -3);
+                $lastNumber = (int) substr($latestPRT->pr_trans_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

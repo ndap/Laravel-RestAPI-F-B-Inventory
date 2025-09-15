@@ -38,7 +38,7 @@ class Role extends Model
                 ->first();
 
             if ($latestRole) {
-                $lastNumber = (int) substr($latestRole->role_id, -3);
+                $lastNumber = (int) substr($latestRole->role_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

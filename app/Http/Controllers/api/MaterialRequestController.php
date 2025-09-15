@@ -159,6 +159,9 @@ class MaterialRequestController extends Controller
 
             DB::commit();
 
+            // Buat task approval untuk Area Manager
+            TaskController::createApprovalTask($materialRequest, 'Area Manager', $materialRequest->due_date, $user->employee_id);
+
             $materialRequest->load([
                 'materialRequestDetail.item.itemUoMTypeTrans.uom',
                 'materialRequestDetail.item.itemUoMTypeTrans.transactionType',
@@ -186,18 +189,10 @@ class MaterialRequestController extends Controller
                     '/api/material-requests/' . $materialRequest->material_request_id
                 ));
             }
-
-            TaskController::createMaterialRequestTask($materialRequest);
-
-            return response()->json([
-                'message' => 'Material request created successfully',
-                'data' => new MaterialRequestResource($materialRequest)
-            ], 201);
         } catch (Exception $e) {
-            DB::rollBack();
             return response()->json([
-                'message' => $e->getMessage()
-            ], 400);
+                'message' => 'Error creating material request: ' . $e->getMessage()
+            ], 500);
         }
     }
 
@@ -222,9 +217,28 @@ class MaterialRequestController extends Controller
         }
     }
 
+    /**
+     * Helper untuk update status expired jika due_date lewat
+     */
+    protected function checkAndExpire(MaterialRequest $materialRequest)
+    {
+        if ($materialRequest->status !== 'expired' && now()->gt(\Carbon\Carbon::parse($materialRequest->due_date))) {
+            $materialRequest->update(['status' => 'expired']);
+        }
+    }
+
     public function update(Request $request, $material_request_id)
     {
         try {
+            $materialRequest = MaterialRequest::findOrFail($material_request_id);
+
+            // Cek dan update status expired jika perlu
+            $this->checkAndExpire($materialRequest);
+
+            if ($materialRequest->status === 'expired') {
+                return response()->json(['message' => 'Material request sudah expired dan tidak bisa diubah.'], 403);
+            }
+
             $validated = $request->validate([
                 'requested_date' => 'sometimes|date',
                 'due_date' => 'sometimes|date|after:requested_date',
@@ -238,8 +252,6 @@ class MaterialRequestController extends Controller
             ]);
 
             DB::beginTransaction();
-
-            $materialRequest = MaterialRequest::findOrFail($material_request_id);
 
             $user = $request->user();
             if (!$user->canAction('edit_material_request')) {
@@ -332,6 +344,15 @@ class MaterialRequestController extends Controller
 
     public function approveAreaManager(Request $request, $material_request_id)
     {
+        $materialRequest = MaterialRequest::findOrFail($material_request_id);
+
+        // Cek dan update status expired jika perlu
+        $this->checkAndExpire($materialRequest);
+
+        if ($materialRequest->status === 'expired') {
+            return response()->json(['message' => 'Material request sudah expired dan tidak bisa di-approve.'], 403);
+        }
+
         $user = $request->user();
         if (!$user->canAction('approved_am_material_request')) {
             return response()->json(['message' => 'Unauthorized'], 401);
@@ -355,8 +376,8 @@ class MaterialRequestController extends Controller
             'status' => 'approved area manager'
         ]);
 
-        // Tambahkan baris ini agar task otomatis dihapus
-        TaskController::createMaterialRequestTask($materialRequest);
+        // Hapus task approval untuk Area Manager
+        TaskController::removeApprovalTask($materialRequest, 'Area Manager');
 
         // Notify the user who created the material request
         if ($materialRequest->createdBy) {
@@ -377,6 +398,15 @@ class MaterialRequestController extends Controller
 
     public function reject(Request $request, $material_request_id)
     {
+        $materialRequest = MaterialRequest::findOrFail($material_request_id);
+
+        // Cek dan update status expired jika perlu
+        $this->checkAndExpire($materialRequest);
+
+        if ($materialRequest->status === 'expired') {
+            return response()->json(['message' => 'Material request sudah expired dan tidak bisa di-reject.'], 403);
+        }
+
         $request->validate([
             'rejected_reason' => 'required|string'
         ]);
@@ -405,6 +435,9 @@ class MaterialRequestController extends Controller
             'rejected_reason' => $request->rejected_reason,
             'status' => 'rejected'
         ]);
+
+        // Hapus task approval untuk Area Manager
+        TaskController::removeApprovalTask($materialRequest, 'Area Manager');
 
         if ($materialRequest->createdBy) {
             $materialRequest->createdBy->notify(new RejectNotification(

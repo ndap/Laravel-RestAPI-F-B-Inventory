@@ -20,6 +20,7 @@ use App\Http\Resources\TransferInResource;
 use App\Notifications\ApproveNotification;
 use App\Http\Resources\TransferOutResource;
 use App\Notifications\RejectNotification;
+use App\Http\Controllers\api\TaskController;
 
 class TransferInController extends Controller
 {
@@ -259,6 +260,9 @@ class TransferInController extends Controller
                     '/api/transfer-ins/' . $transferIn->transfer_in_id
                 ));
             }
+
+    $transferIn->load('createdBy');
+    TaskController::createApprovalTask($transferIn, 'Supply Chain Management', $transferIn->due_date ?? null, $transferIn->createdBy);
             return response()->json([
                 'message' => 'Transfer in successfully created',
                 'data' => new TransferInResource($transferIn)
@@ -450,6 +454,9 @@ class TransferInController extends Controller
                 ));
             }
 
+            $transferIn->load('createdBy');
+    TaskController::removeApprovalTask($transferIn, 'Supply Chain Management');
+
             return response()->json([
                 'status' => 'success',
                 'message' => 'Transfer In approved successfully'
@@ -498,6 +505,8 @@ class TransferInController extends Controller
                     ['rejected_by_name' => $user->full_name, 'rejected_level' => $user->position ? $user->position->position_name : '']
                 ));
             }
+
+            TaskController::removeApprovalTask($transferIn, 'Supply Chain Management');
 
             return response()->json([
                 'status' => 'success',

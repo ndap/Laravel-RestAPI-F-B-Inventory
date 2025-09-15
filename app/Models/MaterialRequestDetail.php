@@ -41,7 +41,7 @@ class MaterialRequestDetail extends Model
                 ->first();
 
             if ($latestMaterialDetail) {
-                $lastNumber = (int) substr($latestMaterialDetail->material_request_detail_id, -3);
+                $lastNumber = (int) substr($latestMaterialDetail->material_request_detail_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

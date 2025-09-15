@@ -62,7 +62,7 @@ class MaterialRequestSummarize extends Model
                 ->first();
 
             if ($latestMaterialRequestSum) {
-                $lastNumber = (int) substr($latestMaterialRequestSum->material_request_sum_id, -3);
+                $lastNumber = (int) substr($latestMaterialRequestSum->material_request_sum_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

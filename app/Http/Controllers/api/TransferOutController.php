@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use App\Http\Controllers\api\TaskController;
 use Exception;
 
 class TransferOutController extends Controller
@@ -247,6 +248,9 @@ class TransferOutController extends Controller
                     '/api/transfer-outs/' . $transferOut->transfer_out_id
                 ));
             }
+
+            $transferOut->load('createdBy');
+    TaskController::createApprovalTask($transferOut, 'Area Manager', $transferOut->due_date ?? null, $transferOut->createdBy);
 
             return response()->json([
                 'status' => 'success',
@@ -520,6 +524,9 @@ class TransferOutController extends Controller
                 ));
             }
 
+            $transferOut->load('createdBy');
+    TaskController::removeApprovalTask($transferOut, 'Area Manager');
+
             return response()->json([
                 'status' => 'success',
                 'message' => 'Transfer Out approved successfully'
@@ -574,6 +581,8 @@ class TransferOutController extends Controller
                     ['rejected_by_name' => $user->full_name, 'rejected_level' => $user->position ? $user->position->position_name : '']
                 ));
             }
+
+            TaskController::removeApprovalTask($transferOut, 'Area Manager');
 
             return response()->json([
                 'status' => 'success',

@@ -14,6 +14,7 @@ use App\Notifications\ApproveNotification;
 use App\Http\Resources\MaterialRequestResource;
 use App\Http\Resources\MaterialRequestSumResource;
 use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\api\TaskController;
 
 class MaterialRequestSumController extends Controller
 {
@@ -120,92 +121,116 @@ class MaterialRequestSumController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'sum' => 'required|array|min:1',
-            'sum.*' => 'exists:material_requests,material_request_id'
-        ]);
-
-        // Cek apakah ada material request yang sudah memiliki relasi dengan mr sum trans
-        $existingMaterialRequests = MRSumTrans::whereIn('material_request_id', $request->sum)
-            ->pluck('material_request_id')
-            ->toArray();
-
-        if (!empty($existingMaterialRequests)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Some material requests are already summarized',
-                'existing_material_requests' => $existingMaterialRequests,
-                'error' => 'The following material requests are already included in another summary: ' . implode(', ', $existingMaterialRequests)
-            ], 422);
-        }
-
-
-        DB::beginTransaction();
         try {
-            $user = $request->user();
-            if (!$user->canAction('create_material_request_summarize')) {
-                return response()->json(['message' => 'Unauthorized'], 401);
-            }
-            $materialSum = MaterialRequestSummarize::create([
-                'status' => 'pending',
-                'created_by_id' => $user->employee_id,
-                'created_at' => now()
+            $validated = $request->validate([
+                'sum' => 'required|array|min:1',
+                'sum.*' => 'exists:material_requests,material_request_id'
             ]);
 
-            foreach ($request->sum as $reqSum) {
-                $materialSumTrans = MRSumTrans::create([
-                    'material_request_id' => $reqSum,
-                    'material_request_sum_id' => $materialSum->material_request_sum_id,
+            // Ambil semua material request yang akan disummarize
+            $materialRequests = MaterialRequest::whereIn('material_request_id', $validated['sum'])->get();
+
+            // Cek expired untuk setiap material request
+            foreach ($materialRequests as $materialRequest) {
+                if ($materialRequest->status !== 'expired' && now()->gt(\Carbon\Carbon::parse($materialRequest->due_date))) {
+                    $materialRequest->update(['status' => 'expired']);
+                }
+                if ($materialRequest->status === 'expired') {
+                    return response()->json([
+                        'message' => 'Material request ' . $materialRequest->material_request_id . ' sudah expired dan tidak bisa disummarize.'
+                    ], 403);
+                }
+            }
+
+
+            // Cek apakah ada material request yang sudah memiliki relasi dengan mr sum trans
+            $existingMaterialRequests = MRSumTrans::whereIn('material_request_id', $request->sum)
+                ->pluck('material_request_id')
+                ->toArray();
+
+            if (!empty($existingMaterialRequests)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Some material requests are already summarized',
+                    'existing_material_requests' => $existingMaterialRequests,
+                    'error' => 'The following material requests are already included in another summary: ' . implode(', ', $existingMaterialRequests)
+                ], 422);
+            }
+
+
+            DB::beginTransaction();
+            try {
+                $user = $request->user();
+                if (!$user->canAction('create_material_request_summarize')) {
+                    return response()->json(['message' => 'Unauthorized'], 401);
+                }
+                $materialSum = MaterialRequestSummarize::create([
+                    'status' => 'pending',
+                    'created_by_id' => $user->employee_id,
+                    'created_at' => now()
                 ]);
 
-                $materialRequest = MaterialRequest::where('material_request_id', $reqSum)->first();
-                if ($materialRequest->approved_am_by_id == null) {
-                    return response()->json([
-                        'message' => "Material request doesn't have approval."
-                    ], 400);
+                foreach ($request->sum as $reqSum) {
+                    $materialSumTrans = MRSumTrans::create([
+                        'material_request_id' => $reqSum,
+                        'material_request_sum_id' => $materialSum->material_request_sum_id,
+                    ]);
+
+                    $materialRequest = MaterialRequest::where('material_request_id', $reqSum)->first();
+                    if ($materialRequest->approved_am_by_id == null) {
+                        return response()->json([
+                            'message' => "Material request doesn't have approval."
+                        ], 400);
+                    }
+
+                    $materialRequest->update([
+                        'isSubmission' => true,
+                        'status' => 'submitted'
+                    ]);
                 }
 
-                $materialRequest->update([
-                    'isSubmission' => true,
-                    'status' => 'submitted'
+                TaskController::createApprovalTask($materialSum, 'Procurement', null, $request->user()->employee_id);
+
+                DB::commit();
+
+                // Notify approvers by role and area (role: approved_proc_material_request_summarize)
+                $areaIdForNotification = $materialSum->createdBy ? $materialSum->createdBy->area_id : $user->area_id;
+
+                $approvers = User::whereHas('position.actions', function ($q) {
+                    $q->where('roles.role_name', 'approved_proc_material_request_summarize')
+                        ->where('position_role_trans.is_allowed', true);
+                })->where(function ($q) use ($areaIdForNotification) {
+                    // Approvers with Area "All" get all notifications
+                    $q->whereHas('area', function ($qa) {
+                        $qa->where('area_name', 'All');
+                    })->orWhere('area_id', $areaIdForNotification);
+                })->get();
+
+                foreach ($approvers as $approver) {
+                    $approver->notify(new ApproveNotification(
+                        $materialSum,
+                        'This material request summary need procurement approval',
+                        'Material Request Summary Need Approval',
+                        '/api/material-request-sum/' . $materialSum->material_request_sum_id
+                    ));
+                }
+
+                return response()->json([
+                    'message' => "You've been summarize this proposal.",
+                    'data' => new MaterialRequestSumResource($materialSum),
+                    'total_material_requests' => count($request->sum)
                 ]);
+            } catch (\Exception $e) {
+                DB::rollback();
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to create Summarize: ' . $e->getMessage()
+                ], 500);
             }
-
-            DB::commit();
-
-            // Notify approvers by role and area (role: approved_proc_material_request_summarize)
-            $areaIdForNotification = $materialSum->createdBy ? $materialSum->createdBy->area_id : $user->area_id;
-
-            $approvers = User::whereHas('position.actions', function ($q) {
-                $q->where('roles.role_name', 'approved_proc_material_request_summarize')
-                    ->where('position_role_trans.is_allowed', true);
-            })->where(function ($q) use ($areaIdForNotification) {
-                // Approvers with Area "All" get all notifications
-                $q->whereHas('area', function ($qa) {
-                    $qa->where('area_name', 'All');
-                })->orWhere('area_id', $areaIdForNotification);
-            })->get();
-
-            foreach ($approvers as $approver) {
-                $approver->notify(new ApproveNotification(
-                    $materialSum,
-                    'This material request summary need procurement approval',
-                    'Material Request Summary Need Approval',
-                    '/api/material-request-sum/' . $materialSum->material_request_sum_id
-                ));
-            }
-
-            return response()->json([
-                'message' => "You've been summarize this proposal.",
-                'data' => new MaterialRequestSumResource($materialSum),
-                'total_material_requests' => count($request->sum)
-            ]);
         } catch (\Exception $e) {
-            DB::rollback();
             return response()->json([
-                'success' => false,
                 'message' => 'Failed to create Summarize: ' . $e->getMessage()
-            ], 500);
+            ], 400);
         }
     }
 
@@ -237,12 +262,15 @@ class MaterialRequestSumController extends Controller
                 'createdBy',
                 'approvedAreaManagerBy',
                 'rejectedBy'
-            ])->where('status', 'approved area manager')
-                ->where('isSubmission', false); // Only show material requests that haven't been summarized
+            ])
+            ->where('status', 'approved area manager')
+            ->where('isSubmission', false)
+            ->where('status', '!=', 'expired'); // Tambahkan filter agar tidak tampil expired
 
             // Debug: Check if there are any material requests that match our criteria
             $matchingCriteria = MaterialRequest::where('status', 'approved area manager')
                 ->where('isSubmission', false)
+                ->where('status', '!=', 'expired') // Tambahkan filter yang sama
                 ->count();
             Log::info('Material Requests matching criteria: ' . $matchingCriteria);
 
@@ -536,6 +564,9 @@ class MaterialRequestSumController extends Controller
             ));
         }
 
+        // Hapus task approval untuk Procurement
+        TaskController::removeApprovalTask($materialSum, 'Procurement');
+
         return response()->json([
             'message' => "You've been approved this proposal",
             'data' => new MaterialRequestSumResource($materialSum)
@@ -579,6 +610,9 @@ class MaterialRequestSumController extends Controller
                 'status' => 'approved area manager'
             ]);
         }
+
+        // Hapus task approval untuk Procurement
+        TaskController::removeApprovalTask($materialSum, 'Procurement');
 
         if ($materialSum->createdBy) {
             $materialSum->createdBy->notify(new RejectNotification(

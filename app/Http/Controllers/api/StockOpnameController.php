@@ -173,10 +173,6 @@ class StockOpnameController extends Controller
 
             DB::commit();
 
-            if ($status === 'submitted') {
-                TaskController::createStockOpnameTasks();
-            }
-
             return response()->json([
                 'message' => $status === 'submitted' ? 'Stock opname submitted successfully' : 'Stock opname saved as draft',
                 'data' => new StockOpnameResource($stockOpname)
@@ -267,11 +263,6 @@ class StockOpnameController extends Controller
             }
 
             DB::commit();
-
-            // Jika berubah menjadi submitted, update task
-            if ($newStatus === 'submitted') {
-                TaskController::createStockOpnameTasks();
-            }
 
             return response()->json([
                 'message' => $newStatus === 'submitted' ? 'Stock opname submitted successfully.' : 'Successfully updated stock opname.',
