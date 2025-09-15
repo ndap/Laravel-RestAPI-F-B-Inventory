@@ -20,7 +20,7 @@ class WasteReason extends Model
         'updated_by_id',
         'updated_at',
         'isActive',
-        
+
     ];
 
     // Relasi ke User (creator)

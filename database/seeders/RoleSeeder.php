@@ -85,6 +85,8 @@ class RoleSeeder extends Seeder
             'create_material_product',
             'edit_material_product',
             'delete_material_product',
+            'view_master_data',
+            'view_admin_setting'
         ];
 
         foreach ($actions as $action) {

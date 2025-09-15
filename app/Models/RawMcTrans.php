@@ -43,7 +43,7 @@ class RawMcTrans extends Model
                 ->first();
 
             if ($latestRawMaterial) {
-                $lastNumber = (int) substr($latestRawMaterial->raw_mc_trans_id, -3);
+                $lastNumber = (int) substr($latestRawMaterial->raw_mc_trans_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;
