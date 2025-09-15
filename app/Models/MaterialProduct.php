@@ -47,13 +47,13 @@ class MaterialProduct extends Model
                 ->first();
 
             if ($latestMaterialProduct) {
-                $lastNumber = (int) substr($latestMaterialProduct->material_product_id, -3);
+                $lastNumber = (int) substr($latestMaterialProduct->material_product_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;
             }
 
-            $model->material_product_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->material_product_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

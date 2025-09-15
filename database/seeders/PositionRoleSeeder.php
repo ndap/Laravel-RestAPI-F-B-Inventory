@@ -100,6 +100,8 @@ class PositionRoleSeeder extends Seeder
         $createMaterialProductRole = Role::where('role_name', 'create_material_product')->first();
         $editMaterialProductRole = Role::where('role_name', 'edit_material_product')->first();
         $deleteMaterialProductRole = Role::where('role_name', 'delete_material_product')->first();
+        $viewMasterDataRole = Role::where('role_name', 'view_master_data')->first();
+        $viewAdminSettingRole = Role::where('role_name', 'view_admin_setting')->first();
 
 
         // Area Manager permissions - can approve users and manage material requests
@@ -248,7 +250,9 @@ class PositionRoleSeeder extends Seeder
             $viewRawMaterialRole,
             $createMaterialProductRole,
             $editMaterialProductRole,
-            $deleteMaterialProductRole
+            $deleteMaterialProductRole,
+            $viewAdminSettingRole,
+            $viewMasterDataRole
         ];
 
         if ($itHeadOfficePosition) {

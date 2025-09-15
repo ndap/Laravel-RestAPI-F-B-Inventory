@@ -51,13 +51,13 @@ class RawMaterialItem extends Model
                 ->first();
 
             if ($latestRawMaterialItem) {
-                $lastNumber = (int) substr($latestRawMaterialItem->raw_material_item_id, -3);
+                $lastNumber = (int) substr($latestRawMaterialItem->raw_material_item_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;
             }
 
-            $model->raw_material_item_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->raw_material_item_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

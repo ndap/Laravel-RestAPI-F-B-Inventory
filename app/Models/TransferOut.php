@@ -78,7 +78,7 @@ class TransferOut extends Model
                 $nextNumber = 1;
             }
 
-            $model->transfer_out_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->transfer_out_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

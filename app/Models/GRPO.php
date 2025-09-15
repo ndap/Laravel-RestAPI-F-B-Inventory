@@ -90,7 +90,7 @@ class GRPO extends Model
                 $nextNumber = 1;
             }
 
-            $model->grpo_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->grpo_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

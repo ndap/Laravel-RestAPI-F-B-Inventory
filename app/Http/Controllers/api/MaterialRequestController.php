@@ -12,8 +12,8 @@ use App\Http\Controllers\Controller;
 use App\Services\NotificationService;
 use App\Notifications\RejectNotification;
 use App\Notifications\ApproveNotification;
-use App\Http\Resources\MaterialRequestResource;
 use App\Http\Controllers\api\TaskController;
+use App\Http\Resources\MaterialRequestResource;
 
 class MaterialRequestController extends Controller
 {
@@ -159,8 +159,6 @@ class MaterialRequestController extends Controller
 
             DB::commit();
 
-            // Buat task approval untuk Area Manager
-            TaskController::createApprovalTask($materialRequest, 'Area Manager', $materialRequest->due_date, $user->employee_id);
 
             $materialRequest->load([
                 'materialRequestDetail.item.itemUoMTypeTrans.uom',
@@ -189,6 +187,12 @@ class MaterialRequestController extends Controller
                     '/api/material-requests/' . $materialRequest->material_request_id
                 ));
             }
+            TaskController::createApprovalTask($materialRequest, 'Area Manager', $materialRequest->due_date, $user);
+
+            return response()->json([
+                'message' => 'Successfully created material request',
+                'data' => new MaterialRequestResource($materialRequest)
+            ]);
         } catch (Exception $e) {
             return response()->json([
                 'message' => 'Error creating material request: ' . $e->getMessage()

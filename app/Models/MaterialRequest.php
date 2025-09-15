@@ -74,7 +74,7 @@ class MaterialRequest extends Model
                 $nextNumber = 1;
             }
 
-            $model->material_request_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->material_request_id = $prefix . sprintf('%05d', $nextNumber);
             $model->created_at = now();
             $model->updated_at = null;
         });

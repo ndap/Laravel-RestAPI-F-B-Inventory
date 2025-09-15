@@ -68,7 +68,7 @@ class StockOpname extends Model
                 $nextNumber = 1;
             }
 
-            $model->stock_opname_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->stock_opname_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

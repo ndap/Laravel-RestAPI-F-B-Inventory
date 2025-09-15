@@ -47,7 +47,7 @@ class PurchaseOrderDetail extends Model
                 $nextNumber = 1;
             }
 
-            $model->purchase_order_detail_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->purchase_order_detail_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }
