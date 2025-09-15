@@ -15,10 +15,32 @@ class AreaSeeder extends Seeder
     public function run(): void
     {
         $areas = [
-            ['area_name' => 'Jakarta'],
-            ['area_name' => 'Bandung'],
-            ['area_name' => 'Surabaya'],
             ['area_name' => 'All'],
+            ['area_name' => 'Jakarta Pusat'],
+            ['area_name' => 'Jakarta Timur'],
+            ['area_name' => 'Jakarta Barat'],
+            ['area_name' => 'Jakarta Selatan'],
+            ['area_name' => 'Jakarta Utara'],
+            ['area_name' => 'Bogor'],
+            ['area_name' => 'Depok'],
+            ['area_name' => 'Tangerang'],
+            ['area_name' => 'Tangerang Selatan'],
+            ['area_name' => 'Bekasi'],
+            ['area_name' => 'Cianjur'],
+            ['area_name' => 'Cimahi'],
+            ['area_name' => 'Cirebon'],
+            ['area_name' => 'Cikarang'],
+            ['area_name' => 'Cikarang Selatan'],
+            ['area_name' => 'Cikarang Utara'],
+            ['area_name' => 'Cikarang Barat'],
+            ['area_name' => 'Bandung'],
+            ['area_name' => 'Cimahi'],
+            ['area_name' => 'Tasikmalaya'],
+            ['area_name' => 'Cirebon'],
+            ['area_name' => 'Banjar'],
+            ['area_name' => 'Sukabumi'],
+            ['area_name' => 'Surabaya'],
+
         ];
 
         foreach ($areas as $area) {
