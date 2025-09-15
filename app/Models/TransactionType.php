@@ -40,7 +40,7 @@ class TransactionType extends Model
                 $nextNumber = 1;
             }
 
-            $model->transaction_type_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->transaction_type_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

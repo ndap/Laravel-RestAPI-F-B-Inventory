@@ -68,7 +68,7 @@ class MaterialRequestSummarize extends Model
                 $nextNumber = 1;
             }
 
-            $model->material_request_sum_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->material_request_sum_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

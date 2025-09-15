@@ -57,7 +57,7 @@ class Attachment extends Model
                 $nextNumber = 1;
             }
 
-            $model->attachment_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->attachment_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

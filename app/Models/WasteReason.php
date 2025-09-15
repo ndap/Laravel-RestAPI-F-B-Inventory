@@ -54,7 +54,7 @@ class WasteReason extends Model
                 $nextNumber = 1;
             }
 
-            $model->waste_reason_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->waste_reason_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

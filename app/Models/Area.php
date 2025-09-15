@@ -48,7 +48,7 @@ class Area extends Model
                 $nextNumber = 1;
             }
 
-            $model->area_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->area_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

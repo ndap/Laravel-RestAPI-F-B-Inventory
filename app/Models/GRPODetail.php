@@ -48,7 +48,7 @@ class GRPODetail extends Model
                 $nextNumber = 1;
             }
 
-            $model->grpo_detail_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->grpo_detail_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

@@ -57,7 +57,7 @@ class RawMaterialItem extends Model
                 $nextNumber = 1;
             }
 
-            $model->raw_material_item_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->raw_material_item_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

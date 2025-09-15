@@ -45,7 +45,7 @@ class Expense extends Model
                 $nextNumber = 1;
             }
 
-            $model->expense_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->expense_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

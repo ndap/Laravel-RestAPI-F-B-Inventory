@@ -46,7 +46,7 @@ class DirAttachTrans extends Model
                 $nextNumber = 1;
             }
 
-            $model->dir_attach_trans_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->dir_attach_trans_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

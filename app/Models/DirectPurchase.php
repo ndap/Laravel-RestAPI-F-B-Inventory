@@ -101,7 +101,7 @@ class DirectPurchase extends Model
                 $nextNumber = 1;
             }
 
-            $model->direct_purchase_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->direct_purchase_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

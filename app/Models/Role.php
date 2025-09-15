@@ -44,7 +44,7 @@ class Role extends Model
                 $nextNumber = 1;
             }
 
-            $model->role_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->role_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

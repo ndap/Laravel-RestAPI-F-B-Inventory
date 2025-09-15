@@ -49,7 +49,7 @@ class RawMcTrans extends Model
                 $nextNumber = 1;
             }
 
-            $model->raw_mc_trans_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->raw_mc_trans_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

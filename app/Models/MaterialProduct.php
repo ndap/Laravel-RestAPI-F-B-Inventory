@@ -53,7 +53,7 @@ class MaterialProduct extends Model
                 $nextNumber = 1;
             }
 
-            $model->material_product_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->material_product_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

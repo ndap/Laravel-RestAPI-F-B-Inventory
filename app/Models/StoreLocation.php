@@ -73,7 +73,7 @@ class StoreLocation extends Model
                 $nextNumber = 1;
             }
 
-            $model->store_location_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->store_location_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }

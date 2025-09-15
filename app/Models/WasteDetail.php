@@ -59,7 +59,7 @@ class WasteDetail extends Model
                 $nextNumber = 1;
             }
 
-            $model->waste_detail_id = $prefix . sprintf('%03d', $nextNumber);
+            $model->waste_detail_id = $prefix . sprintf('%05d', $nextNumber);
         });
     }
 }
