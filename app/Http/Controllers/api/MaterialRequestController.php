@@ -186,18 +186,6 @@ class MaterialRequestController extends Controller
                     '/api/material-requests/' . $materialRequest->material_request_id
                 ));
             }
-
-            TaskController::createMaterialRequestTask($materialRequest);
-
-            return response()->json([
-                'message' => 'Material request created successfully',
-                'data' => new MaterialRequestResource($materialRequest)
-            ], 201);
-        } catch (Exception $e) {
-            DB::rollBack();
-            return response()->json([
-                'message' => $e->getMessage()
-            ], 400);
         }
     }
 
@@ -355,8 +343,6 @@ class MaterialRequestController extends Controller
             'status' => 'approved area manager'
         ]);
 
-        // Tambahkan baris ini agar task otomatis dihapus
-        TaskController::createMaterialRequestTask($materialRequest);
 
         // Notify the user who created the material request
         if ($materialRequest->createdBy) {

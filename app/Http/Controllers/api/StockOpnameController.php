@@ -169,19 +169,7 @@ class StockOpnameController extends Controller
 
             DB::commit();
 
-            // Tambahkan baris ini agar task stock opname otomatis diupdate
-            TaskController::createStockOpnameTasks();
-
-            return response()->json([
-                'message' => 'Stock opname created successfully',
-                'data' => new StockOpnameResource($stockOpname)
-            ], 201);
-        } catch (Exception $e) {
-            DB::rollBack();
-            return response()->json([
-                'message' => $e->getMessage()
-            ], 400);
-        }
+       }
     }
 
     public function show($stock_opname_id)

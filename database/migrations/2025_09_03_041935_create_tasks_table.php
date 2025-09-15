@@ -17,6 +17,8 @@ class CreateTasksTable extends Migration
             $table->json('assigned_to'); // array of employee_id or position_id
             $table->boolean('is_done')->default(false);
             $table->timestamp('due_date')->nullable();
+            $table->string('approval_step')->nullable(); // Tambah ini
+            $table->string('area_id')->nullable(); // Tambah ini
             $table->timestamps();
         });
     }

@@ -14,7 +14,9 @@ class Task extends Model
         'description',
         'assigned_to',
         'is_done',
-        'due_date'
+        'due_date',
+        'area_id',         // tambahkan ini
+        'approval_step'    // tambahkan ini
     ];
 
     protected $casts = [

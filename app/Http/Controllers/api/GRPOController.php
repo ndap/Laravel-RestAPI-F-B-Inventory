@@ -16,6 +16,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\GRPOResource;
 use App\Notifications\ApproveNotification;
 use App\Notifications\RejectNotification;
+use App\Http\Controllers\api\TaskController;
 
 class GRPOController extends Controller
 {
@@ -260,11 +261,13 @@ class GRPOController extends Controller
             foreach ($approvers as $approver) {
                 $approver->notify(new ApproveNotification(
                     $grpo,
-                    'This GRPO need supply chain approval',
+                    'This GRPO need supply Change approval',
                     'GRPO Need Approval',
                     '/api/grpos/' . $grpo->grpo_id
                 ));
             }
+            $grpo->load('createdBy');
+            TaskController::createApprovalTask($grpo, 'Supply Change', $grpo->due_date ?? null, $grpo->createdBy);
             return response()->json([
                 'message' => 'GRPO created',
                 'data' => new GRPOResource($grpo->fresh([
@@ -437,15 +440,18 @@ class GRPOController extends Controller
         if ($grpo->createdBy) {
             $grpo->createdBy->notify(new ApproveNotification(
                 $grpo,
-                'Your GRPO has been approved by Supply Chain',
+                'Your GRPO has been approved by Supply Change',
                 'GRPO Approved',
                 '/api/grpos/' . $grpo->grpo_id,
-                ['approver_name' => $user->full_name, 'approval_level' => 'Supply Chain'],
+                ['approver_name' => $user->full_name, 'approval_level' => 'Supply Change'],
             ));
         }
+        $grpo->load('createdBy');
+        TaskController::removeApprovalTask($grpo, 'Supply Change');
+        // Jika ada approval berikutnya, tambahkan createApprovalTask untuk step berikutnya
 
         return response()->json([
-            'message' => 'GRPO approved by Supply Chain',
+            'message' => 'GRPO approved by Supply Change',
             'data' => new GRPOResource($grpo->fresh([
                 'GRPODetail.item',
                 'GRPOAttachTrans.attachment',
@@ -494,6 +500,7 @@ class GRPOController extends Controller
                 ['rejected_by_name' => $user->full_name, 'rejected_level' => $user->position ? $user->position->position_name : '']
             ));
         }
+        TaskController::removeApprovalTask($grpo, 'Supply Change');
 
         return response()->json([
             'message' => 'GRPO rejected',

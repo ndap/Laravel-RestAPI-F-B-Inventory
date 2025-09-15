@@ -83,7 +83,19 @@ class OutletUserSeeder extends Seeder
                 'area_id' => $area->area_id,
                 'isActive' => true,
                 'created_at' => now(),
-            ]
+            ],
+            [
+                'full_name' => 'SIKASIKJOS',
+                'employee_id' => 'EMP-007',
+                'email' => 'acc@haus.com',
+                'password' => Hash::make('12345678'),
+                'phone' => '082222222222',
+                'position_id' => 'PST-007',
+                'store_location_id' => $store->store_location_id,
+                'area_id' => $area->area_id,
+                'isActive' => true,
+                'created_at' => now(),
+            ],
         ];
 
         foreach ($outletUsers as $data) {

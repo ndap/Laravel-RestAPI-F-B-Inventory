@@ -20,7 +20,8 @@ class PositionSeeder extends Seeder
             'Procurement',
             'Accounting',
             'Supply Chain Management',
-            'Supply Change'
+            'Supply Change',
+            'Accounting'
         ];
 
         foreach ($positions as $name) {

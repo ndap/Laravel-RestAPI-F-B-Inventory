@@ -14,7 +14,7 @@ class ApproverUserSeeder extends Seeder
     public function run(): void
     {
         User::create([
-            'full_name' => 'Rusmono',
+            'full_name' => 'IT HEAD OFFICE',
             'employee_id' => 'EMP-001',
             'email' => 'kucing@haus.com',
             'password' => Hash::make('12345678'),

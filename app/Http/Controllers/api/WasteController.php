@@ -13,7 +13,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\WasteResource;
 use App\Notifications\ApproveNotification;
 use App\Notifications\RejectNotification;
-
+use App\Http\Controllers\api\TaskController;
 class WasteController extends Controller
 {
     public function index(Request $request)
@@ -195,6 +195,11 @@ class WasteController extends Controller
                     '/api/wastes/' . $waste->waste_id
                 ));
             }
+
+            // Create approval task for Area Manager
+            $waste->load('createdBy'); // pastikan relasi sudah di-load
+            TaskController::createApprovalTask($waste, 'Area Manager', null, $waste->createdBy);
+
             return response()->json([
                 'message' => 'Waste created',
                 'data' => new WasteResource($waste->fresh([
@@ -329,6 +334,12 @@ class WasteController extends Controller
             ));
         }
 
+        $waste->load('createdBy');
+        // Hapus task approval untuk Area Manager yang sudah selesai
+        TaskController::removeApprovalTask($waste, 'Area Manager');
+        // Buat task approval untuk Accounting
+        TaskController::createApprovalTask($waste, 'Accounting', null, $waste->createdBy);
+
         return response()->json([
             'message' => 'Approved by Area Manager',
             'data' => new WasteResource($waste->fresh([
@@ -374,6 +385,9 @@ class WasteController extends Controller
                 ['approver_name' => $user->full_name, 'approval_level' => 'Accounting'],
             ));
         }
+
+        // Remove approval task for Accounting
+        TaskController::removeApprovalTask($waste, 'Accounting');
 
         return response()->json([
             'message' => 'Approved by ACC',
@@ -424,6 +438,10 @@ class WasteController extends Controller
                 ['rejected_by_name' => $user->full_name, 'rejected_level' => $user->position ? $user->position->position_name : '']
             ));
         }
+
+        // Hapus semua task approval yang terkait waste ini
+        TaskController::removeApprovalTask($waste, 'Area Manager');
+        TaskController::removeApprovalTask($waste, 'Accounting');
 
         return response()->json([
             'message' => 'Waste rejected',
