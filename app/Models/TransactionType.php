@@ -34,7 +34,7 @@ class TransactionType extends Model
                 ->first();
 
             if ($latestTransaction) {
-                $lastNumber = (int) substr($latestTransaction->transaction_type_id, -3);
+                $lastNumber = (int) substr($latestTransaction->transaction_type_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

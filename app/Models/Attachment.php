@@ -51,7 +51,7 @@ class Attachment extends Model
                 ->first();
 
             if ($latestAttachment) {
-                $lastNumber = (int) substr($latestAttachment->attachment_id, -3);
+                $lastNumber = (int) substr($latestAttachment->attachment_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

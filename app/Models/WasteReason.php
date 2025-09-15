@@ -48,7 +48,7 @@ class WasteReason extends Model
                 ->first();
 
             if ($latestWasteReason) {
-                $lastNumber = (int) substr($latestWasteReason->waste_reason_id, -3);
+                $lastNumber = (int) substr($latestWasteReason->waste_reason_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

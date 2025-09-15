@@ -84,7 +84,7 @@ class GRPO extends Model
                 ->first();
 
             if ($latestGRPO) {
-                $lastNumber = (int) substr($latestGRPO->grpo_id, -3);
+                $lastNumber = (int) substr($latestGRPO->grpo_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

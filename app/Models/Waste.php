@@ -70,7 +70,7 @@ class Waste extends Model
                 ->first();
 
             if ($latestWaste) {
-                $lastNumber = (int) substr($latestWaste->waste_id, -3);
+                $lastNumber = (int) substr($latestWaste->waste_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

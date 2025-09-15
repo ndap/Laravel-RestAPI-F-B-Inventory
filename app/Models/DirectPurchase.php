@@ -95,7 +95,7 @@ class DirectPurchase extends Model
                 ->first();
 
             if ($latestDirectPurchase) {
-                $lastNumber = (int) substr($latestDirectPurchase->direct_purchase_id, -3);
+                $lastNumber = (int) substr($latestDirectPurchase->direct_purchase_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;

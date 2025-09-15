@@ -42,7 +42,7 @@ class Area extends Model
                 ->first();
 
             if ($latestArea) {
-                $lastNumber = (int) substr($latestArea->area_id, -3);
+                $lastNumber = (int) substr($latestArea->area_id, -5);
                 $nextNumber = $lastNumber + 1;
             } else {
                 $nextNumber = 1;
