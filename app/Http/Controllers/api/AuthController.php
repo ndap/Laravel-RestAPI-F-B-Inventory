@@ -163,7 +163,7 @@ class AuthController extends Controller
                 ], 401);
             }
 
-            // Revoke all tokens for the current user
+            // Revoke all tokens for the current user login
             $user->tokens()->delete();
 
             return response()->json([
