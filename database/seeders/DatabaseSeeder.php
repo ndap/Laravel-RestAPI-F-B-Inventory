@@ -32,11 +32,11 @@ class DatabaseSeeder extends Seeder
             TransactionTypeSeeder::class,
             ItemSeeder::class,
             WasteReasonSeeder::class,
-            // MaterialRequestSeeder::class, // Fourth - Material Requests must exist before Details
-            // MaterialRequestDetailSeeder::class, // Fifth - Details depend on Material Requests and Items
-            // PurchaseOrderSeeder::class, // Sixth - Purchase Orders depend on Items
-            // DirectPurchaseSeeder::class,
-            // DirectPurchaseDetailSeeder::class,
+            MaterialRequestSeeder::class, // Fourth - Material Requests must exist before Details
+            MaterialRequestDetailSeeder::class, // Fifth - Details depend on Material Requests and Items
+            PurchaseOrderSeeder::class, // Sixth - Purchase Orders depend on Items
+            DirectPurchaseSeeder::class,
+            DirectPurchaseDetailSeeder::class,
         ]);
     }
 }
